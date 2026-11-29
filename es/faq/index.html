@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="manifest" href="/manifest.es.webmanifest" />
     <script>
       // Tema e dimensione del testo prima del primo disegno (niente lampo bianco).
       try {
@@ -45,16 +45,18 @@
         if (p.scale) document.documentElement.style.fontSize = p.scale + '%';
         var m = /^\/(en|es|fr|de|pt)(\/|$)/.exec(location.pathname);
         document.documentElement.lang = m ? m[1] : (p.lang || 'it');
+        // Manifest dell'app nella lingua della pagina (nome «Altravi OS» uguale in tutte le lingue).
+        var mf = document.querySelector('link[rel="manifest"]');
+        if (mf) mf.setAttribute('href', m ? '/manifest.' + m[1] + '.webmanifest' : '/manifest.webmanifest');
       } catch (e) {}
     </script>
-    <script type="module" crossorigin src="/assets/index-Dq8O19te.js"></script>
+    <script type="module" crossorigin src="/assets/index-YuM-pFjN.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/rolldown-runtime-XKyaHtl9.js">
     <link rel="modulepreload" crossorigin href="/assets/react-DJstovfA.js">
     <link rel="modulepreload" crossorigin href="/assets/dexie-C417Ubne.js">
-    <link rel="modulepreload" crossorigin href="/assets/dates-DtRCCOBs.js">
+    <link rel="modulepreload" crossorigin href="/assets/dates-BD4LZbGm.js">
     <link rel="modulepreload" crossorigin href="/assets/supabase-DzUOT4m4.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-DJW8XPvE.css">
-  <link rel="manifest" href="/manifest.webmanifest">    <style>#seo-fallback{max-width:40rem;margin:2rem auto;padding:1.25rem;font-family:system-ui,sans-serif;line-height:1.5}#seo-fallback[hidden]{display:none}body:has(#root:not(:empty)) #seo-fallback{display:none!important}</style>
+    <link rel="stylesheet" crossorigin href="/assets/index-DJW8XPvE.css">    <style>#seo-fallback{max-width:40rem;margin:2rem auto;padding:1.25rem;font-family:system-ui,sans-serif;line-height:1.5}#seo-fallback[hidden]{display:none}body:has(#root:not(:empty)) #seo-fallback{display:none!important}</style>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Pi.Gi Service","legalName":"Pi.Gi Service di Gheoca Paula","url":"https://altravi.com/","email":"info@pigiservice.com","telephone":"+39 352 0966114","vatID":"IT05770260288","address":{"@type":"PostalAddress","streetAddress":"Via Guido Reni 8","postalCode":"35133","addressLocality":"Padova","addressRegion":"PD","addressCountry":"IT"}},{"@type":"SoftwareApplication","name":"Altravi OS","operatingSystem":"Web","applicationCategory":"BusinessApplication","description":"Preguntas frecuentes sobre Altravi OS: cómo empezar, qué hace, uso sin conexión y datos de contacto. Sin lista de precios en esta página.","url":"https://altravi.com/es/faq","inLanguage":"es"}]}</script></head>
   <body>
         <article id="seo-fallback">
