@@ -2,114 +2,530 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://altravi.com/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/"/>
   </url>
   <url>
     <loc>https://altravi.com/en</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/es</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/fr</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/de</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/pt</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/"/>
   </url>
   <url>
     <loc>https://altravi.com/funzioni</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/funzioni"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/funzioni"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/funzioni"/>
   </url>
   <url>
     <loc>https://altravi.com/en/funzioni</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/funzioni"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/funzioni"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/es/funzioni</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/funzioni"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/fr/funzioni</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/funzioni"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/de/funzioni</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/funzioni"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/pt/funzioni</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/funzioni"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/funzioni"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/funzioni"/>
   </url>
   <url>
     <loc>https://altravi.com/guida</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/guida"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/guida"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/guida"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/guida"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/guida"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/guida"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/guida"/>
   </url>
   <url>
     <loc>https://altravi.com/en/guida</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/guida"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/guida"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/guida"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/guida"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/guida"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/guida"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/guida"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/es/guida</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/guida"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/guida"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/guida"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/guida"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/guida"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/guida"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/guida"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/fr/guida</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/guida"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/guida"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/guida"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/guida"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/guida"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/guida"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/guida"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/de/guida</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/guida"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/guida"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/guida"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/guida"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/guida"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/guida"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/guida"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/pt/guida</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/guida"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/guida"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/guida"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/guida"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/guida"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/guida"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/guida"/>
   </url>
   <url>
     <loc>https://altravi.com/faq</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/faq"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/faq"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/faq"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/faq"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/faq"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/faq"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/faq"/>
   </url>
   <url>
     <loc>https://altravi.com/en/faq</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/faq"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/faq"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/faq"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/faq"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/faq"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/faq"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/es/faq</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/faq"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/faq"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/faq"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/faq"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/faq"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/faq"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/fr/faq</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/faq"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/faq"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/faq"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/faq"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/faq"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/faq"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/de/faq</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/faq"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/faq"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/faq"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/faq"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/faq"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/faq"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/pt/faq</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/faq"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/faq"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/faq"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/faq"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/faq"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/faq"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/faq"/>
   </url>
   <url>
     <loc>https://altravi.com/contatti</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/contatti"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/contatti"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/contatti"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/contatti"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/contatti"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/contatti"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/contatti"/>
   </url>
   <url>
     <loc>https://altravi.com/en/contatti</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/contatti"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/contatti"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/contatti"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/contatti"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/contatti"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/contatti"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/contatti"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/es/contatti</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/contatti"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/contatti"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/contatti"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/contatti"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/contatti"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/contatti"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/contatti"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/fr/contatti</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/contatti"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/contatti"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/contatti"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/contatti"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/contatti"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/contatti"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/contatti"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/de/contatti</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/contatti"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/contatti"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/contatti"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/contatti"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/contatti"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/contatti"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/contatti"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/pt/contatti</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/contatti"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/contatti"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/contatti"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/contatti"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/contatti"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/contatti"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/contatti"/>
   </url>
   <url>
     <loc>https://altravi.com/privacy</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/privacy"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/privacy"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/privacy"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/privacy"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/privacy"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/privacy"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/privacy"/>
   </url>
   <url>
     <loc>https://altravi.com/en/privacy</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/privacy"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/privacy"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/privacy"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/privacy"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/privacy"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/privacy"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/es/privacy</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/privacy"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/privacy"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/privacy"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/privacy"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/privacy"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/privacy"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/fr/privacy</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/privacy"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/privacy"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/privacy"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/privacy"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/privacy"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/privacy"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/de/privacy</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/privacy"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/privacy"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/privacy"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/privacy"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/privacy"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/privacy"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/pt/privacy</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/privacy"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/privacy"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/privacy"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/privacy"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/privacy"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/privacy"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/privacy"/>
   </url>
   <url>
     <loc>https://altravi.com/termini</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/termini"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/termini"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/termini"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/termini"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/termini"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/termini"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/termini"/>
   </url>
   <url>
     <loc>https://altravi.com/en/termini</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/termini"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/termini"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/termini"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/termini"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/termini"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/termini"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/termini"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/es/termini</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/termini"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/termini"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/termini"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/termini"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/termini"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/termini"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/termini"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/fr/termini</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/termini"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/termini"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/termini"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/termini"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/termini"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/termini"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/termini"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/de/termini</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/termini"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/termini"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/termini"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/termini"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/termini"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/termini"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/termini"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/pt/termini</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/termini"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/termini"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/termini"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/termini"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/termini"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/termini"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/termini"/>
   </url>
   <url>
     <loc>https://altravi.com/cookie</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/cookie"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/cookie"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/cookie"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/cookie"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/cookie"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/cookie"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/cookie"/>
   </url>
   <url>
     <loc>https://altravi.com/en/cookie</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/cookie"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/cookie"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/cookie"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/cookie"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/cookie"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/cookie"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/cookie"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/es/cookie</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/cookie"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/cookie"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/cookie"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/cookie"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/cookie"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/cookie"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/cookie"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/fr/cookie</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/cookie"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/cookie"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/cookie"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/cookie"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/cookie"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/cookie"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/cookie"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/de/cookie</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/cookie"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/cookie"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/cookie"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/cookie"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/cookie"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/cookie"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/cookie"/>
+  </url>
+  <url>
+    <loc>https://altravi.com/pt/cookie</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://altravi.com/cookie"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://altravi.com/en/cookie"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://altravi.com/es/cookie"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://altravi.com/fr/cookie"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://altravi.com/de/cookie"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://altravi.com/pt/cookie"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://altravi.com/cookie"/>
   </url>
 </urlset>
