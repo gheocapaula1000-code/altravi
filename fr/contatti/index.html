@@ -67,7 +67,51 @@
       <p>Email info@pigiservice.com. PEC pigiservice@pec.it. Tél. +39 352 0966114.</p>
       <p><a href="mailto:info@pigiservice.com">info@pigiservice.com</a> · <a href="/fr/guida">Guide</a> · <a href="/fr/faq">Questions</a> · <a href="/fr/privacy">Confidentialité</a></p>
     </article>
+
+    <!-- Banner crowdfunding Altravì (solo home) -->
+    <aside id="cf-banner" aria-label="Crowdfunding Altravì" hidden>
+      <div class="cf-in">
+        <p class="cf-txt"><span class="cf-dot" aria-hidden="true"></span><span><strong>È partito il crowdfunding di Altravì!</strong> Sostieni le nostre app semplici e pratiche.</span></p>
+        <div class="cf-acts">
+          <a class="cf-primary" href="/sostieni/">Sostieni Altravì — da 9&nbsp;€</a>
+          <a class="cf-secondary" href="/licenza-aziende/">Licenze Aziende</a>
+        </div>
+      </div>
+    </aside>
+    <style>
+      #cf-banner{--cf-brand:rgb(var(--c-brand,15 118 110));--cf-ink:rgb(var(--c-ink,17 24 39));--cf-surface:rgb(var(--c-surface,255 255 255));--cf-on:rgb(var(--c-brand-ink,255 255 255));box-sizing:border-box;width:100%;background:linear-gradient(90deg,color-mix(in srgb,var(--cf-brand) 16%,var(--cf-surface)),color-mix(in srgb,var(--cf-brand) 8%,var(--cf-surface)));border-bottom:1px solid color-mix(in srgb,var(--cf-brand) 30%,transparent);color:var(--cf-ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.4}
+      #cf-banner[hidden]{display:none!important}
+      #cf-banner *{box-sizing:border-box}
+      #cf-banner .cf-in{max-width:72rem;margin:0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 20px}
+      #cf-banner .cf-txt{margin:0;display:flex;align-items:center;gap:10px;font-size:1rem;text-align:left;text-wrap:pretty}
+      #cf-banner .cf-txt strong{font-weight:800}
+      #cf-banner .cf-dot{flex:none;width:10px;height:10px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.2)}
+      #cf-banner .cf-acts{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}
+      #cf-banner a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:12px;font-weight:700;font-size:1rem;text-decoration:none;white-space:nowrap;line-height:1.2}
+      #cf-banner a:focus-visible{outline:3px solid var(--cf-brand);outline-offset:2px}
+      #cf-banner .cf-primary{background:var(--cf-brand);color:var(--cf-on);box-shadow:0 6px 16px color-mix(in srgb,var(--cf-brand) 28%,transparent)}
+      #cf-banner .cf-primary:hover{filter:brightness(1.07)}
+      #cf-banner .cf-secondary{background:var(--cf-surface);color:var(--cf-brand);border:2px solid var(--cf-brand)}
+      #cf-banner .cf-secondary:hover{background:color-mix(in srgb,var(--cf-brand) 10%,var(--cf-surface))}
+      @media (max-width:560px){#cf-banner .cf-in{padding:12px 14px;gap:10px}#cf-banner .cf-txt{justify-content:center;text-align:center}#cf-banner .cf-acts{width:100%}#cf-banner .cf-primary{flex:1 1 100%}#cf-banner .cf-secondary{flex:1 1 100%}}
+    </style>
     <div id="root"></div>
+    <script>
+      (function(){
+        var b=document.getElementById('cf-banner'); if(!b) return;
+        var root=document.getElementById('root');
+        var home=/^\/(?:(?:en|es|fr|de|pt)(?:\.html|\/)?)?$|^\/index\.html$/;
+        function upd(){
+          var onHome=home.test(location.pathname);
+          // Visibile solo sulla pagina iniziale pubblica (titolo «Il tuo team…»), non dentro l'app né sulle altre pagine.
+          var landing=!!(root && root.querySelector('[data-testid="demo-seed"]'));
+          b.hidden=!(onHome && landing);
+        }
+        upd();
+        if(root) new MutationObserver(upd).observe(root,{childList:true,subtree:true});
+        window.addEventListener('popstate',function(){ setTimeout(upd,0); });
+      })();
+    </script>
     <noscript>Altravi OS richiede JavaScript. / Altravi OS requires JavaScript. / Altravi OS necesita JavaScript. / Altravi OS nécessite JavaScript. / Altravi OS benötigt JavaScript. / Altravi OS precisa de JavaScript.</noscript>
   </body>
 </html>
