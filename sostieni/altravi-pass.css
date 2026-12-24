@@ -222,3 +222,22 @@ footer{background:#0a1f1a;color:#cfe3dc;padding:40px 0 calc(28px + env(safe-area
 .legal table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .legal td,.legal th{overflow-wrap:anywhere}
 @media (min-width:700px){.legal td,.legal th{overflow-wrap:normal}}
+
+/* Casella art. 59 Codice del Consumo — sobria e discreta */
+.consent{max-width:860px;margin:0 auto 30px;background:#fbfcfb;border:1px solid var(--border);border-radius:14px;padding:14px 16px;scroll-margin-top:calc(env(safe-area-inset-top) + 84px);transition:border-color .2s ease,box-shadow .2s ease}
+.consent-label{display:flex;gap:11px;align-items:flex-start;cursor:pointer;padding:3px 0}
+.consent-label+.consent-label{margin-top:8px;padding-top:11px;border-top:1px solid #e8efec}
+.consent input[type=checkbox]{flex:none;width:19px;height:19px;margin:1px 0 0;accent-color:var(--em);cursor:pointer}
+.consent-text{font-size:13px;line-height:1.5;color:#334155}
+.consent-text strong{font-weight:650;color:var(--ink)}
+.consent-text a{text-decoration:underline;text-underline-offset:2px}
+.consent-msg{margin:9px 0 0 31px;color:#991b1b;font-size:13.5px;font-weight:650;line-height:1.45}
+.consent-msg[hidden]{display:none}
+.consent-alt{margin:7px 0 0 31px;color:var(--muted);font-size:13px;line-height:1.45}
+.consent.warn{border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.14)}
+.consent.ok{border-color:#86bfa8}
+@keyframes consentPulse{0%,100%{box-shadow:0 0 0 3px rgba(220,38,38,.14)}50%{box-shadow:0 0 0 6px rgba(220,38,38,.06)}}
+.consent.pulse{animation:consentPulse .9s ease 2}
+.tier .cta a[aria-disabled=true],.upgrade a[aria-disabled=true]{opacity:.8}
+@media (max-width:600px){.consent{padding:13px 12px}.consent-msg,.consent-alt{margin-left:0}}
+@media (prefers-reduced-motion:reduce){.consent.pulse{animation:none}}

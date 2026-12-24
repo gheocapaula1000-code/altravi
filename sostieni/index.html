@@ -23,7 +23,7 @@
 <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
 <link rel="manifest" href="/manifest.webmanifest" />
-<link rel="stylesheet" href="/sostieni/altravi-pass.css?v=20261224a" />
+<link rel="stylesheet" href="/sostieni/altravi-pass.css?v=20261224b" />
 </head>
 <body>
 <a class="skip" href="#contenuto">Vai al contenuto principale</a>
@@ -179,6 +179,18 @@
       <span class="kicker">Il Pass unico Altravì</span>
       <h2>Scegli il Pass giusto per te</h2>
       <p>Tutti i Pass sono un pagamento unico: nessun abbonamento nascosto e nessun rinnovo automatico. Inizi dalla singola app a 9&nbsp;€ oppure scegli subito tutto Altravì.</p>
+    </div>
+    <div class="consent" id="consenso-art59" role="group" aria-label="Consensi necessari per procedere">
+      <label class="consent-label" for="termini-check">
+        <input type="checkbox" id="termini-check" name="termini" required aria-describedby="art59-msg" />
+        <span class="consent-text">Ho letto e accetto le <a href="/sostieni/condizioni/">Condizioni di vendita e recesso</a> e l’<a href="/sostieni/privacy/">Informativa privacy</a>.</span>
+      </label>
+      <label class="consent-label" for="art59-check">
+        <input type="checkbox" id="art59-check" name="art59" required aria-describedby="art59-msg" />
+        <span class="consent-text">Richiedo l’attivazione immediata dell’accesso digitale ai servizi Altravì e accetto espressamente di perdere il diritto di recesso di 14 giorni dal momento dell’attivazione (<a href="/sostieni/condizioni/#art59">art. 59, comma 1, lett. o, Codice del Consumo – D.Lgs. 206/2005</a>).</span>
+      </label>
+      <p class="consent-msg" id="art59-msg" role="alert" hidden>Spunta prima la casella qui sopra per confermare l’attivazione immediata del servizio digitale.</p>
+      <p class="consent-alt">Entrambe le caselle sono necessarie per procedere. Preferisci mantenere il diritto di recesso? Scrivi a <a href="mailto:info@pigiservice.com?subject=Altrav%C3%AC%20%E2%80%94%20Attivazione%20dopo%2014%20giorni">Paula via email</a> e chiedi l’attivazione dopo 14 giorni dall’acquisto.</p>
     </div>
     <div class="tiers">
 
@@ -341,6 +353,6 @@
   </div>
 </footer>
 <div id="upd" role="status" aria-live="polite" hidden><span>Nuova versione disponibile</span><button type="button" id="upd-btn">Aggiorna</button></div>
-<script src="/sostieni/altravi-pass.js?v=20261224a" defer></script>
+<script src="/sostieni/altravi-pass.js?v=20261224b" defer></script>
 </body>
 </html>
