@@ -3,7 +3,7 @@
   'use strict';
   var E = window.assistantEngine;
   var $ = function (id) { return document.getElementById(id); };
-  var APP_VERSION = '1.0.4';
+  var APP_VERSION = '1.0.5';
 
   // ---------------- impostazioni (solo sul telefono) ----------------
   var KEY = 'altravi-assistente-impostazioni';
@@ -42,21 +42,50 @@
   var synth = window.speechSynthesis;
   var currentSpeech = '';
   var italianVoice = null;
+  // Voci "novelty" / robotiche di Apple: da evitare
+  var NOVELTY = /\b(Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox)\b/i;
+  var PREFERRED = /enhanced|premium|natural|neural|google italiano|federica|paola|alice|elsa|isabella/i;
+  function voiceScore(v) {
+    var name = String(v.name || '');
+    var lang = String(v.lang || '').replace('_', '-');
+    var score = 0;
+    if (PREFERRED.test(name)) score += 1000;
+    // ordine di preferenza tra le voci migliori
+    var order = ['premium', 'enhanced', 'neural', 'natural', 'google italiano', 'federica', 'alice', 'elsa', 'isabella', 'paola'];
+    for (var i = 0; i < order.length; i++) { if (name.toLowerCase().indexOf(order[i]) !== -1) { score += (order.length - i) * 10; break; } }
+    if (v.default) score += 20;
+    if (/^it-IT$/i.test(lang)) score += 10;
+    if (v.localService) score += 1;
+    return score;
+  }
   function pickVoice() {
     if (!synth) return;
     var vs = synth.getVoices() || [];
-    italianVoice = vs.filter(function (v) { return /^it/i.test(v.lang); })[0] || null;
+    if (!vs.length) return;
+    var it = vs.filter(function (v) { return /^it-IT$/i.test(String(v.lang || '').replace('_', '-')); });
+    if (!it.length) it = vs.filter(function (v) { return /^it/i.test(String(v.lang || '')); });
+    var good = it.filter(function (v) { return !NOVELTY.test(String(v.name || '')); });
+    var pool = good.length ? good : it;
+    if (!pool.length) { italianVoice = null; return; }
+    var best = pool[0], bestScore = voiceScore(pool[0]);
+    for (var i = 1; i < pool.length; i++) {
+      var sc = voiceScore(pool[i]);
+      if (sc > bestScore) { best = pool[i]; bestScore = sc; }
+    }
+    italianVoice = best;
   }
   if (synth) { pickVoice(); try { synth.addEventListener('voiceschanged', pickVoice); } catch (e) { synth.onvoiceschanged = pickVoice; } }
   function speak(text) {
     if (!synth || !text) return;
     currentSpeech = text;
     try {
+      if (!italianVoice) pickVoice();
       synth.cancel();
       var u = new SpeechSynthesisUtterance(text);
       u.lang = 'it-IT';
       if (italianVoice) u.voice = italianVoice;
-      u.rate = 0.95;
+      u.rate = 0.9;
+      u.pitch = 1.0;
       synth.speak(u);
     } catch (e) {}
   }
