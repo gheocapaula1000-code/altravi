@@ -14,7 +14,7 @@
 <link rel="icon" href="/assistente/icons/favicon-64.png" type="image/png" />
 <link rel="apple-touch-icon" href="/assistente/icons/apple-touch-icon.png" />
 <link rel="manifest" href="/assistente/manifest.webmanifest" />
-<link rel="stylesheet" href="/assistente/app.css?v=1.0.0" />
+<link rel="stylesheet" href="/assistente/app.css?v=1.0.1" />
 </head>
 <body>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
@@ -31,7 +31,7 @@
     <img src="/assistente/icons/icon-192.png" alt="" width="44" height="44" />
     <span>Altravì</span>
   </button>
-  <button type="button" class="btn btn-ghost" id="btn-settings" aria-haspopup="dialog">⚙️ <span>Impostazioni<br />familiare</span></button>
+  <button type="button" class="btn btn-ghost" id="btn-settings" aria-haspopup="dialog" aria-label="Impostazioni familiare" title="Impostazioni familiare"><svg class="ico ico-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span>Familiare</span></button>
 </header>
 
 <main id="contenuto">
@@ -56,15 +56,15 @@
     <p class="lead">Ti aiuto con lettere, bollette, messaggi e bonus. Tocca un tasto:</p>
 
     <button type="button" class="big big-1" data-go="parla">
-      <span class="big-ico" aria-hidden="true">🎙️</span>
+      <span class="big-ico" aria-hidden="true"><svg class="ico ico-big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></span>
       <span class="big-txt"><strong>Parla con Altravì</strong><small>Fai una domanda a voce</small></span>
     </button>
     <button type="button" class="big big-2" data-go="foto">
-      <span class="big-ico" aria-hidden="true">📷</span>
+      <span class="big-ico" aria-hidden="true"><svg class="ico ico-big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span>
       <span class="big-txt"><strong>Fotografa una lettera, bolletta o SMS</strong><small>Ti dico cos'è e cosa fare</small></span>
     </button>
     <button type="button" class="big big-3" data-go="bonus">
-      <span class="big-ico" aria-hidden="true">🏛️</span>
+      <span class="big-ico" aria-hidden="true"><svg class="ico ico-big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg></span>
       <span class="big-txt"><strong>Bonus, PA e INPS senza perdersi</strong><small>Trova bonus e pagine giuste</small></span>
     </button>
 
@@ -76,7 +76,7 @@
     <button type="button" class="back" data-go="home">← Indietro</button>
     <h1 id="parla-title">Parla con Altravì</h1>
     <div class="card center">
-      <button type="button" id="mic" class="mic" aria-label="Tocca e parla"><span aria-hidden="true">🎙️</span></button>
+      <button type="button" id="mic" class="mic" aria-label="Tocca e parla"><span aria-hidden="true"><svg class="ico ico-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></span></button>
       <p id="mic-status" class="mic-status" aria-live="polite">Tocca il microfono e parla</p>
       <p id="heard" class="heard" hidden></p>
     </div>
@@ -108,11 +108,11 @@
 
     <div class="card">
       <label class="btn btn-primary btn-block btn-xl file-btn">
-        📷 Scatta una foto
+        <svg class="ico ico-btn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg> Scatta una foto
         <input type="file" id="file-camera" accept="image/*" capture="environment" hidden />
       </label>
       <label class="btn btn-secondary btn-block file-btn">
-        📁 Scegli una foto o un PDF
+        <svg class="ico ico-btn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg> Scegli una foto o un PDF
         <input type="file" id="file-pick" accept="image/*,.pdf,application/pdf" hidden />
       </label>
     </div>
@@ -218,7 +218,7 @@
   </form>
 </dialog>
 
-<script src="/assistente/engine.js?v=1.0.0"></script>
-<script src="/assistente/app.js?v=1.0.0"></script>
+<script src="/assistente/engine.js?v=1.0.1"></script>
+<script src="/assistente/app.js?v=1.0.1"></script>
 </body>
 </html>

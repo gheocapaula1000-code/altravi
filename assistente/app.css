@@ -15,10 +15,24 @@ img{max-width:100%}
 .skip:focus{left:8px;top:8px;background:#fff;padding:8px;z-index:99}
 
 /* header */
-.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));background:rgba(255,255,255,.96);border-bottom:1px solid var(--border);backdrop-filter:blur(6px)}
-.brand{display:flex;align-items:center;gap:10px;background:none;border:0;padding:4px;font:inherit;font-weight:800;font-size:1.35em;color:var(--em-dark);cursor:pointer}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));background:rgba(255,255,255,.96);border-bottom:1px solid var(--border);backdrop-filter:blur(6px)}
+.brand{display:flex;align-items:center;gap:10px;flex:0 0 auto;flex-shrink:0;white-space:nowrap;background:none;border:0;padding:4px;font:inherit;font-weight:800;font-size:1.35em;color:var(--em-dark);cursor:pointer}
+.brand span{white-space:nowrap;flex-shrink:0;overflow:visible}
+.brand img{flex-shrink:0}
 .brand img{border-radius:10px}
-.btn-ghost{display:flex;align-items:center;gap:6px;background:var(--em-light);color:var(--em-dark);border:1px solid var(--border);border-radius:14px;padding:8px 12px;font:inherit;font-size:.8em;font-weight:700;line-height:1.15;text-align:left;min-height:52px;cursor:pointer}
+.btn.btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 1 auto;min-width:0;white-space:nowrap;background:var(--em-light);color:var(--em-dark);border:1px solid var(--border);border-radius:999px;padding:8px 14px;font-family:inherit;font-size:15px;font-weight:700;line-height:1;min-height:48px;cursor:pointer}
+.btn.btn-ghost span{white-space:nowrap}
+.ico{display:block;flex-shrink:0}
+.ico-gear{width:20px;height:20px}
+.ico-btn{width:24px;height:24px}
+.big-ico{display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:18px;flex:0 0 auto}
+.ico-big{width:36px;height:36px;stroke-width:1.9}
+.big-1 .big-ico{background:rgba(255,255,255,.16);color:#fff}
+.big-2 .big-ico{background:var(--em-light);color:var(--em)}
+.big-3 .big-ico{background:rgba(255,255,255,.7);color:#92400e}
+.mic{display:inline-flex;align-items:center;justify-content:center}
+.ico-mic{width:68px;height:68px;stroke-width:1.8}
+@media (max-width:360px){.top{gap:8px;padding-left:10px;padding-right:10px}.brand{gap:8px;font-size:1.2em}.brand img{width:38px;height:38px}.btn.btn-ghost{padding:8px 11px;font-size:14px}}
 
 main{max-width:640px;margin:0 auto;padding:16px 14px 30px}
 h1{font-size:1.55em;line-height:1.2;margin:6px 0 8px;color:var(--em-dark)}
@@ -33,7 +47,6 @@ h2{font-size:1.2em;margin:0 0 6px;color:var(--em-dark)}
 /* tasti giganti home */
 .big{display:flex;align-items:center;gap:16px;width:100%;min-height:112px;margin:0 0 14px;padding:18px;border-radius:24px;border:2px solid transparent;text-align:left;font:inherit;cursor:pointer;box-shadow:var(--shadow);transition:transform .08s ease}
 .big:active{transform:scale(.985)}
-.big-ico{font-size:2.3em;line-height:1;flex:0 0 auto}
 .big-txt{display:flex;flex-direction:column;gap:4px}
 .big-txt strong{font-size:1.15em;line-height:1.2}
 .big-txt small{font-size:.85em;opacity:.9}
