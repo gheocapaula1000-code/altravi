@@ -14,7 +14,7 @@
 <link rel="icon" href="/assistente/icons/favicon-64.png" type="image/png" />
 <link rel="apple-touch-icon" href="/assistente/icons/apple-touch-icon.png" />
 <link rel="manifest" href="/assistente/manifest.webmanifest" />
-<link rel="stylesheet" href="/assistente/app.css?v=1.0.3" />
+<link rel="stylesheet" href="/assistente/app.css?v=1.0.4" />
 </head>
 <body>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
@@ -155,11 +155,11 @@
   <!-- BONUS -->
   <section id="screen-bonus" class="screen" hidden aria-labelledby="bonus-title">
     <button type="button" class="back" data-go="home">← Indietro</button>
-    <h1 id="bonus-title">Bonus, PA e INPS senza perdersi</h1>
+    <h1 id="bonus-title">Bonus, pensione e diritti</h1>
 
     <div class="card" id="bonus-wizard">
       <h2>Controlla i tuoi bonus</h2>
-      <p class="muted" id="wiz-step-label">Domanda 1 di 3</p>
+      <p class="muted" id="wiz-step-label">Domanda 1 di 4</p>
       <div class="bar thin"><span id="wiz-bar" style="width:33%"></span></div>
 
       <div class="wiz" data-step="1">
@@ -187,6 +187,17 @@
           <button type="button" class="choice" data-k="household" data-v="coppia">Con il mio compagno o la mia compagna</button>
           <button type="button" class="choice" data-k="household" data-v="figli">Con figli</button>
           <button type="button" class="choice" data-k="household" data-v="disabilita">In famiglia c'è una persona con disabilità</button>
+          <button type="button" class="choice" data-k="household" data-v="carico">Con familiari a carico</button>
+        </div>
+      </div>
+      <div class="wiz" data-step="4" hidden>
+        <p class="label">Hai invalidità, Legge 104 o accompagnamento?</p>
+        <div class="choices">
+          <button type="button" class="choice" data-k="disability" data-v="nessuna">No, nessuna</button>
+          <button type="button" class="choice" data-k="disability" data-v="parziale">Invalidità (sotto il 100%)</button>
+          <button type="button" class="choice" data-k="disability" data-v="totale">Invalidità 100% o accompagnamento</button>
+          <button type="button" class="choice" data-k="disability" data-v="legge104">Legge 104</button>
+          <button type="button" class="choice" data-k="disability" data-v="nonso">Non lo so</button>
         </div>
       </div>
       <button type="button" class="btn btn-secondary" id="wiz-back" hidden>← Domanda precedente</button>
@@ -266,7 +277,7 @@
   </div>
 </dialog>
 
-<script src="/assistente/engine.js?v=1.0.3"></script>
-<script src="/assistente/app.js?v=1.0.3"></script>
+<script src="/assistente/engine.js?v=1.0.4"></script>
+<script src="/assistente/app.js?v=1.0.4"></script>
 </body>
 </html>

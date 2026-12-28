@@ -144,3 +144,65 @@ test('hook esterno opzionale: se fallisce si usa l\'analisi locale', async () =>
   E.setRemoteAnalyzer(null);
   assert.equal(E.hasRemoteAnalyzer(), false);
 });
+
+// ---- versione 1.0.4: invalidità, Legge 104, accompagnamento, familiari a carico ----
+test('bonus 1.0.4: invalidità parziale', () => {
+  const ids = E.filterBonus({ age: '18-59', isee: 'medio', household: 'solo', disability: 'parziale' }).map(b => b.id);
+  for (const id of ['assegnoInvalidita', 'ticketInvalidita', 'ausili']) assert.ok(ids.includes(id), id);
+  assert.ok(!ids.includes('accompagnamento'));
+});
+
+test('bonus 1.0.4: invalidità 100% o accompagnamento', () => {
+  const ids = E.filterBonus({ age: '60-66', isee: 'medio', household: 'coppia', disability: 'totale' }).map(b => b.id);
+  for (const id of ['accompagnamento', 'pensioneInabilita', 'ticketTotale']) assert.ok(ids.includes(id), id);
+  assert.ok(!ids.includes('prestazioneUniversale'), 'non per 60-66');
+});
+
+test('bonus 1.0.4: anziano con accompagnamento e ISEE basso: Prestazione Universale', () => {
+  for (const isee of ['basso', 'nonso']) {
+    const ids = E.filterBonus({ age: '67plus', isee, household: 'solo', disability: 'totale' }).map(b => b.id);
+    assert.ok(ids.includes('prestazioneUniversale'), isee);
+  }
+  const alto = E.filterBonus({ age: '67plus', isee: 'alto', household: 'solo', disability: 'totale' }).map(b => b.id);
+  assert.ok(!alto.includes('prestazioneUniversale'));
+});
+
+test('bonus 1.0.4: Legge 104', () => {
+  const ids = E.filterBonus({ age: '18-59', isee: 'alto', household: 'coppia', disability: 'legge104' }).map(b => b.id);
+  assert.ok(ids.includes('agevolazioni104'));
+  assert.ok(ids.includes('permessi104'));
+});
+
+test('bonus 1.0.4: non so se ho invalidità', () => {
+  const list = E.filterBonus({ age: '67plus', isee: 'medio', household: 'solo', disability: 'nonso' });
+  const b = list.find(x => x.id === 'chiediDisabilita');
+  assert.ok(b);
+  assert.match(b.desc, /medico di base/);
+  assert.match(b.desc, /Patronato/);
+});
+
+test('bonus 1.0.4: familiari a carico', () => {
+  const ids = E.filterBonus({ age: '18-59', isee: 'medio', household: 'carico', disability: 'nessuna' }).map(b => b.id);
+  assert.ok(ids.includes('detrazioniCarico'));
+  assert.ok(ids.includes('nucleoCarico'));
+});
+
+test('bonus 1.0.4: nessuna invalidità non aggiunge voci di disabilità', () => {
+  const ids = E.filterBonus({ age: '18-59', isee: 'medio', household: 'solo', disability: 'nessuna' }).map(b => b.id);
+  for (const id of ['assegnoInvalidita', 'accompagnamento', 'agevolazioni104', 'chiediDisabilita', 'detrazioniCarico']) assert.ok(!ids.includes(id), id);
+});
+
+test('bonus 1.0.4: tutte le nuove voci hanno nome, descrizione e link https', () => {
+  const profiles = [
+    { age: '18-59', isee: 'basso', household: 'carico', disability: 'parziale' },
+    { age: '67plus', isee: 'nonso', household: 'solo', disability: 'totale' },
+    { age: '60-66', isee: 'medio', household: 'disabilita', disability: 'legge104' },
+    { age: 'under18', isee: 'alto', household: 'figli', disability: 'nonso' }
+  ];
+  for (const p of profiles) {
+    const list = E.filterBonus(p);
+    assert.ok(list.length >= 1);
+    assert.equal(new Set(list.map(b => b.id)).size, list.length, 'nessun doppione');
+    list.forEach(b => { assert.ok(b.name && b.desc); assert.match(b.url, /^https:\/\//); });
+  }
+});

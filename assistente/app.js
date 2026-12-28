@@ -3,7 +3,7 @@
   'use strict';
   var E = window.assistantEngine;
   var $ = function (id) { return document.getElementById(id); };
-  var APP_VERSION = '1.0.3';
+  var APP_VERSION = '1.0.4';
 
   // ---------------- impostazioni (solo sul telefono) ----------------
   var KEY = 'altravi-assistente-impostazioni';
@@ -447,8 +447,8 @@
   var wizStep = 1;
   function renderWizard() {
     document.querySelectorAll('.wiz').forEach(function (w) { w.hidden = (+w.getAttribute('data-step') !== wizStep); });
-    $('wiz-step-label').textContent = 'Domanda ' + wizStep + ' di 3';
-    $('wiz-bar').style.width = (wizStep * 33) + '%';
+    $('wiz-step-label').textContent = 'Domanda ' + wizStep + ' di 4';
+    $('wiz-bar').style.width = (wizStep * 25) + '%';
     $('wiz-back').hidden = wizStep === 1;
     $('bonus-wizard').hidden = false;
   }
@@ -456,7 +456,7 @@
   document.querySelectorAll('.choice').forEach(function (c) {
     c.addEventListener('click', function () {
       profile[c.getAttribute('data-k')] = c.getAttribute('data-v');
-      if (wizStep < 3) { wizStep++; renderWizard(); }
+      if (wizStep < 4) { wizStep++; renderWizard(); }
       else showBonus();
     });
   });

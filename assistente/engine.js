@@ -535,6 +535,22 @@
   BONUS.cartaAcquisti.url = 'https://www.inps.it/it/it.html';
   BONUS.dedicata.url = 'https://www.inps.it/it/it.html';
 
+  var INVALIDITA_URL = 'https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.domanda-invalidita-civile-e-accertamento-sanitario-50004.accertamento-sanitario.html';
+  var BONUS_DIS = {
+    assegnoInvalidita: { id: 'assegnoInvalidita', name: 'Assegno mensile di invalidità civile', desc: 'Un assegno mensile per chi ha un\'invalidità riconosciuta tra il 74% e il 99%, se il reddito rientra nelle soglie previste. Da verificare con Patronato o INPS.', url: INVALIDITA_URL },
+    ticketInvalidita: { id: 'ticketInvalidita', name: 'Esenzione ticket sanitario per invalidità', desc: 'Con un\'invalidità riconosciuta si può avere l\'esenzione dal ticket, in base alla percentuale e alla condizione riconosciuta. Si verifica con la ASL.', url: LINKS.fse },
+    ausili: { id: 'ausili', name: 'Ausili e protesi tramite ASL', desc: 'La ASL può fornire ausili e protesi previsti per la tua condizione, con la prescrizione dello specialista. Chiedi all\'ufficio protesi della ASL.', url: LINKS.fse },
+    accompagnamento: { id: 'accompagnamento', name: 'Indennità di accompagnamento', desc: 'Un aiuto mensile per chi non riesce a camminare senza aiuto o non può fare da solo le attività quotidiane. Se riconosciuta, non dipende dal reddito.', url: 'https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.indennit-di-accompagnamento-agli-invalidi-civili.html' },
+    pensioneInabilita: { id: 'pensioneInabilita', name: 'Pensione di inabilità civile (100%)', desc: 'Una pensione per chi ha un\'invalidità del 100%, se il reddito rientra nelle soglie previste. Da verificare con Patronato o INPS.', url: 'https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.pensione-di-inabilit-agli-invalidi-civili.html' },
+    ticketTotale: { id: 'ticketTotale', name: 'Esenzione totale ticket sanitario', desc: 'Con invalidità del 100% si ha di solito l\'esenzione totale dal ticket per visite ed esami. Controlla il codice di esenzione con la ASL.', url: LINKS.fse },
+    prestazioneUniversale: { id: 'prestazioneUniversale', name: 'Prestazione Universale per anziani non autosufficienti', desc: 'Un sostegno per chi ha più di 80 anni, riceve l\'indennità di accompagnamento e ha un ISEE basso. Da verificare all\'INPS o al Patronato.', url: 'https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.decreto-anziani-prestazione-universale.html' },
+    agevolazioni104: { id: 'agevolazioni104', name: 'Agevolazioni Legge 104', desc: 'Con la Legge 104 riconosciuta si possono avere IVA al 4% e detrazione del 19% su ausili, tecnologia e auto per la disabilità, ed esenzione dal bollo auto dove prevista.', url: 'https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.50651.agevolazioni-fiscali-e-contrassegno-invalidi.html' },
+    permessi104: { id: 'permessi104', name: 'Permessi lavorativi per il familiare che assiste', desc: 'Il familiare che assiste una persona con Legge 104 in situazione di gravità può avere permessi retribuiti sul lavoro.', url: LINKS.permessi104 },
+    detrazioniCarico: { id: 'detrazioniCarico', name: 'Detrazioni fiscali per familiari a carico', desc: 'Chi ha familiari a carico può avere detrazioni nella dichiarazione dei redditi. Da verificare con CAF o commercialista.', url: 'https://www.agenziaentrate.gov.it/portale/' },
+    nucleoCarico: { id: 'nucleoCarico', name: 'Assegno Unico e agevolazioni per il nucleo familiare', desc: 'Con familiari a carico conviene controllare l\'Assegno Unico e le agevolazioni legate all\'ISEE, tenendo l\'ISEE aggiornato.', url: LINKS.assegnoUnico },
+    chiediDisabilita: { id: 'chiediDisabilita', name: 'Non sai se hai diritto a invalidità, 104 o accompagnamento?', desc: 'Puoi chiedere con calma al tuo medico di base, oppure a un Patronato, che di solito è gratuito. Ti diranno se si può fare domanda e quali documenti servono.', url: INVALIDITA_URL }
+  };
+
   /**
    * profile: { age: 'under18'|'18-59'|'60-66'|'67plus', isee: 'basso'|'medio'|'alto'|'nonso', household: 'solo'|'coppia'|'figli'|'disabilita' }
    */
@@ -555,6 +571,27 @@
     if (lowOrUnknown && (hh === 'figli' || hh === 'disabilita' || age === '60-66' || age === '67plus')) add(BONUS.adi);
     if (lowOrUnknown && (age === '18-59' || age === 'under18')) add(BONUS.sfl);
     if (hh === 'disabilita') add(BONUS.legge104);
+
+    var dis = profile.disability || '';
+    if (dis === 'parziale') {
+      add(BONUS_DIS.assegnoInvalidita);
+      add(BONUS_DIS.ticketInvalidita);
+      add(BONUS_DIS.ausili);
+    } else if (dis === 'totale') {
+      add(BONUS_DIS.accompagnamento);
+      add(BONUS_DIS.pensioneInabilita);
+      add(BONUS_DIS.ticketTotale);
+      if ((age === '67plus') && lowOrUnknown) add(BONUS_DIS.prestazioneUniversale, 'Pensata per chi ha più di 80 anni.');
+    } else if (dis === 'legge104') {
+      add(BONUS_DIS.agevolazioni104);
+      add(BONUS_DIS.permessi104);
+    } else if (dis === 'nonso') {
+      add(BONUS_DIS.chiediDisabilita);
+    }
+    if (hh === 'carico') {
+      add(BONUS_DIS.detrazioniCarico);
+      add(BONUS_DIS.nucleoCarico);
+    }
     if (!out.length) {
       add(BONUS.bonusSociale, 'Anche con ISEE medio può valere la pena verificare le soglie aggiornate.');
       add(BONUS.ticket);
