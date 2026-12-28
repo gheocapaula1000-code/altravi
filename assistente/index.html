@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="it" class="xl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Altravì — il tuo assistente per lettere, bollette, bonus e INPS</title>
+<meta name="description" content="Altravì ti spiega lettere, bollette e SMS in parole semplici, controlla le truffe e ti mostra i bonus. Pensato per chi usa solo il telefono." />
+<meta name="theme-color" content="#0f5c4d" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Altravì" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<link rel="icon" href="/assistente/icons/favicon-64.png" type="image/png" />
+<link rel="apple-touch-icon" href="/assistente/icons/apple-touch-icon.png" />
+<link rel="manifest" href="/assistente/manifest.webmanifest" />
+<link rel="stylesheet" href="/assistente/app.css?v=1.0.0" />
+</head>
+<body>
+<a class="skip" href="#contenuto">Vai al contenuto</a>
+
+<div id="ptr" aria-hidden="true"><span class="spin"></span><span class="ptr-label">Trascina verso il basso per aggiornare</span></div>
+
+<div id="upd" class="banner banner-upd" role="status" hidden>
+  <span>Nuova versione disponibile</span>
+  <button type="button" id="upd-btn" class="btn btn-light btn-sm">Aggiorna ora</button>
+</div>
+
+<header class="top">
+  <button type="button" class="brand" id="btn-home" aria-label="Altravì — torna all'inizio">
+    <img src="/assistente/icons/icon-192.png" alt="" width="44" height="44" />
+    <span>Altravì</span>
+  </button>
+  <button type="button" class="btn btn-ghost" id="btn-settings" aria-haspopup="dialog">⚙️ <span>Impostazioni<br />familiare</span></button>
+</header>
+
+<main id="contenuto">
+
+  <!-- INSTALLAZIONE -->
+  <section id="install" class="install card" hidden aria-live="polite">
+    <div id="install-android" hidden>
+      <p class="install-title">📲 Installa Altravì sul telefono</p>
+      <p class="muted">Un tocco e trovi l'icona Altravì sulla schermata principale.</p>
+      <button type="button" class="btn btn-primary btn-block" id="btn-install">Installa Altravì sul telefono</button>
+    </div>
+    <div id="install-ios" hidden>
+      <p class="install-title">📲 Metti Altravì sulla schermata Home</p>
+      <ol class="steps-mini"><li>Tocca <strong>Condividi</strong> <span aria-hidden="true">􀈂</span>(il quadrato con la freccia in su).</li><li>Tocca <strong>Aggiungi alla schermata Home</strong>.</li></ol>
+    </div>
+    <button type="button" class="link-btn" id="install-close">Non adesso</button>
+  </section>
+
+  <!-- HOME -->
+  <section id="screen-home" class="screen" aria-labelledby="home-title">
+    <h1 id="home-title">Ciao, sono Altravì</h1>
+    <p class="lead">Ti aiuto con lettere, bollette, messaggi e bonus. Tocca un tasto:</p>
+
+    <button type="button" class="big big-1" data-go="parla">
+      <span class="big-ico" aria-hidden="true">🎙️</span>
+      <span class="big-txt"><strong>Parla con Altravì</strong><small>Fai una domanda a voce</small></span>
+    </button>
+    <button type="button" class="big big-2" data-go="foto">
+      <span class="big-ico" aria-hidden="true">📷</span>
+      <span class="big-txt"><strong>Fotografa una lettera, bolletta o SMS</strong><small>Ti dico cos'è e cosa fare</small></span>
+    </button>
+    <button type="button" class="big big-3" data-go="bonus">
+      <span class="big-ico" aria-hidden="true">🏛️</span>
+      <span class="big-txt"><strong>Bonus, PA e INPS senza perdersi</strong><small>Trova bonus e pagine giuste</small></span>
+    </button>
+
+    <p class="privacy">🔒 Tutto resta sul tuo telefono. Altravì non ti chiederà mai la password dello SPID o della banca.</p>
+  </section>
+
+  <!-- PARLA -->
+  <section id="screen-parla" class="screen" hidden aria-labelledby="parla-title">
+    <button type="button" class="back" data-go="home">← Indietro</button>
+    <h1 id="parla-title">Parla con Altravì</h1>
+    <div class="card center">
+      <button type="button" id="mic" class="mic" aria-label="Tocca e parla"><span aria-hidden="true">🎙️</span></button>
+      <p id="mic-status" class="mic-status" aria-live="polite">Tocca il microfono e parla</p>
+      <p id="heard" class="heard" hidden></p>
+    </div>
+
+    <div class="card">
+      <label for="q" class="label">Oppure scrivi qui la tua domanda</label>
+      <textarea id="q" rows="2" placeholder="Esempio: come vedo la pensione?"></textarea>
+      <button type="button" class="btn btn-primary btn-block" id="btn-ask">Rispondi alla mia domanda</button>
+    </div>
+
+    <div class="card">
+      <p class="label">Domande veloci</p>
+      <div class="chips">
+        <button type="button" class="chip" data-q="Ho ricevuto un SMS strano">Ho ricevuto un SMS strano</button>
+        <button type="button" class="chip" data-q="Come vedo la pensione INPS?">Come vedo la pensione INPS?</button>
+        <button type="button" class="chip" data-q="Non capisco una bolletta">Non capisco una bolletta</button>
+        <button type="button" class="chip" data-q="Quali bonus posso chiedere?">Quali bonus posso chiedere?</button>
+      </div>
+    </div>
+
+    <div id="answer" class="result" hidden aria-live="polite"></div>
+  </section>
+
+  <!-- FOTO -->
+  <section id="screen-foto" class="screen" hidden aria-labelledby="foto-title">
+    <button type="button" class="back" data-go="home">← Indietro</button>
+    <h1 id="foto-title">Fotografa una lettera, bolletta o SMS</h1>
+    <p class="lead" id="foto-lead">Scatta una foto oppure scegli un file. La leggo io e ti spiego tutto in parole semplici.</p>
+
+    <div class="card">
+      <label class="btn btn-primary btn-block btn-xl file-btn">
+        📷 Scatta una foto
+        <input type="file" id="file-camera" accept="image/*" capture="environment" hidden />
+      </label>
+      <label class="btn btn-secondary btn-block file-btn">
+        📁 Scegli una foto o un PDF
+        <input type="file" id="file-pick" accept="image/*,.pdf,application/pdf" hidden />
+      </label>
+    </div>
+
+    <div class="card">
+      <p class="label">Non hai un foglio adesso? Prova con un esempio</p>
+      <div class="examples">
+        <button type="button" class="example" data-example="bolletta-luce"><img src="/assistente/esempi/bolletta-luce.png" alt="" loading="lazy" /><span>Bolletta luce con rincaro</span></button>
+        <button type="button" class="example" data-example="sms-sospetto"><img src="/assistente/esempi/sms-sospetto.png" alt="" loading="lazy" /><span>SMS sospetto banca/INPS</span></button>
+        <button type="button" class="example" data-example="avviso-tari"><img src="/assistente/esempi/avviso-tari.png" alt="" loading="lazy" /><span>Avviso scadenza TARI</span></button>
+      </div>
+    </div>
+
+    <div id="progress" class="card center" hidden aria-live="polite">
+      <img id="preview" class="preview" alt="Anteprima del documento" hidden />
+      <p id="progress-label" class="progress-label">Sto leggendo il documento…</p>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><span id="bar-fill"></span></div>
+      <p id="progress-pct" class="muted">0%</p>
+    </div>
+
+    <div id="doc-result" class="result" hidden aria-live="polite"></div>
+  </section>
+
+  <!-- BONUS -->
+  <section id="screen-bonus" class="screen" hidden aria-labelledby="bonus-title">
+    <button type="button" class="back" data-go="home">← Indietro</button>
+    <h1 id="bonus-title">Bonus, PA e INPS senza perdersi</h1>
+
+    <div class="card" id="bonus-wizard">
+      <h2>Controlla i tuoi bonus</h2>
+      <p class="muted" id="wiz-step-label">Domanda 1 di 3</p>
+      <div class="bar thin"><span id="wiz-bar" style="width:33%"></span></div>
+
+      <div class="wiz" data-step="1">
+        <p class="label">Quanti anni hai?</p>
+        <div class="choices">
+          <button type="button" class="choice" data-k="age" data-v="under18">Meno di 18</button>
+          <button type="button" class="choice" data-k="age" data-v="18-59">Da 18 a 59</button>
+          <button type="button" class="choice" data-k="age" data-v="60-66">Da 60 a 66</button>
+          <button type="button" class="choice" data-k="age" data-v="67plus">67 o più</button>
+        </div>
+      </div>
+      <div class="wiz" data-step="2" hidden>
+        <p class="label">Quanto è il tuo ISEE, più o meno?</p>
+        <div class="choices">
+          <button type="button" class="choice" data-k="isee" data-v="basso">Basso (fino a circa 15.000 €)</button>
+          <button type="button" class="choice" data-k="isee" data-v="medio">Medio</button>
+          <button type="button" class="choice" data-k="isee" data-v="alto">Alto</button>
+          <button type="button" class="choice" data-k="isee" data-v="nonso">Non lo so</button>
+        </div>
+      </div>
+      <div class="wiz" data-step="3" hidden>
+        <p class="label">Chi vive con te?</p>
+        <div class="choices">
+          <button type="button" class="choice" data-k="household" data-v="solo">Vivo da solo/a</button>
+          <button type="button" class="choice" data-k="household" data-v="coppia">Con il mio compagno o la mia compagna</button>
+          <button type="button" class="choice" data-k="household" data-v="figli">Con figli</button>
+          <button type="button" class="choice" data-k="household" data-v="disabilita">In famiglia c'è una persona con disabilità</button>
+        </div>
+      </div>
+      <button type="button" class="btn btn-secondary" id="wiz-back" hidden>← Domanda precedente</button>
+    </div>
+
+    <div id="bonus-result" class="result" hidden aria-live="polite"></div>
+
+    <div class="card">
+      <h2>Scorciatoie dirette PA e INPS</h2>
+      <p class="muted">Tocca e si apre direttamente la pagina giusta.</p>
+      <div class="shortcuts">
+        <a class="shortcut" href="https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.cedolino-della-pensione-50615.cedolino-della-pensione.html" target="_blank" rel="noopener">💶 Cedolino pensione INPS</a>
+        <a class="shortcut" href="https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.assegno-unico-e-universale-per-i-figli-a-carico-55984.assegno-unico-e-universale-per-i-figli-a-carico.html" target="_blank" rel="noopener">👶 Assegno Unico</a>
+        <a class="shortcut" href="https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.Portale-unico-ISEE.html" target="_blank" rel="noopener">📄 ISEE / DSU</a>
+        <a class="shortcut" href="https://www.anagrafenazionale.interno.it/" target="_blank" rel="noopener">🪪 Certificati anagrafici ANPR</a>
+        <a class="shortcut" href="https://www.fascicolosanitario.gov.it/" target="_blank" rel="noopener">🩺 Fascicolo Sanitario</a>
+      </div>
+      <p class="privacy">🔐 Altravì non entra mai al posto tuo con SPID e non ti chiede mai password.</p>
+      <button type="button" class="btn btn-primary btn-block" data-go="screenshot">📸 Bloccato su una schermata? Carica lo screenshot qui</button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p>Altravì · Le spiegazioni sono un aiuto semplice: per decisioni importanti chiedi conferma a un familiare, al CAF o all'ente.</p>
+</footer>
+
+<!-- IMPOSTAZIONI -->
+<dialog id="settings" class="sheet" aria-labelledby="settings-title">
+  <form method="dialog" id="settings-form">
+    <h2 id="settings-title">Impostazioni familiare</h2>
+    <p class="muted">Da compilare una volta sola, per esempio dal figlio o da chi aiuta.</p>
+    <label class="label" for="fam-name">Nome del familiare (figlio, figlia, chi aiuta)</label>
+    <input type="text" id="fam-name" autocomplete="off" placeholder="Esempio: Luca" />
+    <label class="label" for="fam-phone">Numero WhatsApp del familiare</label>
+    <input type="tel" id="fam-phone" inputmode="tel" autocomplete="off" placeholder="Esempio: 333 123 4567" />
+
+    <label class="toggle"><input type="checkbox" id="opt-speak" checked /><span>Leggi sempre ad alta voce</span></label>
+    <label class="toggle"><input type="checkbox" id="opt-xl" checked /><span>Testo extra-grande</span></label>
+
+    <p class="privacy">🔒 Tutto resta sul tuo telefono. Altravì non ti chiederà mai la password dello SPID o della banca.</p>
+    <button type="submit" class="btn btn-primary btn-block" value="save">Salva</button>
+    <button type="button" class="btn btn-secondary btn-block" id="settings-close">Chiudi senza salvare</button>
+  </form>
+</dialog>
+
+<script src="/assistente/engine.js?v=1.0.0"></script>
+<script src="/assistente/app.js?v=1.0.0"></script>
+</body>
+</html>
