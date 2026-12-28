@@ -3,17 +3,36 @@
   'use strict';
   var E = window.assistantEngine;
   var $ = function (id) { return document.getElementById(id); };
-  var APP_VERSION = '1.0.1';
+  var APP_VERSION = '1.0.2';
 
   // ---------------- impostazioni (solo sul telefono) ----------------
   var KEY = 'altravi-assistente-impostazioni';
-  var settings = { familyName: '', familyPhone: '', speak: true, xl: true };
+  var MAX_CONTACTS = 5;
+  var settings = { familyName: '', familyPhone: '', contacts: [], speak: true, xl: true };
   try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) settings = Object.assign(settings, saved); } catch (e) {}
   function saveSettings() { try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch (e) {} }
+  function cleanContact(c) {
+    return { name: String((c && c.name) || '').trim().slice(0, 40), role: String((c && c.role) || '').trim().slice(0, 20), phone: String((c && c.phone) || '').trim().slice(0, 25) };
+  }
+  // Rubrica familiari: migra il singolo contatto salvato nelle versioni 1.0.0 / 1.0.1
+  (function migrateContacts() {
+    var changed = false;
+    if (!Array.isArray(settings.contacts)) { settings.contacts = []; changed = true; }
+    settings.contacts = settings.contacts.filter(function (c) { return c && typeof c === 'object'; }).map(cleanContact);
+    var oldName = String(settings.familyName || '').trim();
+    var oldPhone = String(settings.familyPhone || '').trim();
+    if (!settings.contacts.length && (oldName || oldPhone)) {
+      settings.contacts.push({ name: oldName, role: '', phone: oldPhone });
+      changed = true;
+    }
+    if (settings.contacts.length > MAX_CONTACTS) { settings.contacts = settings.contacts.slice(0, MAX_CONTACTS); changed = true; }
+    if (changed) saveSettings();
+  })();
+  function contacts() { return settings.contacts.filter(function (c) { return c.name || c.phone; }); }
   function applySettings() { document.documentElement.classList.toggle('xl', !!settings.xl); }
   applySettings();
 
-  function famName() { return (settings.familyName || '').trim(); }
+  function famName() { var c = contacts()[0]; return c ? c.name : (settings.familyName || '').trim(); }
   function famLabel() { return famName() || 'un familiare'; }
 
   function todayIso() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -91,10 +110,48 @@
   $('btn-home').addEventListener('click', function () { show('home'); });
 
   // ---------------- WhatsApp / email ----------------
-  function waButton(text) {
-    var href = E.buildWhatsApp({ phone: settings.familyPhone, text: text });
-    var label = famName() ? '💬 Avvisa ' + famName() + ' su WhatsApp' : '💬 Avvisa un familiare su WhatsApp';
-    return '<a class="btn btn-wa btn-block" href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(label) + '</a>';
+  // Il messaggio salvato è neutro ("Ciao, ..."): il nome giusto viene messo per ogni familiare
+  function neutralGreeting(text) {
+    var t = String(text || '');
+    var first = famName();
+    if (first && t.indexOf('Ciao ' + first + ',') === 0) return 'Ciao,' + t.slice(('Ciao ' + first + ',').length);
+    return t;
+  }
+  function greet(text, name) {
+    var t = neutralGreeting(text);
+    if (name && t.indexOf('Ciao,') === 0) return 'Ciao ' + name + ',' + t.slice(5);
+    return t;
+  }
+  function contactTitle(c) {
+    var n = c.name || 'familiare';
+    return n + (c.role ? ' (' + c.role + ')' : '');
+  }
+  function waButtonsHtml(text) {
+    var list = contacts();
+    var html = '<div class="wa-group" data-wa-text="' + esc(neutralGreeting(text)) + '">';
+    if (list.length === 0) {
+      html += '<a class="btn btn-wa btn-block" href="' + esc(E.buildWhatsApp({ phone: '', text: greet(text, '') })) + '" target="_blank" rel="noopener">💬 Avvisa un familiare su WhatsApp</a>';
+      html += '<button type="button" class="link-btn" data-open-settings>Salva i tuoi familiari per avvisarli con un tocco</button>';
+    } else if (list.length === 1) {
+      var c = list[0];
+      html += '<a class="btn btn-wa btn-block" href="' + esc(E.buildWhatsApp({ phone: c.phone, text: greet(text, c.name) })) + '" target="_blank" rel="noopener">💬 ' + esc(c.name ? 'Avvisa ' + c.name + ' su WhatsApp' : 'Avvisa un familiare su WhatsApp') + '</a>';
+      if (!c.phone) html += '<button type="button" class="link-btn" data-open-settings>Aggiungi il numero WhatsApp di ' + esc(c.name || 'questo familiare') + '</button>';
+    } else {
+      html += '<p class="wa-title">💬 Chi vuoi avvisare su WhatsApp?</p>';
+      list.forEach(function (c) {
+        html += '<a class="btn btn-wa btn-block" href="' + esc(E.buildWhatsApp({ phone: c.phone, text: greet(text, c.name) })) + '" target="_blank" rel="noopener">💬 Avvisa ' + esc(contactTitle(c)) + '</a>';
+      });
+    }
+    html += '</div>';
+    return html;
+  }
+  function waButton(text) { return waButtonsHtml(text); }
+  function refreshWaGroups() {
+    document.querySelectorAll('.wa-group').forEach(function (g) {
+      var tmp = document.createElement('div');
+      tmp.innerHTML = waButtonsHtml(g.getAttribute('data-wa-text') || '');
+      g.replaceWith(tmp.firstChild);
+    });
   }
   function mailButton(email) {
     var href = E.buildMailto(email || {});
@@ -366,7 +423,6 @@
     html += '<div class="next">';
     html += mailButton(r.email);
     html += waButton(r.whatsappText || genericFamilySummary(r.title));
-    if (!famName() || !settings.familyPhone) html += '<button type="button" class="link-btn" data-open-settings>Imposta il nome e il WhatsApp del familiare</button>';
     html += '</div>';
     if (r.rawText) html += '<details class="details"><summary>Vedi o correggi il testo che ho letto</summary><textarea class="fix-text ocr-text" rows="6" aria-label="Testo del documento">' + esc(r.rawText) + '</textarea><button type="button" class="btn btn-secondary btn-block" data-reanalyze="1">Analizza di nuovo questo testo</button></details>';
     html += '<div class="next" style="margin-top:12px"><button type="button" class="btn btn-secondary btn-block" data-again="' + (from === 'parla' ? 'parla' : 'foto') + '">' + (from === 'parla' ? '🎙️ Fai un\'altra domanda' : '📷 Leggi un altro documento') + '</button><button type="button" class="btn btn-secondary btn-block" data-go="home">🏠 Torna all\'inizio</button></div>';
@@ -426,35 +482,143 @@
     afterResult(box, speech);
   }
 
-  // ---------------- IMPOSTAZIONI ----------------
+  // ---------------- IMPOSTAZIONI / RUBRICA FAMILIARI ----------------
   var dlg = $('settings');
+  var editIndex = -1;
+  var chosenRole = '';
+  var pendingRemove = -1;
+
+  function setRole(role) {
+    chosenRole = role || '';
+    var known = ['Figlio', 'Figlia', 'Parente', 'Caregiver'];
+    var isOther = !!chosenRole && known.indexOf(chosenRole) === -1;
+    document.querySelectorAll('#c-roles .role').forEach(function (b) {
+      var r = b.getAttribute('data-role');
+      b.setAttribute('aria-pressed', (r === chosenRole || (isOther && r === 'Altro')) ? 'true' : 'false');
+    });
+    var other = $('c-role-other');
+    other.hidden = !(chosenRole === 'Altro' || isOther);
+    other.value = isOther ? chosenRole : '';
+  }
+  function renderContacts() {
+    var list = contacts();
+    var box = $('contacts-list');
+    if (!list.length) {
+      box.innerHTML = '<p class="muted contacts-empty">Nessun familiare salvato. Tocca "Aggiungi un familiare".</p>';
+    } else {
+      box.innerHTML = list.map(function (c, i) {
+        var html = '<div class="contact" data-i="' + i + '">' +
+          '<div class="contact-info"><strong>' + esc(c.name || 'Senza nome') + '</strong>' +
+          (c.role ? '<span class="contact-role">' + esc(c.role) + '</span>' : '') +
+          '<span class="contact-phone">' + esc(c.phone || 'Numero mancante') + '</span></div>';
+        if (pendingRemove === i) {
+          html += '<p class="contact-confirm">Vuoi togliere ' + esc(c.name || 'questo familiare') + '?</p>' +
+            '<div class="contact-actions"><button type="button" class="btn btn-danger btn-sm" data-c-remove-yes="' + i + '">Sì, togli</button>' +
+            '<button type="button" class="btn btn-secondary btn-sm" data-c-remove-no="1">No, tieni</button></div>';
+        } else {
+          html += '<div class="contact-actions"><button type="button" class="btn btn-secondary btn-sm" data-c-edit="' + i + '">Modifica</button>' +
+            '<button type="button" class="btn btn-secondary btn-sm" data-c-remove="' + i + '">Togli</button></div>';
+        }
+        return html + '</div>';
+      }).join('');
+    }
+    var add = $('contact-add');
+    add.hidden = list.length >= MAX_CONTACTS;
+    if (list.length >= MAX_CONTACTS) {
+      if (!$('contacts-max')) box.insertAdjacentHTML('beforeend', '<p class="muted" id="contacts-max">Hai salvato il massimo di 5 familiari.</p>');
+    }
+  }
+  function openContactForm(i) {
+    editIndex = (typeof i === 'number') ? i : -1;
+    var c = editIndex >= 0 ? contacts()[editIndex] : { name: '', role: '', phone: '' };
+    $('contact-form-title').textContent = editIndex >= 0 ? 'Modifica familiare' : 'Nuovo familiare';
+    $('c-name').value = c.name || '';
+    $('c-phone').value = c.phone || '';
+    setRole(c.role || '');
+    $('contact-msg').hidden = true;
+    $('contact-form').hidden = false;
+    $('contact-add').hidden = true;
+    setTimeout(function () { try { $('c-name').focus({ preventScroll: true }); } catch (e) {} $('contact-form').scrollIntoView({ block: 'nearest' }); }, 30);
+  }
+  function closeContactForm() {
+    $('contact-form').hidden = true;
+    editIndex = -1;
+    renderContacts();
+  }
+  function showContactMsg(t) { var m = $('contact-msg'); m.textContent = t; m.hidden = false; }
+
   function openSettings() {
-    $('fam-name').value = settings.familyName || '';
-    $('fam-phone').value = settings.familyPhone || '';
+    pendingRemove = -1;
+    closeContactForm();
     $('opt-speak').checked = !!settings.speak;
     $('opt-xl').checked = !!settings.xl;
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
   }
-  function closeSettings() { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
-  $('btn-settings').addEventListener('click', openSettings);
-  $('settings-close').addEventListener('click', closeSettings);
-  document.addEventListener('click', function (ev) { if (ev.target.closest('[data-open-settings]')) openSettings(); });
-  $('settings-form').addEventListener('submit', function () {
-    settings.familyName = $('fam-name').value.trim().slice(0, 40);
-    settings.familyPhone = $('fam-phone').value.trim().slice(0, 25);
+  function closeSettings() {
     settings.speak = $('opt-speak').checked;
     settings.xl = $('opt-xl').checked;
     saveSettings();
     applySettings();
     if (!settings.speak) stopSpeak();
-    // aggiorna i bottoni WhatsApp già visibili
-    document.querySelectorAll('a.btn-wa').forEach(function (a) {
-      try {
-        var u = new URL(a.href);
-        var text = u.searchParams.get('text') || '';
-        a.href = E.buildWhatsApp({ phone: settings.familyPhone, text: text });
-        a.textContent = famName() ? '💬 Avvisa ' + famName() + ' su WhatsApp' : '💬 Avvisa un familiare su WhatsApp';
-      } catch (e) {}
+    refreshWaGroups();
+    if (dlg.close) dlg.close(); else dlg.removeAttribute('open');
+  }
+  $('btn-settings').addEventListener('click', openSettings);
+  $('settings-close').addEventListener('click', closeSettings);
+  dlg.addEventListener('close', function () { refreshWaGroups(); });
+  document.addEventListener('click', function (ev) { if (ev.target.closest('[data-open-settings]')) openSettings(); });
+
+  $('contact-add').addEventListener('click', function () { if (contacts().length < MAX_CONTACTS) openContactForm(-1); });
+  $('contact-cancel').addEventListener('click', closeContactForm);
+  $('c-roles').addEventListener('click', function (ev) {
+    var b = ev.target.closest('.role');
+    if (!b) return;
+    var r = b.getAttribute('data-role');
+    setRole(chosenRole === r ? '' : r);
+    if (r === 'Altro') setTimeout(function () { $('c-role-other').focus(); }, 30);
+  });
+  $('contact-save').addEventListener('click', function () {
+    var name = $('c-name').value.trim().slice(0, 40);
+    var phone = $('c-phone').value.trim().slice(0, 25);
+    var role = chosenRole === 'Altro' ? $('c-role-other').value.trim().slice(0, 20) : chosenRole;
+    if (!name) { showContactMsg('Scrivi il nome del familiare.'); $('c-name').focus(); return; }
+    if (phone.replace(/\D/g, '').length < 6) { showContactMsg('Scrivi il numero WhatsApp del familiare.'); $('c-phone').focus(); return; }
+    var c = { name: name, role: role || '', phone: phone };
+    if (editIndex >= 0) settings.contacts[editIndex] = c;
+    else {
+      if (settings.contacts.length >= MAX_CONTACTS) { showContactMsg('Puoi salvare al massimo 5 familiari.'); return; }
+      settings.contacts.push(c);
+    }
+    settings.familyName = settings.contacts[0] ? settings.contacts[0].name : '';
+    settings.familyPhone = settings.contacts[0] ? settings.contacts[0].phone : '';
+    saveSettings();
+    closeContactForm();
+    refreshWaGroups();
+  });
+  $('contacts-list').addEventListener('click', function (ev) {
+    var t = ev.target.closest('button');
+    if (!t) return;
+    if (t.hasAttribute('data-c-edit')) { pendingRemove = -1; openContactForm(+t.getAttribute('data-c-edit')); return; }
+    if (t.hasAttribute('data-c-remove')) { pendingRemove = +t.getAttribute('data-c-remove'); renderContacts(); return; }
+    if (t.hasAttribute('data-c-remove-no')) { pendingRemove = -1; renderContacts(); return; }
+    if (t.hasAttribute('data-c-remove-yes')) {
+      var i = +t.getAttribute('data-c-remove-yes');
+      settings.contacts.splice(i, 1);
+      settings.familyName = settings.contacts[0] ? settings.contacts[0].name : '';
+      settings.familyPhone = settings.contacts[0] ? settings.contacts[0].phone : '';
+      pendingRemove = -1;
+      saveSettings();
+      renderContacts();
+      refreshWaGroups();
+    }
+  });
+  ['opt-speak', 'opt-xl'].forEach(function (id) {
+    $(id).addEventListener('change', function () {
+      settings.speak = $('opt-speak').checked;
+      settings.xl = $('opt-xl').checked;
+      saveSettings();
+      applySettings();
+      if (!settings.speak) stopSpeak();
     });
   });
 

@@ -14,7 +14,7 @@
 <link rel="icon" href="/assistente/icons/favicon-64.png" type="image/png" />
 <link rel="apple-touch-icon" href="/assistente/icons/apple-touch-icon.png" />
 <link rel="manifest" href="/assistente/manifest.webmanifest" />
-<link rel="stylesheet" href="/assistente/app.css?v=1.0.1" />
+<link rel="stylesheet" href="/assistente/app.css?v=1.0.2" />
 </head>
 <body>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
@@ -201,24 +201,44 @@
 
 <!-- IMPOSTAZIONI -->
 <dialog id="settings" class="sheet" aria-labelledby="settings-title">
-  <form method="dialog" id="settings-form">
-    <h2 id="settings-title">Impostazioni familiare</h2>
-    <p class="muted">Da compilare una volta sola, per esempio dal figlio o da chi aiuta.</p>
-    <label class="label" for="fam-name">Nome del familiare (figlio, figlia, chi aiuta)</label>
-    <input type="text" id="fam-name" autocomplete="off" placeholder="Esempio: Luca" />
-    <label class="label" for="fam-phone">Numero WhatsApp del familiare</label>
-    <input type="tel" id="fam-phone" inputmode="tel" autocomplete="off" placeholder="Esempio: 333 123 4567" />
+  <div class="sheet-inner">
+    <h2 id="settings-title">Impostazioni familiari</h2>
+    <p class="muted">Da compilare una volta sola, per esempio da un figlio o da chi aiuta. Puoi salvare fino a 5 familiari.</p>
 
+    <h3 class="sub">Familiari salvati</h3>
+    <div id="contacts-list" class="contacts" aria-live="polite"></div>
+    <button type="button" class="btn btn-secondary btn-block" id="contact-add">➕ Aggiungi un familiare</button>
+
+    <div id="contact-form" class="contact-form" hidden>
+      <h3 class="sub" id="contact-form-title">Nuovo familiare</h3>
+      <label class="label" for="c-name">Nome</label>
+      <input type="text" id="c-name" autocomplete="off" maxlength="40" placeholder="Esempio: Marco" />
+      <span class="label" id="c-role-label">Chi è per te?</span>
+      <div class="roles" role="group" aria-labelledby="c-role-label" id="c-roles">
+        <button type="button" class="role" data-role="Figlio" aria-pressed="false">Figlio</button>
+        <button type="button" class="role" data-role="Figlia" aria-pressed="false">Figlia</button>
+        <button type="button" class="role" data-role="Parente" aria-pressed="false">Parente</button>
+        <button type="button" class="role" data-role="Caregiver" aria-pressed="false">Caregiver</button>
+        <button type="button" class="role" data-role="Altro" aria-pressed="false">Altro</button>
+      </div>
+      <input type="text" id="c-role-other" autocomplete="off" maxlength="20" placeholder="Scrivi chi è (esempio: Nipote)" aria-label="Ruolo del familiare" hidden />
+      <label class="label" for="c-phone">Numero WhatsApp</label>
+      <input type="tel" id="c-phone" inputmode="tel" autocomplete="off" maxlength="25" placeholder="Esempio: 333 123 4567" />
+      <p class="form-msg" id="contact-msg" role="alert" hidden></p>
+      <button type="button" class="btn btn-primary btn-block" id="contact-save">Salva questo familiare</button>
+      <button type="button" class="btn btn-secondary btn-block" id="contact-cancel">Annulla</button>
+    </div>
+
+    <h3 class="sub">Preferenze</h3>
     <label class="toggle"><input type="checkbox" id="opt-speak" checked /><span>Leggi sempre ad alta voce</span></label>
     <label class="toggle"><input type="checkbox" id="opt-xl" checked /><span>Testo extra-grande</span></label>
 
     <p class="privacy">🔒 Tutto resta sul tuo telefono. Altravì non ti chiederà mai la password dello SPID o della banca.</p>
-    <button type="submit" class="btn btn-primary btn-block" value="save">Salva</button>
-    <button type="button" class="btn btn-secondary btn-block" id="settings-close">Chiudi senza salvare</button>
-  </form>
+    <button type="button" class="btn btn-primary btn-block" id="settings-close">Fatto</button>
+  </div>
 </dialog>
 
-<script src="/assistente/engine.js?v=1.0.1"></script>
-<script src="/assistente/app.js?v=1.0.1"></script>
+<script src="/assistente/engine.js?v=1.0.2"></script>
+<script src="/assistente/app.js?v=1.0.2"></script>
 </body>
 </html>
