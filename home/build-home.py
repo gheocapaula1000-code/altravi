@@ -193,6 +193,7 @@ CSS = r'''
     .about{padding:20px 0 8px;color:var(--muted)}
     footer{margin-top:32px;background:var(--em-dark);color:#e6f4ef;padding:32px 0 28px}
     footer a{color:#e6f4ef}
+    footer .small a{display:inline-flex;align-items:center;min-height:44px}
     .footer-links{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:16px}
     .footer-links a{display:inline-flex;align-items:center;min-height:44px}
     footer .small{font-size:.95rem;margin-top:6px}
