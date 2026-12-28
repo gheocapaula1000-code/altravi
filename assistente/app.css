@@ -179,3 +179,21 @@ ol.steps li{margin:6px 0}
 .wa-group{display:flex;flex-direction:column;gap:10px}
 .wa-group .btn{margin-top:0}
 .wa-title{margin:4px 0 0;font-weight:800;color:var(--em-dark)}
+
+/* Sto bene — check-in giornaliero (1.0.3) */
+.checkin{margin:0 0 14px}
+.big-check{background:#fff;color:#14532d;border-color:#22c55e;margin:0}
+.big-check .big-ico{background:#dcfce7;color:#15803d}
+.big-check strong{font-size:1.3em}
+.big-check small{display:block}
+.big-check.late{border-color:#f59e0b;background:#fffbeb}
+.checkin-late{margin-top:4px;font-weight:800;color:#92400e}
+.checkin-late::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:#f59e0b;margin-right:6px;vertical-align:middle}
+.checkin-done{background:#f0fdf4;border:3px solid #86efac;border-radius:24px;padding:16px;box-shadow:var(--shadow)}
+.checkin-ok{display:flex;align-items:center;gap:12px;color:#14532d;margin-bottom:12px}
+.checkin-ok strong{font-size:1.1em;line-height:1.25}
+.checkin-ok-ico{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:#22c55e;color:#fff;flex:0 0 auto}
+.checkin-ok-ico svg{width:28px;height:28px}
+.checkin-history{margin:12px 0 0;color:var(--muted);font-size:.78em}
+.reminder-help,.reminder-note{font-size:.82em;margin:4px 0 10px}
+#reminder-time{margin-bottom:8px}

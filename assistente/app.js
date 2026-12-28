@@ -3,7 +3,7 @@
   'use strict';
   var E = window.assistantEngine;
   var $ = function (id) { return document.getElementById(id); };
-  var APP_VERSION = '1.0.2';
+  var APP_VERSION = '1.0.3';
 
   // ---------------- impostazioni (solo sul telefono) ----------------
   var KEY = 'altravi-assistente-impostazioni';
@@ -563,10 +563,10 @@
     refreshWaGroups();
     if (dlg.close) dlg.close(); else dlg.removeAttribute('open');
   }
-  $('btn-settings').addEventListener('click', openSettings);
+  $('btn-settings').addEventListener('click', function () { renderReminderSetting(); openSettings(); });
   $('settings-close').addEventListener('click', closeSettings);
   dlg.addEventListener('close', function () { refreshWaGroups(); });
-  document.addEventListener('click', function (ev) { if (ev.target.closest('[data-open-settings]')) openSettings(); });
+  document.addEventListener('click', function (ev) { if (ev.target.closest('[data-open-settings]')) { renderReminderSetting(); openSettings(); } });
 
   $('contact-add').addEventListener('click', function () { if (contacts().length < MAX_CONTACTS) openContactForm(-1); });
   $('contact-cancel').addEventListener('click', closeContactForm);
@@ -621,6 +621,84 @@
       if (!settings.speak) stopSpeak();
     });
   });
+
+
+  // ---------------- STO BENE (check-in giornaliero) ----------------
+  var CHECKIN_KEY = 'altravi-assistente-stobene';
+  var checkinHistory = [];
+  try { var ch = JSON.parse(localStorage.getItem(CHECKIN_KEY) || '[]'); if (Array.isArray(ch)) checkinHistory = ch.filter(function (x) { return x && /^\d{4}-\d{2}-\d{2}$/.test(x.date); }); } catch (e) {}
+  function saveCheckins() { try { localStorage.setItem(CHECKIN_KEY, JSON.stringify(checkinHistory)); } catch (e) {} }
+  function nowHM() { var d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  function pruneCheckins() {
+    var limit = new Date(); limit.setDate(limit.getDate() - 6);
+    var min = limit.getFullYear() + '-' + String(limit.getMonth() + 1).padStart(2, '0') + '-' + String(limit.getDate()).padStart(2, '0');
+    var before = checkinHistory.length;
+    checkinHistory = checkinHistory.filter(function (x) { return x.date >= min && x.date <= todayIso(); });
+    checkinHistory.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    if (checkinHistory.length !== before) saveCheckins();
+  }
+  function todayCheckin() { var t = todayIso(); for (var i = 0; i < checkinHistory.length; i++) if (checkinHistory[i].date === t) return checkinHistory[i]; return null; }
+  function reminderTime() { return /^\d{2}:\d{2}$/.test(settings.reminder || '') ? settings.reminder : '10:00'; }
+  function shortDate(iso) { var p = iso.split('-'); return p[2] + '/' + p[1]; }
+  function checkinMessage(time) { return 'Ciao, ti scrivo da Altravì: oggi alle ' + time + ' tutto a posto, sto bene.'; }
+
+  function renderCheckin(showWa) {
+    pruneCheckins();
+    var today = todayCheckin();
+    var btn = $('btn-stobene'), done = $('checkin-done'), late = $('checkin-late');
+    if (!today) {
+      btn.hidden = false;
+      done.hidden = true;
+      late.hidden = !(nowHM() >= reminderTime());
+      btn.classList.toggle('late', !late.hidden);
+      return;
+    }
+    btn.hidden = true;
+    done.hidden = false;
+    $('checkin-ok-text').textContent = 'Oggi stai bene · confermato alle ' + today.time;
+    var wa = $('checkin-wa');
+    if (showWa || !wa.innerHTML) { wa.innerHTML = waButtonsHtml(checkinMessage(today.time)); wa.hidden = false; $('checkin-reopen').hidden = true; }
+    var prev = checkinHistory.filter(function (x) { return x.date !== today.date; }).slice(0, 6);
+    $('checkin-history').textContent = prev.length ? 'Ultimi check-in salvati sul telefono: ' + prev.map(function (x) { return shortDate(x.date) + ' alle ' + x.time; }).join(' · ') : 'I check-in restano salvati solo sul tuo telefono.';
+  }
+  function hideCheckinWa() {
+    if (todayCheckin() && !$('checkin-done').hidden) { $('checkin-wa').hidden = true; $('checkin-reopen').hidden = false; }
+  }
+  $('btn-stobene').addEventListener('click', function () {
+    if (!todayCheckin()) {
+      checkinHistory.push({ date: todayIso(), time: nowHM() });
+      saveCheckins();
+    }
+    $('checkin-wa').innerHTML = '';
+    renderCheckin(true);
+    if (settings.speak) speak('Perfetto, ho segnato che oggi stai bene.');
+    setTimeout(function () { $('checkin-done').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 60);
+  });
+  $('checkin-reopen').addEventListener('click', function () {
+    $('checkin-wa').hidden = false;
+    $('checkin-reopen').hidden = true;
+  });
+  // quando si tocca un bottone WhatsApp del check-in, al ritorno si può riaprire l'elenco per un altro familiare
+  $('checkin-wa').addEventListener('click', function (ev) { if (ev.target.closest('a.btn-wa')) setTimeout(hideCheckinWa, 800); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) renderCheckin(false); });
+  window.addEventListener('pageshow', function () { renderCheckin(false); });
+  setInterval(function () { renderCheckin(false); }, 60 * 1000);
+
+  function renderReminderSetting() {
+    var t = reminderTime();
+    $('reminder-time').value = t;
+    document.querySelectorAll('#reminder-quick .role').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-time') === t ? 'true' : 'false'); });
+  }
+  function setReminder(t) {
+    if (!/^\d{2}:\d{2}$/.test(t || '')) return;
+    settings.reminder = t;
+    saveSettings();
+    renderReminderSetting();
+    renderCheckin(false);
+  }
+  $('reminder-quick').addEventListener('click', function (ev) { var b = ev.target.closest('[data-time]'); if (b) setReminder(b.getAttribute('data-time')); });
+  $('reminder-time').addEventListener('change', function () { setReminder($('reminder-time').value); });
+  renderCheckin(false);
 
   // ---------------- INSTALLAZIONE ----------------
   var deferredPrompt = null;
