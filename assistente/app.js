@@ -3,7 +3,7 @@
   'use strict';
   var E = window.assistantEngine;
   var $ = function (id) { return document.getElementById(id); };
-  var APP_VERSION = '1.0.5';
+  var APP_VERSION = '1.0.6';
 
   // ---------------- impostazioni (solo sul telefono) ----------------
   var KEY = 'altravi-assistente-impostazioni';
@@ -110,7 +110,7 @@
   });
 
   // ---------------- navigazione ----------------
-  var screens = { home: 'screen-home', parla: 'screen-parla', foto: 'screen-foto', bonus: 'screen-bonus' };
+  var screens = { home: 'screen-home', parla: 'screen-parla', foto: 'screen-foto', bonus: 'screen-bonus', chiacchiera: 'screen-chiacchiera' };
   var current = 'home';
   function show(name, push) {
     if (name === 'screenshot') { name = 'foto'; screenshotMode = true; } else if (name === 'foto') { screenshotMode = false; }
@@ -120,6 +120,7 @@
     Object.keys(screens).forEach(function (k) { $(screens[k]).hidden = (k !== name); });
     current = name;
     if (name === 'foto') updateFotoLead();
+    if (name === 'chiacchiera') chatWelcomeSafe();
     if (push !== false) { try { history.pushState({ s: name }, '', '#' + name); } catch (e) {} }
     window.scrollTo(0, 0);
     var h = $(screens[name]).querySelector('h1');
@@ -195,6 +196,7 @@
   var rec = null, listening = false;
   function setMicStatus(t) { $('mic-status').textContent = t; }
   function stopMic() {
+    if (chatRec && chatListening) { try { chatRec.stop(); } catch (e) {} }
     if (rec && listening) { try { rec.stop(); } catch (e) {} }
     listening = false;
     $('mic').classList.remove('listening');
@@ -287,6 +289,130 @@
     if (w === 'foto') { $('doc-result').hidden = true; $('progress').hidden = true; window.scrollTo(0, 0); }
     if (w === 'bonus') { resetWizard(); window.scrollTo(0, 0); }
   });
+
+
+  // ---------------- SERVIZIO PRIVATO ALTRAVÌ (Central Core) ----------------
+  // Qui ci sono solo gli indirizzi pubblici delle funzioni. Nessuna chiave, nessun prompt.
+  var CORE_BASE = 'https://jpunnzgixcghuydstdlt.supabase.co/functions/v1/';
+  function coreCall(name, body, timeoutMs) {
+    var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, timeoutMs || 40000) : null;
+    var init = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) };
+    if (controller) init.signal = controller.signal;
+    return fetch(CORE_BASE + name, init).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (data) {
+        if (!res.ok || !data || data.ok === false) {
+          var err = new Error((data && data.error && data.error.message) || 'Il servizio non risponde.');
+          err.status = res.status;
+          err.code = (data && data.error && data.error.code) || (data && data.code) || 'errore';
+          err.userMessage = data && data.error && data.error.message ? data.error.message : '';
+          throw err;
+        }
+        return data;
+      });
+    }).finally(function () { if (timer) clearTimeout(timer); });
+  }
+  function asList(v) { return Array.isArray(v) ? v.filter(Boolean).map(String) : (typeof v === 'string' && v.trim() ? [v] : []); }
+
+  // riduce la foto (massimo 1280 px, JPEG) così parte veloce anche dal telefono
+  function compressImage(src, maxSide, quality) {
+    maxSide = maxSide || 1280; quality = quality || 0.82;
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      var url = null;
+      img.onload = function () {
+        try {
+          var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          var scale = Math.min(1, maxSide / Math.max(w, h));
+          var c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(w * scale)); c.height = Math.max(1, Math.round(h * scale));
+          var ctx = c.getContext('2d');
+          ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          var dataUrl = c.toDataURL('image/jpeg', quality);
+          if (url) URL.revokeObjectURL(url);
+          resolve({ dataUrl: dataUrl, base64: dataUrl.split(',')[1] || '', mimeType: 'image/jpeg' });
+        } catch (e) { reject(e); }
+      };
+      img.onerror = function () { if (url) URL.revokeObjectURL(url); reject(new Error('foto non leggibile')); };
+      if (typeof src === 'string') img.src = src;
+      else if (src instanceof HTMLCanvasElement) img.src = src.toDataURL('image/png');
+      else { url = URL.createObjectURL(src); img.src = url; }
+    });
+  }
+
+  function remoteToResult(d, rawText) {
+    var r = {
+      ok: true,
+      source: 'ai',
+      type: d.documentType || d.type || 'documento',
+      level: /^(red|yellow|green)$/.test(d.level) ? d.level : 'yellow',
+      title: d.title || 'Ecco cosa ho letto',
+      whatIs: asList(d.whatIs),
+      reasons: asList(d.redFlags || d.reasons),
+      steps: asList(d.steps),
+      email: d.emailDraft || d.email || null,
+      whatsappText: d.whatsappSummary || d.whatsappText || '',
+      speech: d.speech || '',
+      aiDisclaimer: d.aiDisclaimer || ''
+    };
+    if (!r.whatIs.length) r.whatIs = [r.title];
+    if (!r.steps.length) r.steps = ['Se hai dubbi, fai vedere il documento a un familiare.'];
+    if (rawText) r.rawText = rawText;
+    return r;
+  }
+
+  function localNote(err) {
+    if (err && err.status === 400 && err.userMessage) return err.userMessage + ' Qui sotto trovi la lettura fatta direttamente sul telefono.';
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'Non c\'è connessione internet: il servizio intelligente di Altravì non è raggiungibile. Qui sotto trovi la lettura fatta direttamente sul telefono, che può essere meno precisa.';
+    return 'Il servizio intelligente di Altravì non è disponibile in questo momento. Qui sotto trovi la lettura fatta direttamente sul telefono, che può essere meno precisa.';
+  }
+
+  function showRemoteResult(d, rawText) {
+    setProgress(100, 'Fatto!');
+    var r = remoteToResult(d, rawText);
+    setTimeout(function () {
+      $('progress').hidden = true;
+      var box = $('doc-result');
+      box.innerHTML = renderDocument(r, 'foto');
+      box.hidden = false;
+      afterResult(box, r.speech);
+    }, 200);
+  }
+
+  function localFallback(textPromise, err) {
+    setProgress(60, 'Leggo il documento sul telefono…');
+    return textPromise.then(function (text) {
+      return E.analyzeDocument(text, { familyName: famName(), today: todayIso() }).then(function (r) {
+        r.rawText = text;
+        r.source = 'locale';
+        r.fallbackNote = localNote(err);
+        setProgress(100, 'Fatto!');
+        setTimeout(function () {
+          $('progress').hidden = true;
+          var box = $('doc-result');
+          box.innerHTML = renderDocument(r, 'foto');
+          box.hidden = false;
+          afterResult(box, r.speech);
+        }, 200);
+      });
+    });
+  }
+
+  // input: { image: {base64, mimeType}, text, rawText, localText: Promise<string> }
+  function analyzeWithService(input) {
+    var payload = {};
+    if (input.image) { payload.imageBase64 = input.image.base64; payload.mimeType = input.image.mimeType; }
+    if (input.text) payload.text = String(input.text).slice(0, 8000);
+    setProgress(45, 'Mando il documento al servizio intelligente di Altravì…');
+    return coreCall('assistente-analyze-document', payload, 45000).then(function (d) {
+      showRemoteResult(d, input.rawText || input.text || '');
+    }).catch(function (err) {
+      return localFallback(input.localText(), err).catch(function () {
+        fail('Non riesco a leggere il documento adesso.', ['Il servizio intelligente di Altravì non è disponibile in questo momento.', 'Controlla la connessione internet.', 'Riprova tra poco con una foto più nitida.']);
+      });
+    });
+  }
 
   // ---------------- FOTO / OCR ----------------
   var screenshotMode = false;
@@ -387,17 +513,7 @@
   }
 
   function finishText(text) {
-    setProgress(100, 'Fatto!');
-    return E.analyzeDocument(text, { familyName: famName(), today: todayIso() }).then(function (r) {
-      r.rawText = text;
-      setTimeout(function () {
-        $('progress').hidden = true;
-        var box = $('doc-result');
-        box.innerHTML = renderDocument(r, 'foto');
-        box.hidden = false;
-        afterResult(box, r.speech);
-      }, 250);
-    });
+    return analyzeWithService({ text: text, rawText: text, localText: function () { return Promise.resolve(text); } });
   }
 
   function handleFile(file) {
@@ -407,8 +523,13 @@
       startProgress(null);
       pdfText(file).then(function (res) {
         if (res.text.replace(/\s/g, '').length >= 20) return finishText(res.text);
-        setProgress(40, 'Il PDF è una scansione: leggo la pagina come una foto…');
-        return pdfFirstPageToImage(res.pdf).then(function (c) { showPreview(c.toDataURL('image/png')); return ocrImage(c); }).then(finishText);
+        setProgress(40, 'Il PDF è una scansione: preparo la pagina come una foto…');
+        return pdfFirstPageToImage(res.pdf).then(function (c) {
+          showPreview(c.toDataURL('image/png'));
+          return compressImage(c).then(function (img) {
+            return analyzeWithService({ image: img, localText: function () { return ocrImage(c); } });
+          });
+        });
       }).catch(function () {
         fail('Non riesco a leggere questo PDF.', ['Fai uno screenshot della pagina del PDF.', 'Tocca "Scegli una foto o un PDF" e carica lo screenshot.', 'Oppure fotografa il foglio stampato.']);
       });
@@ -416,8 +537,14 @@
     }
     var url = URL.createObjectURL(file);
     startProgress(url);
-    ocrImage(file).then(finishText).catch(function () {
-      fail('Non riesco a leggere la foto adesso.', ['Controlla che ci sia connessione internet per la prima lettura.', 'Riprova con una foto più nitida.', 'Oppure prova uno degli esempi.']);
+    compressImage(file).then(function (img) {
+      showPreview(img.dataUrl);
+      return analyzeWithService({ image: img, localText: function () { return ocrImage(file); } });
+    }).catch(function () {
+      // se la foto non si riesce a preparare, provo comunque la lettura sul telefono
+      ocrImage(file).then(function (text) { return localFallback(Promise.resolve(text), null); }).catch(function () {
+        fail('Non riesco a leggere la foto adesso.', ['Riprova con una foto più nitida.', 'Oppure prova uno degli esempi.']);
+      });
     });
   }
 
@@ -428,8 +555,12 @@
       var name = b.getAttribute('data-example');
       var src = '/assistente/esempi/' + name + '.png';
       startProgress(src);
-      ocrImage(src).then(finishText).catch(function () {
-        fail('Non riesco a leggere l\'esempio adesso.', ['Controlla la connessione internet.', 'Riprova tra poco.']);
+      compressImage(src).then(function (img) {
+        return analyzeWithService({ image: img, localText: function () { return ocrImage(src); } });
+      }).catch(function () {
+        ocrImage(src).then(function (text) { return localFallback(Promise.resolve(text), null); }).catch(function () {
+          fail('Non riesco a leggere l\'esempio adesso.', ['Controlla la connessione internet.', 'Riprova tra poco.']);
+        });
       });
     });
   });
@@ -444,13 +575,15 @@
     var L = LEVELS[r.level] || LEVELS.yellow;
     var redLabel = /truffa/i.test(r.title) ? 'Probabile truffa' : L.label;
     var html = '';
+    if (r.fallbackNote) html += '<div class="rcard source-note source-local" role="status"><strong>Lettura fatta sul telefono</strong><p>' + esc(r.fallbackNote) + '</p></div>';
+    else if (r.source === 'ai') html += '<p class="source-note source-ai">✨ Letto dal servizio intelligente di Altravì' + (r.aiDisclaimer ? '. ' + esc(r.aiDisclaimer) : '') + '</p>';
     html += '<div class="rcard"><h2>📄 Cos\'è</h2><p><strong>' + esc(r.title) + '</strong></p>' + r.whatIs.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>';
     html += '<div class="rcard light ' + esc(r.level) + '"><span class="dot" aria-hidden="true"></span><div><strong>' + L.icon + ' ' + esc(r.level === 'red' ? redLabel : L.label) + '</strong>' +
       (r.reasons && r.reasons.length ? '<ul>' + r.reasons.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + '</div></div>';
     html += '<div class="rcard"><h2>👣 Cosa fare adesso</h2><ol class="steps">' + r.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></div>';
     html += speakControls();
     html += '<div class="next">';
-    html += mailButton(r.email);
+    if (r.email && (r.email.subject || r.email.body)) html += mailButton(r.email);
     html += waButton(r.whatsappText || genericFamilySummary(r.title));
     html += '</div>';
     if (r.rawText) html += '<details class="details"><summary>Vedi o correggi il testo che ho letto</summary><textarea class="fix-text ocr-text" rows="6" aria-label="Testo del documento">' + esc(r.rawText) + '</textarea><button type="button" class="btn btn-secondary btn-block" data-reanalyze="1">Analizza di nuovo questo testo</button></details>';
@@ -464,10 +597,19 @@
     var ta = b.parentNode.querySelector('.fix-text');
     var box = b.closest('.result');
     var from = box && box.id === 'answer' ? 'parla' : 'foto';
-    E.analyzeDocument(ta ? ta.value : '', { familyName: famName(), today: todayIso() }).then(function (r) {
-      r.rawText = ta ? ta.value : '';
+    var txt = ta ? ta.value : '';
+    coreCall('assistente-analyze-document', { text: txt.slice(0, 8000) }, 45000).then(function (d) {
+      var r = remoteToResult(d, txt);
       box.innerHTML = renderDocument(r, from);
       afterResult(box, r.speech);
+    }).catch(function (err) {
+      E.analyzeDocument(txt, { familyName: famName(), today: todayIso() }).then(function (r) {
+        r.rawText = txt;
+        r.source = 'locale';
+        r.fallbackNote = localNote(err);
+        box.innerHTML = renderDocument(r, from);
+        afterResult(box, r.speech);
+      });
     });
   });
 
@@ -701,6 +843,7 @@
     $('checkin-wa').innerHTML = '';
     renderCheckin(true);
     if (settings.speak) speak('Perfetto, ho segnato che oggi stai bene.');
+    syncCheckin();
     setTimeout(function () { $('checkin-done').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 60);
   });
   $('checkin-reopen').addEventListener('click', function () {
@@ -751,6 +894,154 @@
   var ua = navigator.userAgent || '';
   var isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (isIOS && !isStandalone() && !dismissed) { installBox.hidden = false; $('install-ios').hidden = false; $('install-android').hidden = true; }
+
+  function chatWelcomeSafe() { try { chatWelcome(); } catch (e) {} }
+
+  // ---------------- CHIACCHIERA CON ME ----------------
+  var chatHistory = [];
+  var chatBusy = false;
+  var chatMode = 'compagnia';
+  function chatScroll() {
+    var log = $('chat-log');
+    var last = log.lastElementChild;
+    if (last) setTimeout(function () { last.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 40);
+  }
+  function addBubble(role, text, opts) {
+    opts = opts || {};
+    var log = $('chat-log');
+    var div = document.createElement('div');
+    div.className = 'bubble ' + (role === 'user' ? 'bubble-user' : 'bubble-ai') + (opts.note ? ' bubble-note' : '');
+    var who = document.createElement('span');
+    who.className = 'bubble-who';
+    who.textContent = role === 'user' ? 'Tu' : 'Altravì';
+    var p = document.createElement('p');
+    p.textContent = text;
+    div.appendChild(who); div.appendChild(p);
+    if (role !== 'user' && !opts.note && synth) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn btn-secondary bubble-speak';
+      b.textContent = '🔊 Ascolta';
+      b.addEventListener('click', function () { speak(opts.speech || text); });
+      div.appendChild(b);
+    }
+    if (opts.family) {
+      var wa = document.createElement('div');
+      wa.innerHTML = waButtonsHtml('Ciao, ti scrivo da Altravì. Ti va di fare due chiacchiere con me? Mi farebbe piacere sentirti.');
+      div.appendChild(wa.firstChild);
+    }
+    log.appendChild(div);
+    chatScroll();
+    return div;
+  }
+  function showChatEmergency(on) {
+    var box = $('chat-emergency');
+    box.hidden = !on;
+    if (on) {
+      $('chat-emergency-wa').innerHTML = waButtonsHtml('Ciao, ti scrivo da Altravì. Ho bisogno di aiuto, puoi chiamarmi appena puoi?');
+      setTimeout(function () { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 40);
+    }
+  }
+  function chatWelcome() {
+    if (!$('chat-log').children.length) addBubble('ai', 'Ciao, sono Altravì. Se ti va, facciamo due chiacchiere. Scrivi qualcosa qui sotto oppure tocca uno dei tasti.', { note: true });
+  }
+  function sendChat(text, mode) {
+    text = String(text || '').trim();
+    if (!text || chatBusy) return;
+    if (mode) chatMode = mode;
+    chatBusy = true;
+    $('chat-send').disabled = true;
+    addBubble('user', text);
+    $('chat-input').value = '';
+    var typing = addBubble('ai', 'Sto pensando…', { note: true });
+    var history = chatHistory.slice(-10);
+    coreCall('assistente-chat', { message: text, history: history, mode: chatMode }, 40000).then(function (d) {
+      typing.remove();
+      var reply = String(d.reply || '').trim() || 'Non ho capito bene. Me lo dici di nuovo?';
+      chatHistory.push({ role: 'user', text: text });
+      chatHistory.push({ role: 'assistant', text: reply });
+      if (chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
+      addBubble('ai', reply, { speech: d.speech || reply, family: !!d.suggestFamilyAlert && !d.emergency });
+      if (d.emergency) { showChatEmergency(true); speak('Se è un\'emergenza chiama subito il 112.'); }
+      else if (settings.speak) speak(d.speech || reply);
+    }).catch(function (err) {
+      typing.remove();
+      var msg;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) msg = 'Non c\'è connessione internet, quindi adesso non posso chiacchierare. Riprova quando torna la connessione.';
+      else if (err && err.status === 404) msg = 'La chiacchierata con Altravì non è ancora attiva. Riprova più tardi. Intanto puoi usare «Parla con Altravì» o chiamare un familiare.';
+      else if (err && err.userMessage) msg = err.userMessage;
+      else msg = 'Adesso non riesco a rispondere. Riprova tra poco.';
+      addBubble('ai', msg, { note: true });
+    }).then(function () {
+      chatBusy = false;
+      $('chat-send').disabled = false;
+    });
+  }
+  $('chat-send').addEventListener('click', function () { sendChat($('chat-input').value); });
+  $('chat-input').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat($('chat-input').value); } });
+  document.querySelectorAll('.chat-starter').forEach(function (b) {
+    b.addEventListener('click', function () { sendChat(b.getAttribute('data-chat'), b.getAttribute('data-mode') || 'compagnia'); });
+  });
+  $('chat-clear').addEventListener('click', function () {
+    chatHistory = []; chatMode = 'compagnia';
+    $('chat-log').innerHTML = '';
+    showChatEmergency(false);
+    chatWelcome();
+  });
+  // microfono per la chiacchierata (solo se il telefono lo supporta)
+  var chatRec = null, chatListening = false;
+  if (SR) {
+    $('chat-mic').hidden = false;
+    $('chat-mic').addEventListener('click', function () {
+      if (chatListening) { try { chatRec.stop(); } catch (e) {} return; }
+      stopSpeak();
+      try {
+        chatRec = new SR();
+        chatRec.lang = 'it-IT'; chatRec.interimResults = true; chatRec.continuous = false; chatRec.maxAlternatives = 1;
+        var finalText = '';
+        chatRec.onstart = function () { chatListening = true; $('chat-mic').classList.add('listening'); $('chat-mic-status').textContent = 'Ti ascolto… parla pure'; };
+        chatRec.onresult = function (ev) { var t = ''; for (var i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript; finalText = t; $('chat-mic-status').textContent = '«' + t + '»'; };
+        chatRec.onerror = function (ev) {
+          chatListening = false; $('chat-mic').classList.remove('listening');
+          $('chat-mic-status').textContent = (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') ? 'Il microfono non è permesso. Scrivi qui sotto.' : 'Non ho sentito bene. Riprova oppure scrivi.';
+        };
+        chatRec.onend = function () {
+          chatListening = false; $('chat-mic').classList.remove('listening');
+          if (finalText.trim()) { $('chat-mic-status').textContent = ''; sendChat(finalText.trim()); }
+        };
+        chatRec.start();
+      } catch (e) { $('chat-mic-status').textContent = 'Non riesco a usare il microfono adesso. Scrivi qui sotto.'; }
+    });
+  }
+  chatWelcome();
+
+  // ---------------- «Sto bene» sul servizio privato (in background) ----------------
+  function deviceId() {
+    try {
+      var k = 'altravi-assistente-device';
+      var v = localStorage.getItem(k);
+      if (!v || !/^[A-Za-z0-9._-]{8,80}$/.test(v)) {
+        v = 'd' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        localStorage.setItem(k, v);
+      }
+      return v;
+    } catch (e) { return 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
+  }
+  function syncCheckin() {
+    var body = { deviceId: deviceId(), reminderTime: reminderTime() };
+    var n = famName(); if (n) body.userName = n;
+    return coreCall('assistente-checkin', body, 15000).then(function () {
+      try { localStorage.removeItem('altravi-assistente-checkin-pending'); } catch (e) {}
+    }).catch(function () {
+      try { localStorage.setItem('altravi-assistente-checkin-pending', todayIso()); } catch (e) {}
+    });
+  }
+  function retryPendingCheckin() {
+    try {
+      if (localStorage.getItem('altravi-assistente-checkin-pending') === todayIso() && todayCheckin()) syncCheckin();
+    } catch (e) {}
+  }
+  window.addEventListener('online', retryPendingCheckin);
+  setTimeout(retryPendingCheckin, 3000);
 
   // ---------------- SERVICE WORKER + aggiornamenti ----------------
   var waitingWorker = null;

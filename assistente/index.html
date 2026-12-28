@@ -14,7 +14,7 @@
 <link rel="icon" href="/assistente/icons/favicon-64.png" type="image/png" />
 <link rel="apple-touch-icon" href="/assistente/icons/apple-touch-icon.png" />
 <link rel="manifest" href="/assistente/manifest.webmanifest" />
-<link rel="stylesheet" href="/assistente/app.css?v=1.0.5" />
+<link rel="stylesheet" href="/assistente/app.css?v=1.0.6" />
 </head>
 <body>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
@@ -79,12 +79,16 @@
       <span class="big-ico" aria-hidden="true"><svg class="ico ico-big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span>
       <span class="big-txt"><strong>Fotografa una lettera, bolletta o SMS</strong><small>Ti dico cos'è e cosa fare</small></span>
     </button>
+    <button type="button" class="big big-chat" data-go="chiacchiera">
+      <span class="big-ico" aria-hidden="true"><svg class="ico ico-big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h.01"/><path d="M12 10h.01"/><path d="M16 10h.01"/></svg></span>
+      <span class="big-txt"><strong>Chiacchiera con me</strong><small>Due chiacchiere a cena o quando ti senti solo/a</small></span>
+    </button>
     <button type="button" class="big big-3" data-go="bonus">
       <span class="big-ico" aria-hidden="true"><svg class="ico ico-big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg></span>
       <span class="big-txt"><strong>Bonus, PA e INPS senza perdersi</strong><small>Trova bonus e pagine giuste</small></span>
     </button>
 
-    <p class="privacy">🔒 Tutto resta sul tuo telefono. Altravì non ti chiederà mai la password dello SPID o della banca.</p>
+    <p class="privacy">🔒 Le foto, i testi e le chiacchiere che mandi ad Altravì vengono letti dal servizio privato di Altravì solo per risponderti. Altravì non ti chiederà mai la password dello SPID o della banca.</p>
   </section>
 
   <!-- PARLA -->
@@ -150,6 +154,41 @@
     </div>
 
     <div id="doc-result" class="result" hidden aria-live="polite"></div>
+  </section>
+
+
+  <!-- CHIACCHIERA CON ME -->
+  <section id="screen-chiacchiera" class="screen" hidden aria-labelledby="chat-title">
+    <button type="button" class="back" data-go="home">← Indietro</button>
+    <h1 id="chat-title">Chiacchiera con me</h1>
+    <p class="ai-note">Sono l'assistente virtuale di Altravì, non una persona reale. Per emergenze chiama il 112.</p>
+
+    <div id="chat-emergency" class="chat-emergency" hidden role="alert">
+      <strong>Se è un'emergenza, chiama subito il 112</strong>
+      <a class="btn btn-danger-solid btn-block" href="tel:112">📞 Chiama 112</a>
+      <div id="chat-emergency-wa"></div>
+    </div>
+
+    <div id="chat-log" class="chat-log" aria-live="polite"></div>
+
+    <div class="card" id="chat-starters-card">
+      <p class="label">Da dove vuoi cominciare?</p>
+      <div class="chat-starters">
+        <button type="button" class="chip chat-starter" data-chat="Ho voglia di fare due chiacchiere">Ho voglia di fare due chiacchiere</button>
+        <button type="button" class="chip chat-starter" data-chat="Sono a cena da solo/a">Sono a cena da solo/a</button>
+        <button type="button" class="chip chat-starter" data-chat="Raccontami qualcosa di bello">Raccontami qualcosa di bello</button>
+        <button type="button" class="chip chat-starter" data-chat="Aiutami a capire una cosa" data-mode="aiuto">Aiutami a capire una cosa</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <label for="chat-input" class="label">Scrivi qui quello che vuoi dirmi</label>
+      <textarea id="chat-input" rows="2" placeholder="Esempio: oggi ho cucinato la pasta"></textarea>
+      <button type="button" class="btn btn-primary btn-block" id="chat-send">Manda</button>
+      <button type="button" class="btn btn-secondary btn-block" id="chat-mic" hidden>🎙️ Parla invece di scrivere</button>
+      <p id="chat-mic-status" class="muted chat-mic-status" aria-live="polite"></p>
+      <button type="button" class="link-btn" id="chat-clear">Ricomincia la chiacchierata</button>
+    </div>
   </section>
 
   <!-- BONUS -->
@@ -266,18 +305,18 @@
     </div>
     <label class="label" for="reminder-time">Oppure scegli un altro orario</label>
     <input type="time" id="reminder-time" value="10:00" />
-    <p class="muted reminder-note">I check-in «Sto bene» restano salvati solo sul telefono. Il promemoria si vede solo quando l'app è aperta: Altravì non manda messaggi da solo e non può avvisarti se il telefono è spento o l'app è chiusa.</p>
+    <p class="muted reminder-note">I check-in «Sto bene» restano salvati sul telefono e, quando c'è internet, vengono segnati anche sul servizio privato di Altravì. Il promemoria si vede solo quando l'app è aperta: Altravì non manda messaggi da solo e non può avvisarti se il telefono è spento o l'app è chiusa.</p>
 
     <h3 class="sub">Preferenze</h3>
     <label class="toggle"><input type="checkbox" id="opt-speak" checked /><span>Leggi sempre ad alta voce</span></label>
     <label class="toggle"><input type="checkbox" id="opt-xl" checked /><span>Testo extra-grande</span></label>
 
-    <p class="privacy">🔒 Tutto resta sul tuo telefono. Altravì non ti chiederà mai la password dello SPID o della banca.</p>
+    <p class="privacy">🔒 I nomi e i numeri dei familiari restano salvati solo sul tuo telefono. Altravì non ti chiederà mai la password dello SPID o della banca.</p>
     <button type="button" class="btn btn-primary btn-block" id="settings-close">Fatto</button>
   </div>
 </dialog>
 
-<script src="/assistente/engine.js?v=1.0.5"></script>
-<script src="/assistente/app.js?v=1.0.5"></script>
+<script src="/assistente/engine.js?v=1.0.6"></script>
+<script src="/assistente/app.js?v=1.0.6"></script>
 </body>
 </html>
