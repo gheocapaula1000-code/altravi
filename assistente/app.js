@@ -3,7 +3,7 @@
   'use strict';
   var E = window.assistantEngine;
   var $ = function (id) { return document.getElementById(id); };
-  var APP_VERSION = '1.0.6';
+  var APP_VERSION = '1.0.7';
 
   // ---------------- impostazioni (solo sul telefono) ----------------
   var KEY = 'altravi-assistente-impostazioni';

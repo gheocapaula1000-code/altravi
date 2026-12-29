@@ -222,3 +222,17 @@ ol.steps li{margin:6px 0}
 p.source-ai{margin:0 0 10px;color:var(--muted)}
 .source-local{background:var(--amber-bg);border-color:#fcd34d;color:#78350f}
 .source-local p{margin:4px 0 0}
+
+/* 1.0.7 — l'Assistente fa parte di Lostey (Gruppo Altravì) */
+.checkin-lostey{margin:10px 2px 0;font-size:.85em;color:var(--muted);line-height:1.45}
+.checkin-lostey a{color:var(--em);font-weight:700;display:inline-flex;align-items:center;min-height:44px}
+.lostey-box{max-width:640px;margin:8px auto 22px;padding:18px 16px;background:#fff;border:1px solid var(--border,#d9e6e0);border-radius:20px}
+.lostey-box .lostey-kicker{margin:0 0 4px;font-size:.78em;font-weight:700;letter-spacing:.02em;color:var(--em);text-transform:uppercase}
+.lostey-box h2{margin:0 0 6px;font-size:1.2rem}
+.lostey-box p{margin:0 0 12px}
+.lostey-links{display:grid;gap:10px;margin-bottom:12px}
+.lostey-link{display:flex;flex-direction:column;gap:2px;min-height:56px;padding:12px 14px;border:1px solid var(--border,#d9e6e0);border-radius:14px;text-decoration:none;color:inherit;background:#f6faf8}
+.lostey-link strong{color:var(--em)}
+.lostey-link small{color:var(--muted);font-size:.85em}
+.foot .foot-lostey{margin-top:6px}
+.foot .foot-lostey a{color:var(--em);font-weight:700;display:inline-flex;align-items:center;min-height:44px;padding:0 2px}

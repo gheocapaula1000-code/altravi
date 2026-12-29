@@ -14,7 +14,7 @@
 <link rel="icon" href="/assistente/icons/favicon-64.png" type="image/png" />
 <link rel="apple-touch-icon" href="/assistente/icons/apple-touch-icon.png" />
 <link rel="manifest" href="/assistente/manifest.webmanifest" />
-<link rel="stylesheet" href="/assistente/app.css?v=1.0.6" />
+<link rel="stylesheet" href="/assistente/app.css?v=1.0.7" />
 </head>
 <body>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
@@ -69,6 +69,7 @@
         <button type="button" class="btn btn-secondary btn-block" id="checkin-reopen" hidden>Mostra di nuovo i messaggi per i familiari</button>
         <p class="checkin-history" id="checkin-history"></p>
       </div>
+      <p class="checkin-lostey">Questo «Sto bene» resta salvato sul tuo telefono e prepara il messaggio WhatsApp per i familiari. Se vuoi che le persone di fiducia ricevano un'email quando manca il tuo tocco, c'è <a href="https://lostey.app/sto-bene">«Sto bene» di Lostey</a>.</p>
     </section>
 
     <button type="button" class="big big-1" data-go="parla">
@@ -261,8 +262,21 @@
 
 </main>
 
+<section class="lostey-box" id="lostey" aria-labelledby="lostey-title">
+    <p class="lostey-kicker">Gruppo Altravì · settore anziani e persone fragili</p>
+    <h2 id="lostey-title">L'Assistente fa parte di Lostey</h2>
+    <p>Lostey è l'app per anziani e persone fragili. Da qui apri le altre parti di Lostey:</p>
+    <div class="lostey-links">
+      <a class="lostey-link" href="https://lostey.app/"><strong>QR emergenza</strong><small>Chi ti trova legge i tuoi contatti e le note importanti</small></a>
+      <a class="lostey-link" href="https://lostey.app/sto-bene"><strong>«Sto bene» di Lostey</strong><small>Se un giorno manca il tuo tocco, Lostey avvisa via email le persone di fiducia</small></a>
+      <a class="lostey-link" href="https://lostey.app/cura-famiglia"><strong>Cura famiglia</strong><small>Turni tra parenti, agenda, farmaci e spese per chi assiste mamma o papà</small></a>
+    </div>
+    <a class="btn btn-secondary btn-block" href="https://lostey.app/">Vai a Lostey <span aria-hidden="true">→</span></a>
+  </section>
+
 <footer class="foot">
   <p>Altravì · Le spiegazioni sono un aiuto semplice: per decisioni importanti chiedi conferma a un familiare, al CAF o all'ente.</p>
+  <p class="foot-lostey">L'Assistente Altravì fa parte di <a href="https://lostey.app/">Lostey</a> · <a href="https://altravi.com/">Gruppo Altravì</a></p>
 </footer>
 
 <!-- IMPOSTAZIONI -->
@@ -316,7 +330,7 @@
   </div>
 </dialog>
 
-<script src="/assistente/engine.js?v=1.0.6"></script>
-<script src="/assistente/app.js?v=1.0.6"></script>
+<script src="/assistente/engine.js?v=1.0.7"></script>
+<script src="/assistente/app.js?v=1.0.7"></script>
 </body>
 </html>
