@@ -14,7 +14,7 @@
 <link rel="icon" href="/assistente/icons/favicon-64.png" type="image/png" />
 <link rel="apple-touch-icon" href="/assistente/icons/apple-touch-icon.png" />
 <link rel="manifest" href="/assistente/manifest.webmanifest" />
-<link rel="stylesheet" href="/assistente/app.css?v=1.0.8" />
+<link rel="stylesheet" href="/assistente/app.css?v=1.0.9" />
 </head>
 <body>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
@@ -72,6 +72,8 @@
       <p class="checkin-lostey">Questo «Sto bene» resta salvato sul tuo telefono e prepara il messaggio WhatsApp per i familiari. Se vuoi che le persone di fiducia ricevano un'email quando manca il tuo tocco, c'è <a href="https://lostey.app/sto-bene">«Sto bene» di Lostey</a>.</p>
     </section>
 
+    <div id="home-reminders" class="home-reminders" hidden aria-live="polite"></div>
+
     <button type="button" class="big big-1" data-go="parla">
       <span class="big-ico" aria-hidden="true"><svg class="ico ico-big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></span>
       <span class="big-txt"><strong>Parla con Altravì</strong><small>Fai una domanda a voce</small></span>
@@ -92,6 +94,21 @@
       <span class="big-ico" aria-hidden="true"><svg class="ico ico-big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg></span>
       <span class="big-txt"><strong>INPS e pensione</strong><small>Spiego le lettere INPS e come dare la delega a un familiare</small></span>
     </button>
+    <button type="button" class="big big-meds" data-go="medicine">
+      <span class="big-ico" aria-hidden="true"><svg class="ico ico-big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg></span>
+      <span class="big-txt"><strong>Le mie medicine</strong><small id="home-meds-sub">Segna quelle di oggi e avvisa i familiari</small></span>
+    </button>
+
+    <button type="button" class="big big-due" data-go="scadenze">
+      <span class="big-ico" aria-hidden="true"><svg class="ico ico-big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="m9 16 2 2 4-4"/></svg></span>
+      <span class="big-txt"><strong>Scadenze e visite</strong><small id="home-due-sub">Bollette, lettere e appuntamenti da ricordare</small></span>
+    </button>
+
+    <button type="button" class="big big-help" data-go="aiuto">
+      <span class="big-ico" aria-hidden="true"><svg class="ico ico-big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+      <span class="big-txt"><strong>Chiama aiuto</strong><small>Emergenza 112 o chiedi subito a un familiare</small></span>
+    </button>
+
     <button type="button" class="big big-3" data-go="bonus">
       <span class="big-ico" aria-hidden="true"><svg class="ico ico-big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg></span>
       <span class="big-txt"><strong>Bonus, PA e INPS senza perdersi</strong><small>Trova bonus e pagine giuste</small></span>
@@ -208,7 +225,7 @@
     <div class="card" id="bonus-wizard">
       <h2>Controlla i tuoi bonus</h2>
       <p class="muted" id="wiz-step-label">Domanda 1 di 4</p>
-      <div class="bar thin"><span id="wiz-bar" style="width:33%"></span></div>
+      <div class="bar thin"><span id="wiz-bar" style="width:25%"></span></div>
 
       <div class="wiz" data-step="1">
         <p class="label">Quanti anni hai?</p>
@@ -307,11 +324,11 @@
         <p class="muted">Scegli una delle due. Puoi togliere l'account quando vuoi con un tocco.</p>
         <div class="next">
           <button type="button" class="big big-mail-choice" id="btn-choose-gmail">
-            <span class="big-ico" aria-hidden="true">📧</span>
+            <span class="big-ico gmail-ico-box" aria-hidden="true"><svg class="ico ico-big" viewBox="0 0 24 24" fill="none" focusable="false"><rect x="2" y="4" width="20" height="16" rx="3" fill="#fff" stroke="#ea4335" stroke-width="1.8"/><path d="M3.5 6.5 12 13l8.5-6.5" stroke="#ea4335" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 18V9.5M19 18V9.5" stroke="#c5221f" stroke-width="2" stroke-linecap="round"/></svg></span>
             <span class="big-txt"><strong>Gmail</strong><small>La posta di Google (@gmail.com)</small></span>
           </button>
           <button type="button" class="big big-mail-choice" id="btn-choose-pec">
-            <span class="big-ico" aria-hidden="true">🏛️</span>
+            <span class="big-ico pec-ico-box" aria-hidden="true"><svg class="ico ico-big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg></span>
             <span class="big-txt"><strong>PEC</strong><small>Posta certificata (Aruba, PosteCert, Legalmail…)</small></span>
           </button>
         </div>
@@ -456,6 +473,115 @@
 
 </main>
 
+
+  <!-- CHIAMA AIUTO -->
+  <section id="screen-aiuto" class="screen" hidden aria-labelledby="aiuto-title">
+    <button type="button" class="back" data-go="home">← Indietro</button>
+    <h1 id="aiuto-title">Chiama aiuto</h1>
+    <p class="lead">Se hai bisogno di una mano subito, tocca uno di questi tasti grandi.</p>
+
+    <div class="card help-urgent">
+      <h2>Emergenza immediata</h2>
+      <p class="muted">Per un malore improvviso, una caduta o un pericolo reale:</p>
+      <a class="btn btn-danger btn-xl btn-block" href="tel:112">📞 Chiama 112 (Emergenza)</a>
+      <a class="btn btn-secondary btn-block" href="tel:116117">🩺 Chiama 116 117 (Guardia medica)</a>
+    </div>
+
+    <div class="card">
+      <h2>Chiedi aiuto a un familiare su WhatsApp</h2>
+      <p class="muted">Scegli il messaggio pronto: si apre WhatsApp con il testo già scritto.</p>
+      <div id="aiuto-family-box" class="next"></div>
+    </div>
+
+    <div class="card">
+      <h2>Altro aiuto utile</h2>
+      <a class="btn btn-secondary btn-block" href="https://lostey.app/" target="_blank" rel="noopener">🪪 Apri il tuo QR emergenza su Lostey</a>
+      <button type="button" class="btn btn-primary btn-block" data-go="home">← Torna all'inizio</button>
+    </div>
+
+    <p class="privacy">ℹ️ Questo è uno strumento di aiuto pratico: non è un servizio medico. In caso di malore chiama sempre il 112.</p>
+  </section>
+
+  <!-- LE MIE MEDICINE -->
+  <section id="screen-medicine" class="screen" hidden aria-labelledby="meds-title">
+    <button type="button" class="back" data-go="home">← Indietro</button>
+    <h1 id="meds-title">Le mie medicine</h1>
+    <p class="lead">Segna con un tocco le medicine prese oggi e, se vuoi, manda l'aggiornamento ai tuoi familiari.</p>
+
+    <div id="meds-today-summary" class="card" aria-live="polite"></div>
+
+    <div id="meds-list" class="meds-list" aria-live="polite"></div>
+
+    <div class="card">
+      <button type="button" class="btn btn-secondary btn-block" id="btn-med-add-toggle">➕ Aggiungi una medicina</button>
+      <form id="form-med" class="mail-form" hidden novalidate>
+        <label class="label" for="med-name">Nome della medicina</label>
+        <input type="text" id="med-name" maxlength="60" placeholder="Esempio: Pressione, Vitamina D" required />
+        <span class="label" id="med-slot-label">Quando la prendi?</span>
+        <div class="roles" role="group" aria-labelledby="med-slot-label" id="med-slots">
+          <button type="button" class="role" data-slot="Mattina" aria-pressed="true">Mattina</button>
+          <button type="button" class="role" data-slot="Pranzo" aria-pressed="false">Pranzo</button>
+          <button type="button" class="role" data-slot="Sera" aria-pressed="false">Sera</button>
+          <button type="button" class="role" data-slot="Prima di dormire" aria-pressed="false">Prima di dormire</button>
+        </div>
+        <label class="label" for="med-time">Orario (facoltativo)</label>
+        <input type="time" id="med-time" value="08:00" />
+        <label class="label" for="med-note">Nota breve (facoltativa)</label>
+        <input type="text" id="med-note" maxlength="80" placeholder="Esempio: mezza compressa dopo colazione" />
+        <p class="form-msg" id="med-msg" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary btn-block">Salva medicina</button>
+        <button type="button" class="btn btn-secondary btn-block" id="btn-med-cancel">Annulla</button>
+      </form>
+    </div>
+
+    <div class="card" id="meds-wa-card">
+      <h2>Avvisa i familiari</h2>
+      <p class="muted">Manda su WhatsApp il riepilogo delle medicine prese oggi così stanno tranquilli.</p>
+      <div id="meds-wa-box" class="next"></div>
+    </div>
+
+    <p class="privacy">ℹ️ Promemoria personale salvato solo sul tuo telefono. Non è un parere medico: segui sempre la ricetta del tuo dottore.</p>
+  </section>
+
+  <!-- SCADENZE E VISITE -->
+  <section id="screen-scadenze" class="screen" hidden aria-labelledby="due-title">
+    <button type="button" class="back" data-go="home">← Indietro</button>
+    <h1 id="due-title">Scadenze e visite</h1>
+    <p class="lead">Tieni qui le date di bollette, lettere e visite mediche. Puoi salvarle anche direttamente dalle foto e dalle email.</p>
+
+    <div id="due-list" class="due-list" aria-live="polite"></div>
+
+    <div class="card">
+      <button type="button" class="btn btn-secondary btn-block" id="btn-due-add-toggle">➕ Aggiungi una scadenza o visita</button>
+      <form id="form-due" class="mail-form" hidden novalidate>
+        <label class="label" for="due-name">Cos'è?</label>
+        <input type="text" id="due-name" maxlength="70" placeholder="Esempio: Bolletta luce, Visita oculista" required />
+        <label class="label" for="due-date">Data</label>
+        <input type="date" id="due-date" required />
+        <span class="label" id="due-kind-label">Tipo</span>
+        <div class="roles" role="group" aria-labelledby="due-kind-label" id="due-kinds">
+          <button type="button" class="role" data-kind="bolletta" aria-pressed="true">Bolletta / pagamento</button>
+          <button type="button" class="role" data-kind="visita" aria-pressed="false">Visita medica</button>
+          <button type="button" class="role" data-kind="ufficio" aria-pressed="false">INPS / ufficio</button>
+          <button type="button" class="role" data-kind="altro" aria-pressed="false">Altro</button>
+        </div>
+        <label class="label" for="due-note">Importo o nota (facoltativo)</label>
+        <input type="text" id="due-note" maxlength="80" placeholder="Esempio: 85,00 € oppure portare esami" />
+        <p class="form-msg" id="due-msg" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary btn-block">Salva scadenza</button>
+        <button type="button" class="btn btn-secondary btn-block" id="btn-due-cancel">Annulla</button>
+      </form>
+    </div>
+
+    <div class="card" id="due-wa-card">
+      <h2>Condividi con un familiare</h2>
+      <p class="muted">Manda le prossime scadenze su WhatsApp a chi ti dà una mano.</p>
+      <div id="due-wa-box" class="next"></div>
+    </div>
+
+    <p class="privacy">🔒 Le scadenze restano salvate solo sul tuo telefono.</p>
+  </section>
+
 <section class="lostey-box" id="lostey" aria-labelledby="lostey-title">
     <p class="lostey-kicker">Gruppo Altravì · settore anziani e persone fragili</p>
     <h2 id="lostey-title">L'Assistente fa parte di Lostey</h2>
@@ -492,7 +618,7 @@
         <button type="button" class="role" data-role="Figlio" aria-pressed="false">Figlio</button>
         <button type="button" class="role" data-role="Figlia" aria-pressed="false">Figlia</button>
         <button type="button" class="role" data-role="Parente" aria-pressed="false">Parente</button>
-        <button type="button" class="role" data-role="Caregiver" aria-pressed="false">Caregiver</button>
+        <button type="button" class="role" data-role="Chi aiuta" aria-pressed="false">Chi aiuta</button>
         <button type="button" class="role" data-role="Altro" aria-pressed="false">Altro</button>
       </div>
       <input type="text" id="c-role-other" autocomplete="off" maxlength="20" placeholder="Scrivi chi è (esempio: Nipote)" aria-label="Ruolo del familiare" hidden />
@@ -513,7 +639,7 @@
     </div>
     <label class="label" for="reminder-time">Oppure scegli un altro orario</label>
     <input type="time" id="reminder-time" value="10:00" />
-    <p class="muted reminder-note">I check-in «Sto bene» restano salvati sul telefono e, quando c'è internet, vengono segnati anche sul servizio privato di Altravì. Il promemoria si vede solo quando l'app è aperta: Altravì non manda messaggi da solo e non può avvisarti se il telefono è spento o l'app è chiusa.</p>
+    <p class="muted reminder-note">Le conferme «Sto bene» restano salvate sul telefono e, quando c'è internet, vengono segnati anche sul servizio privato di Altravì. Il promemoria si vede solo quando l'app è aperta: Altravì non manda messaggi da solo e non può avvisarti se il telefono è spento o l'app è chiusa.</p>
 
     <h3 class="sub">Preferenze</h3>
     <label class="toggle"><input type="checkbox" id="opt-speak" checked /><span>Leggi sempre ad alta voce</span></label>
@@ -524,7 +650,25 @@
   </div>
 </dialog>
 
-<script src="/assistente/engine.js?v=1.0.8"></script>
-<script src="/assistente/app.js?v=1.0.8"></script>
+<dialog id="link-check" class="sheet" aria-labelledby="link-check-title">
+  <div class="sheet-inner">
+    <div id="link-check-badge" class="link-check-badge"></div>
+    <h2 id="link-check-title">Controllo del link</h2>
+    <div class="link-check-domain-box">
+      <span class="muted">Sito vero a cui porta:</span>
+      <strong id="link-check-domain" class="link-check-domain"></strong>
+    </div>
+    <p id="link-check-exp"></p>
+    <ul id="link-check-reasons" class="steps"></ul>
+    <div class="next" id="link-check-wa"></div>
+    <div class="next" id="link-check-actions">
+      <a id="link-check-open" class="btn btn-secondary btn-block" href="#" target="_blank" rel="noopener noreferrer">Apri il sito</a>
+      <button type="button" class="btn btn-primary btn-block" id="link-check-close">Chiudi senza aprire</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="/assistente/engine.js?v=1.0.9"></script>
+<script src="/assistente/app.js?v=1.0.9"></script>
 </body>
 </html>

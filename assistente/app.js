@@ -3,7 +3,7 @@
   'use strict';
   var E = window.assistantEngine;
   var $ = function (id) { return document.getElementById(id); };
-  var APP_VERSION = '1.0.7';
+  var APP_VERSION = '1.0.9';
 
   // ---------------- impostazioni (solo sul telefono) ----------------
   var KEY = 'altravi-assistente-impostazioni';
@@ -110,7 +110,7 @@
   });
 
   // ---------------- navigazione ----------------
-  var screens = { home: 'screen-home', parla: 'screen-parla', foto: 'screen-foto', bonus: 'screen-bonus', chiacchiera: 'screen-chiacchiera', email: 'screen-email', inps: 'screen-inps' };
+  var screens = { home: 'screen-home', parla: 'screen-parla', foto: 'screen-foto', bonus: 'screen-bonus', chiacchiera: 'screen-chiacchiera', email: 'screen-email', inps: 'screen-inps', aiuto: 'screen-aiuto', medicine: 'screen-medicine', scadenze: 'screen-scadenze' };
   var current = 'home';
   function show(name, push) {
     if (name === 'screenshot') { name = 'foto'; screenshotMode = true; } else if (name === 'foto') { screenshotMode = false; }
@@ -123,6 +123,10 @@
     if (name === 'chiacchiera') chatWelcomeSafe();
     if (name === 'email') openEmailScreenSafe();
     if (name === 'inps') renderInpsHelpersSafe();
+    if (name === 'aiuto') renderAiutoSafe();
+    if (name === 'medicine') renderMedicineSafe();
+    if (name === 'scadenze') renderScadenzeSafe();
+    if (name === 'home') renderHomeRemindersSafe();
     if (push !== false) { try { history.pushState({ s: name }, '', '#' + name); } catch (e) {} }
     window.scrollTo(0, 0);
     var h = $(screens[name]).querySelector('h1');
@@ -583,6 +587,10 @@
     html += '<div class="rcard light ' + esc(r.level) + '"><span class="dot" aria-hidden="true"></span><div><strong>' + L.icon + ' ' + esc(r.level === 'red' ? redLabel : L.label) + '</strong>' +
       (r.reasons && r.reasons.length ? '<ul>' + r.reasons.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + '</div></div>';
     html += '<div class="rcard"><h2>👣 Cosa fare adesso</h2><ol class="steps">' + r.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></div>';
+    var docLinks = E.extractLinks ? E.extractLinks(r.rawText || '') : [];
+    if (docLinks.length) html += renderSafeLinksBox(docLinks, 'questo messaggio');
+    var docCand = E.extractDeadlineCandidate ? E.extractDeadlineCandidate(r.rawText || ((r.title || '') + ' ' + (r.due || '') + ' ' + (r.amount || '')), r.title) : null;
+    if (docCand) html += renderSaveDeadlineButton(docCand);
     html += speakControls();
     html += '<div class="next">';
     if (r.email && (r.email.subject || r.email.body)) html += mailButton(r.email);
@@ -832,7 +840,7 @@
     var wa = $('checkin-wa');
     if (showWa || !wa.innerHTML) { wa.innerHTML = waButtonsHtml(checkinMessage(today.time)); wa.hidden = false; $('checkin-reopen').hidden = true; }
     var prev = checkinHistory.filter(function (x) { return x.date !== today.date; }).slice(0, 6);
-    $('checkin-history').textContent = prev.length ? 'Ultimi check-in salvati sul telefono: ' + prev.map(function (x) { return shortDate(x.date) + ' alle ' + x.time; }).join(' · ') : 'I check-in restano salvati solo sul tuo telefono.';
+    $('checkin-history').textContent = prev.length ? 'Ultime conferme salvate sul telefono: ' + prev.map(function (x) { return shortDate(x.date) + ' alle ' + x.time; }).join(' · ') : 'Le tue conferme «Sto bene» restano salvate sul telefono.';
   }
   function hideCheckinWa() {
     if (todayCheckin() && !$('checkin-done').hidden) { $('checkin-wa').hidden = true; $('checkin-reopen').hidden = false; }
@@ -967,12 +975,18 @@
       else if (settings.speak) speak(d.speech || reply);
     }).catch(function (err) {
       typing.remove();
-      var msg;
-      if (typeof navigator !== 'undefined' && navigator.onLine === false) msg = 'Non c\'è connessione internet, quindi adesso non posso chiacchierare. Riprova quando torna la connessione.';
-      else if (err && err.status === 404) msg = 'La chiacchierata con Altravì non è ancora attiva. Riprova più tardi. Intanto puoi usare «Parla con Altravì» o chiamare un familiare.';
-      else if (err && err.userMessage) msg = err.userMessage;
-      else msg = 'Adesso non riesco a rispondere. Riprova tra poco.';
-      addBubble('ai', msg, { note: true });
+      if (E.localChatReply) {
+        var loc = E.localChatReply(text, chatMode);
+        chatHistory.push({ role: 'user', text: text });
+        chatHistory.push({ role: 'assistant', text: loc.reply });
+        if (chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
+        addBubble('ai', loc.reply, { speech: loc.speech || loc.reply, family: !!loc.suggestFamilyAlert && !loc.emergency });
+        if (loc.emergency) { showChatEmergency(true); speak('Se è un\'emergenza chiama subito il 112.'); }
+        else if (settings.speak) speak(loc.speech || loc.reply);
+      } else {
+        var msg = (err && err.userMessage) || 'Adesso non riesco a rispondere. Riprova tra poco.';
+        addBubble('ai', msg, { note: true });
+      }
     }).then(function () {
       chatBusy = false;
       $('chat-send').disabled = false;
@@ -1288,11 +1302,19 @@
       html += '<div class="mail-field"><strong>Cosa devi fare e entro quando</strong><p>' + esc(s.cosa_devi_fare || '') + '</p></div>';
       currentSpeech = s.speech || (s.chi_ti_scrive + '. ' + s.cosa_vuole + '. ' + s.cosa_devi_fare);
       html += speakControls();
+      var mailLinks = E.extractLinks ? E.extractLinks(m.text || '') : [];
+      if (mailLinks.length) {
+        html += renderSafeLinksBox(mailLinks, 'questa email da ' + (m.from || 'un mittente'));
+      }
+      var mailCand = E.extractDeadlineCandidate ? E.extractDeadlineCandidate((m.subject || '') + '\n' + (m.text || ''), m.subject || 'Email da ' + (m.from || 'mittente')) : null;
+      if (mailCand) {
+        html += renderSaveDeadlineButton(mailCand);
+      }
       if (m.attachments && m.attachments.length) {
-        html += '<p class="mail-attach">📎 Allegati presenti (non aperti per sicurezza): <strong>' + esc(m.attachments.join(', ')) + '</strong></p>';
+        html += '<div class="mail-attach">📎 Allegati presenti (non aperti in automatico per sicurezza): <strong>' + esc(m.attachments.join(', ')) + '</strong><p class="muted" style="margin:6px 0 8px">Vuoi che ti spieghi un allegato (PDF o foto)? Salvalo sul telefono e caricalo qui:</p><button type="button" class="btn btn-secondary btn-block" data-go="foto">📸 Leggi e spiega un allegato</button></div>';
       }
       if (m.text) {
-        html += '<details class="details"><summary>Leggi il testo originale pulito</summary><pre class="ocr-text">' + esc(m.text) + '</pre></details>';
+        html += '<details class="details"><summary>Leggi il testo originale pulito</summary><pre class="ocr-text">' + linkifySafeText(m.text) + '</pre></details>';
       }
       html += '<div class="next">' +
         waButtonsHtml('Ciao, ho ricevuto questa email da ' + (m.from || 'un mittente') + ' con oggetto «' + (m.subject || '') + '». Mi aiuti a controllarla?') +
@@ -1452,6 +1474,434 @@
     document.addEventListener('touchend', end, { passive: true });
     document.addEventListener('touchcancel', function () { pulling = false; ptr.classList.remove('show'); ptr.style.transform = ''; }, { passive: true });
   })();
+
+
+  // ---------------- CONTROLLO SICURO DEI LINK (email, SMS, lettere) ----------------
+  function linkifySafeText(text) {
+    var src = String(text || '');
+    var rx = /(?:https?:\/\/[^\s<>"'()\[\]]+|\bwww\.[a-z0-9.-]+\.[a-z]{2,}(?:\/[^\s<>"'()\[\]]*)?)/gi;
+    var out = '';
+    var last = 0;
+    var m;
+    while ((m = rx.exec(src)) !== null) {
+      out += esc(src.slice(last, m.index));
+      var raw = m[0].replace(/[.,;:!?)'"\]]+$/, '');
+      var trail = m[0].slice(raw.length);
+      var href = /^www\./i.test(raw) ? ('https://' + raw) : raw;
+      out += '<button type="button" class="inline-safe-link" data-safe-url="' + esc(href) + '">' + esc(raw) + '</button>' + esc(trail);
+      last = m.index + m[0].length;
+    }
+    out += esc(src.slice(last));
+    return out;
+  }
+
+  function renderSafeLinksBox(links, sourceLabel) {
+    if (!links || !links.length) return '';
+    var html = '<div class="mail-links-box"><strong>🔗 Link trovati (' + links.length + ') — tocca per controllarli prima di aprire</strong>';
+    links.forEach(function (u) {
+      var info = E.inspectLink ? E.inspectLink(u) : { domain: u, level: 'yellow', badge: 'Controlla' };
+      var icon = info.level === 'red' ? '🚨' : (info.level === 'green' ? '✅' : '⚠️');
+      var cls = info.level === 'red' ? 'sl-red' : (info.level === 'green' ? 'sl-green' : 'sl-yellow');
+      html += '<button type="button" class="safe-link-btn ' + cls + '" data-safe-url="' + esc(info.url || u) + '" data-safe-src="' + esc(sourceLabel || '') + '">' +
+        '<span>' + icon + ' ' + esc(info.domain || u) + '<br><small style="font-weight:600;opacity:.85">' + esc(info.badge) + '</small></span>' +
+        '<span aria-hidden="true">Controlla →</span></button>';
+    });
+    html += '</div>';
+    return html;
+  }
+
+  function openSafeLinkCheck(url, sourceLabel) {
+    var dlg = $('link-check');
+    if (!dlg || !E.inspectLink) return;
+    var info = E.inspectLink(url);
+    var badge = $('link-check-badge');
+    badge.className = 'link-check-badge ' + (info.level === 'red' ? 'lcb-red' : (info.level === 'green' ? 'lcb-green' : 'lcb-yellow'));
+    badge.textContent = (info.level === 'red' ? '🚨 ' : (info.level === 'green' ? '✅ ' : '⚠️ ')) + info.badge;
+    $('link-check-title').textContent = info.title;
+    $('link-check-domain').textContent = info.domain;
+    $('link-check-exp').textContent = info.explanation;
+    $('link-check-reasons').innerHTML = (info.reasons || []).map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('');
+
+    var waMsg = 'Ciao, ho trovato questo link' + (sourceLabel ? ' in ' + sourceLabel : '') + ': ' + info.url + ' (sito: ' + info.domain + '). Altravì dice: «' + info.badge + '». Secondo te posso aprirlo?';
+    var cs = contacts();
+    var waHtml = '';
+    if (cs.length) {
+      waHtml = '<div class="wa-group" data-wa-msg="' + esc(waMsg) + '">' + cs.map(function (c) {
+        return '<a class="btn btn-wa btn-block" href="' + esc(E.buildWhatsApp(c.phone, greet(waMsg, c.name))) + '" target="_blank" rel="noopener">💬 Chiedi a ' + esc(c.name || 'un familiare') + ' su WhatsApp</a>';
+      }).join('') + '</div>';
+    } else {
+      waHtml = '<a class="btn btn-wa btn-block" href="' + esc(E.buildWhatsApp('', waMsg)) + '" target="_blank" rel="noopener">💬 Chiedi a un familiare su WhatsApp</a>';
+    }
+    $('link-check-wa').innerHTML = waHtml;
+
+    var openBtn = $('link-check-open');
+    var closeBtn = $('link-check-close');
+    openBtn.href = info.url;
+    if (info.level === 'red') {
+      openBtn.textContent = 'Apri comunque a mio rischio';
+      openBtn.className = 'btn btn-secondary btn-block';
+      closeBtn.textContent = 'Chiudi senza aprire (consigliato)';
+      closeBtn.className = 'btn btn-primary btn-block';
+    } else if (info.level === 'green') {
+      openBtn.textContent = 'Apri il sito ufficiale →';
+      openBtn.className = 'btn btn-primary btn-block';
+      closeBtn.textContent = 'Chiudi';
+      closeBtn.className = 'btn btn-secondary btn-block';
+    } else {
+      openBtn.textContent = 'Apri questo sito →';
+      openBtn.className = 'btn btn-secondary btn-block';
+      closeBtn.textContent = 'Chiudi senza aprire';
+      closeBtn.className = 'btn btn-primary btn-block';
+    }
+
+    try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); }
+    dlg.scrollTop = 0;
+    var lt = $('link-check-title'); if (lt) { lt.setAttribute('tabindex', '-1'); try { lt.focus({ preventScroll: true }); } catch (e) {} }
+    dlg.scrollTop = 0;
+    if (settings.speak && info.speech) speak(info.speech);
+  }
+
+  $('link-check-close').addEventListener('click', function () {
+    stopSpeak();
+    try { $('link-check').close(); } catch (e) { $('link-check').removeAttribute('open'); }
+  });
+  $('link-check').addEventListener('click', function (ev) {
+    if (ev.target === $('link-check')) { stopSpeak(); try { $('link-check').close(); } catch (e) {} }
+  });
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-safe-url]');
+    if (!b) return;
+    ev.preventDefault();
+    openSafeLinkCheck(b.getAttribute('data-safe-url'), b.getAttribute('data-safe-src') || '');
+  });
+
+  // ---------------- CHIAMA AIUTO ----------------
+  function renderAiutoSafe() {
+    try { renderAiuto(); } catch (e) {}
+  }
+  function renderAiuto() {
+    var box = $('aiuto-family-box');
+    if (!box) return;
+    var cs = contacts();
+    var presets = [
+      { label: '📞 «Mi puoi chiamare appena puoi?»', msg: 'Ciao, ti scrivo da Altravì: mi puoi chiamare appena puoi? Grazie.' },
+      { label: '❤️‍🩹 «Non mi sento molto bene, mi puoi aiutare?»', msg: 'Ciao, ti scrivo da Altravì: non mi sento molto bene, puoi chiamarmi o passare appena riesci?' },
+      { label: '🏠 «Ho bisogno di una mano in casa»', msg: 'Ciao, ti scrivo da Altravì: ho bisogno di una piccola mano con una cosa qui a casa, quando hai un attimo chiamami.' }
+    ];
+    if (!cs.length) {
+      box.innerHTML = presets.map(function (p) {
+        return '<a class="btn btn-wa btn-block" href="' + esc(E.buildWhatsApp('', p.msg)) + '" target="_blank" rel="noopener">💬 ' + esc(p.label) + '</a>';
+      }).join('') + '<button type="button" class="btn btn-secondary btn-block" id="aiuto-add-fam">➕ Salva il numero di un familiare</button>';
+      var addBtn = $('aiuto-add-fam');
+      if (addBtn) addBtn.addEventListener('click', function () { openSettings(); openContactForm(-1); });
+      return;
+    }
+    var html = '';
+    cs.forEach(function (c) {
+      html += '<div style="margin-top:8px"><strong>' + esc(contactTitle(c)) + '</strong>';
+      presets.forEach(function (p) {
+        html += '<a class="btn btn-wa btn-block" href="' + esc(E.buildWhatsApp(c.phone, greet(p.msg, c.name))) + '" target="_blank" rel="noopener">' + esc(p.label) + '</a>';
+      });
+      html += '</div>';
+    });
+    box.innerHTML = html;
+  }
+
+  // ---------------- LE MIE MEDICINE ----------------
+  var MEDS_KEY = 'altravi-assistente-medicine-v1';
+  var medsData = { list: [], taken: {} };
+  try {
+    var rawMeds = JSON.parse(localStorage.getItem(MEDS_KEY) || 'null');
+    if (rawMeds && Array.isArray(rawMeds.list)) medsData = { list: rawMeds.list, taken: rawMeds.taken || {} };
+  } catch (e) {}
+  function saveMeds() {
+    // tieni solo gli ultimi 14 giorni di storico
+    var keys = Object.keys(medsData.taken || {}).sort();
+    while (keys.length > 14) { delete medsData.taken[keys.shift()]; }
+    try { localStorage.setItem(MEDS_KEY, JSON.stringify(medsData)); } catch (e) {}
+    renderHomeRemindersSafe();
+  }
+  function todayTakenMap() {
+    var t = todayIso();
+    if (!medsData.taken[t]) medsData.taken[t] = {};
+    return medsData.taken[t];
+  }
+  var selectedMedSlot = 'Mattina';
+  $('med-slots').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-slot]');
+    if (!b) return;
+    selectedMedSlot = b.getAttribute('data-slot');
+    $('med-slots').querySelectorAll('[data-slot]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    var defTimes = { 'Mattina': '08:00', 'Pranzo': '12:30', 'Sera': '19:30', 'Prima di dormire': '22:00' };
+    if (defTimes[selectedMedSlot]) $('med-time').value = defTimes[selectedMedSlot];
+  });
+  $('btn-med-add-toggle').addEventListener('click', function () {
+    $('form-med').hidden = false;
+    $('btn-med-add-toggle').hidden = true;
+    setMsg('med-msg', '');
+    $('med-name').focus();
+  });
+  $('btn-med-cancel').addEventListener('click', function () {
+    $('form-med').hidden = true;
+    $('btn-med-add-toggle').hidden = false;
+    $('med-name').value = '';
+    $('med-note').value = '';
+  });
+  $('form-med').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var name = String($('med-name').value || '').trim();
+    if (!name) { setMsg('med-msg', 'Scrivi il nome della medicina.'); return; }
+    medsData.list.push({
+      id: 'm' + Date.now() + Math.random().toString(36).slice(2, 5),
+      name: name,
+      slot: selectedMedSlot || 'Mattina',
+      time: $('med-time').value || '',
+      note: String($('med-note').value || '').trim()
+    });
+    saveMeds();
+    $('med-name').value = '';
+    $('med-note').value = '';
+    $('form-med').hidden = true;
+    $('btn-med-add-toggle').hidden = false;
+    renderMedicine();
+  });
+  function renderMedicineSafe() { try { renderMedicine(); } catch (e) {} }
+  function renderMedicine() {
+    var sumBox = $('meds-today-summary');
+    var listBox = $('meds-list');
+    var waBox = $('meds-wa-box');
+    if (!sumBox || !listBox) return;
+    var taken = todayTakenMap();
+    var list = medsData.list || [];
+    if (!list.length) {
+      sumBox.innerHTML = '<h2>Nessuna medicina ancora salvata</h2><p class="muted">Tocca «➕ Aggiungi una medicina» qui sotto (o fallo insieme a un familiare). Poi basterà un tocco al giorno per segnarla come presa.</p>';
+      listBox.innerHTML = '';
+      waBox.innerHTML = waButtonsHtml('Ciao, sto preparando la mia lista delle medicine su Altravì. Quando hai un attimo mi aiuti ad aggiungerle?');
+      return;
+    }
+    var doneCount = list.filter(function (m) { return !!taken[m.id]; }).length;
+    sumBox.innerHTML = '<h2>Oggi: ' + doneCount + ' su ' + list.length + ' prese</h2>' +
+      '<p class="muted">' + (doneCount === list.length ? 'Bravo/a! Hai preso tutte le medicine di oggi.' : 'Tocca «Segna come presa» quando prendi una medicina.') + '</p>';
+
+    listBox.innerHTML = list.map(function (m) {
+      var tAt = taken[m.id] || '';
+      return '<div class="med-card' + (tAt ? ' med-done' : '') + '">' +
+        '<div class="med-top"><div><p class="med-title">' + esc(m.name) + '</p>' +
+        '<p class="med-meta">' + esc(m.slot) + (m.time ? ' · ore ' + esc(m.time) : '') + (m.note ? ' · ' + esc(m.note) : '') + '</p>' +
+        (tAt ? '<p class="med-meta" style="color:#166534;font-weight:700">✓ Presa oggi alle ' + esc(tAt) + '</p>' : '') +
+        '</div></div>' +
+        '<div class="med-actions">' +
+        '<button type="button" class="btn ' + (tAt ? 'btn-secondary' : 'btn-primary') + '" data-med-toggle="' + esc(m.id) + '">' + (tAt ? 'Annulla spunta' : '✓ Segna come presa') + '</button>' +
+        '<button type="button" class="btn btn-secondary" data-med-del="' + esc(m.id) + '">Togli</button>' +
+        '</div></div>';
+    }).join('');
+
+    var takenNames = list.filter(function (m) { return !!taken[m.id]; }).map(function (m) { return m.name + ' (' + taken[m.id] + ')'; });
+    var leftNames = list.filter(function (m) { return !taken[m.id]; }).map(function (m) { return m.name + ' (' + m.slot + ')'; });
+    var waText = takenNames.length
+      ? 'Ciao, ti scrivo da Altravì: oggi ho preso le mie medicine: ' + takenNames.join(', ') + '.' + (leftNames.length ? ' Restano: ' + leftNames.join(', ') + '.' : ' Tutte fatte!')
+      : 'Ciao, ti scrivo da Altravì: oggi devo ancora prendere le mie medicine (' + leftNames.join(', ') + ').';
+    waBox.innerHTML = waButtonsHtml(waText);
+  }
+  $('meds-list').addEventListener('click', function (ev) {
+    var tog = ev.target.closest('[data-med-toggle]');
+    if (tog) {
+      var id = tog.getAttribute('data-med-toggle');
+      var map = todayTakenMap();
+      if (map[id]) delete map[id]; else map[id] = nowHM();
+      saveMeds();
+      renderMedicine();
+      return;
+    }
+    var del = ev.target.closest('[data-med-del]');
+    if (del) {
+      var did = del.getAttribute('data-med-del');
+      medsData.list = medsData.list.filter(function (m) { return m.id !== did; });
+      saveMeds();
+      renderMedicine();
+    }
+  });
+
+  // ---------------- SCADENZE E VISITE ----------------
+  var DUE_KEY = 'altravi-assistente-scadenze-v1';
+  var dueList = [];
+  try {
+    var rawDue = JSON.parse(localStorage.getItem(DUE_KEY) || '[]');
+    if (Array.isArray(rawDue)) dueList = rawDue;
+  } catch (e) {}
+  function saveDueList() {
+    try { localStorage.setItem(DUE_KEY, JSON.stringify(dueList)); } catch (e) {}
+    renderHomeRemindersSafe();
+  }
+  function addDeadlineItem(item) {
+    if (!item || !item.title || !item.dateIso) return false;
+    var exists = dueList.some(function (x) { return x.title === item.title && x.dateIso === item.dateIso; });
+    if (exists) return true;
+    dueList.push({
+      id: 'd' + Date.now() + Math.random().toString(36).slice(2, 5),
+      title: String(item.title).slice(0, 70),
+      dateIso: item.dateIso,
+      kind: item.kind || 'altro',
+      note: String(item.note || item.amount || '').slice(0, 80),
+      done: false
+    });
+    saveDueList();
+    return true;
+  }
+  function renderSaveDeadlineButton(cand) {
+    if (!cand || !cand.dateIso) return '';
+    return '<div class="next" style="margin:10px 0">' +
+      '<button type="button" class="btn btn-secondary btn-block" data-save-due="1" ' +
+      'data-due-title="' + esc(cand.title) + '" data-due-iso="' + esc(cand.dateIso) + '" ' +
+      'data-due-kind="' + esc(cand.kind || 'altro') + '" data-due-note="' + esc(cand.amount || '') + '">' +
+      '📅 Salva nelle mie scadenze (' + esc(cand.dateLabel || shortDate(cand.dateIso)) + (cand.amount ? ' · ' + esc(cand.amount) : '') + ')</button></div>';
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-save-due]');
+    if (!b) return;
+    addDeadlineItem({
+      title: b.getAttribute('data-due-title'),
+      dateIso: b.getAttribute('data-due-iso'),
+      kind: b.getAttribute('data-due-kind'),
+      note: b.getAttribute('data-due-note')
+    });
+    b.textContent = '✓ Salvata in «Scadenze e visite»';
+    b.disabled = true;
+  });
+
+  var selectedDueKind = 'bolletta';
+  $('due-kinds').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-kind]');
+    if (!b) return;
+    selectedDueKind = b.getAttribute('data-kind');
+    $('due-kinds').querySelectorAll('[data-kind]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+  });
+  $('btn-due-add-toggle').addEventListener('click', function () {
+    $('form-due').hidden = false;
+    $('btn-due-add-toggle').hidden = true;
+    if (!$('due-date').value) $('due-date').value = todayIso();
+    setMsg('due-msg', '');
+    $('due-name').focus();
+  });
+  $('btn-due-cancel').addEventListener('click', function () {
+    $('form-due').hidden = true;
+    $('btn-due-add-toggle').hidden = false;
+    $('due-name').value = '';
+    $('due-note').value = '';
+  });
+  $('form-due').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var title = String($('due-name').value || '').trim();
+    var dateIso = String($('due-date').value || '').trim();
+    if (!title) { setMsg('due-msg', 'Scrivi cos\'è questa scadenza o visita.'); return; }
+    if (!dateIso) { setMsg('due-msg', 'Scegli una data.'); return; }
+    addDeadlineItem({ title: title, dateIso: dateIso, kind: selectedDueKind, note: String($('due-note').value || '').trim() });
+    $('due-name').value = '';
+    $('due-note').value = '';
+    $('form-due').hidden = true;
+    $('btn-due-add-toggle').hidden = false;
+    renderScadenze();
+  });
+
+  function daysUntil(iso) {
+    var a = new Date(todayIso() + 'T00:00:00');
+    var b = new Date(iso + 'T00:00:00');
+    return Math.round((b - a) / 86400000);
+  }
+  function renderScadenzeSafe() { try { renderScadenze(); } catch (e) {} }
+  function renderScadenze() {
+    var box = $('due-list');
+    var waBox = $('due-wa-box');
+    if (!box) return;
+    var sorted = dueList.slice().sort(function (a, b) {
+      if (!!a.done !== !!b.done) return a.done ? 1 : -1;
+      return String(a.dateIso).localeCompare(String(b.dateIso));
+    });
+    if (!sorted.length) {
+      box.innerHTML = '<div class="card"><h2>Nessuna scadenza salvata</h2><p class="muted">Puoi aggiungerla qui sotto, oppure quando fotografi una bolletta o leggi un\'email vedrai il tasto «Salva nelle mie scadenze».</p></div>';
+      waBox.innerHTML = waButtonsHtml('Ciao, sto usando «Scadenze e visite» su Altravì per tenere ordinate bollette e visite.');
+      return;
+    }
+    var kindLabels = { bolletta: 'Bolletta / pagamento', visita: 'Visita medica', ufficio: 'INPS / ufficio', altro: 'Promemoria' };
+    box.innerHTML = sorted.map(function (d) {
+      var diff = daysUntil(d.dateIso);
+      var badgeCls = d.done ? 'due-badge-green' : (diff < 0 ? 'due-badge-red' : (diff <= 7 ? 'due-badge-amber' : 'due-badge-green'));
+      var badgeTxt = d.done ? 'Fatta' : (diff < 0 ? 'Scaduta' : (diff === 0 ? 'Oggi' : (diff === 1 ? 'Domani' : (diff <= 7 ? 'Tra ' + diff + ' giorni' : shortDate(d.dateIso)))));
+      return '<div class="due-card' + (d.done ? ' due-done' : '') + '">' +
+        '<div class="due-top"><div><p class="due-title">' + esc(d.title) + '</p>' +
+        '<p class="due-meta">' + esc(kindLabels[d.kind] || 'Promemoria') + ' · ' + esc(shortDate(d.dateIso)) + (d.note ? ' · ' + esc(d.note) : '') + '</p></div>' +
+        '<span class="due-badge ' + badgeCls + '">' + esc(badgeTxt) + '</span></div>' +
+        '<div class="due-actions">' +
+        '<button type="button" class="btn ' + (d.done ? 'btn-secondary' : 'btn-primary') + '" data-due-done="' + esc(d.id) + '">' + (d.done ? 'Riapri' : '✓ Fatta / Pagata') + '</button>' +
+        '<button type="button" class="btn btn-secondary" data-due-del="' + esc(d.id) + '">Togli</button>' +
+        '</div></div>';
+    }).join('');
+
+    var openItems = sorted.filter(function (d) { return !d.done; }).slice(0, 6);
+    var waMsg = openItems.length
+      ? 'Ciao, ti mando da Altravì le mie prossime scadenze e visite: ' + openItems.map(function (d) { return d.title + ' (' + shortDate(d.dateIso) + (d.note ? ', ' + d.note : '') + ')'; }).join('; ') + '.'
+      : 'Ciao, ti scrivo da Altravì: tutte le mie scadenze salvate sono a posto!';
+    waBox.innerHTML = waButtonsHtml(waMsg);
+  }
+  $('due-list').addEventListener('click', function (ev) {
+    var done = ev.target.closest('[data-due-done]');
+    if (done) {
+      var id = done.getAttribute('data-due-done');
+      dueList.forEach(function (x) { if (x.id === id) x.done = !x.done; });
+      saveDueList();
+      renderScadenze();
+      return;
+    }
+    var del = ev.target.closest('[data-due-del]');
+    if (del) {
+      var did = del.getAttribute('data-due-del');
+      dueList = dueList.filter(function (x) { return x.id !== did; });
+      saveDueList();
+      renderScadenze();
+    }
+  });
+
+  // ---------------- PROMEMORIA GENTILI IN HOME ----------------
+  function renderHomeRemindersSafe() {
+    try { renderHomeReminders(); } catch (e) {}
+  }
+  function renderHomeReminders() {
+    var box = $('home-reminders');
+    var medsSub = $('home-meds-sub');
+    var dueSub = $('home-due-sub');
+    var items = [];
+    var taken = todayTakenMap();
+    var mList = medsData.list || [];
+    if (medsSub) {
+      if (mList.length) {
+        var doneM = mList.filter(function (m) { return !!taken[m.id]; }).length;
+        medsSub.textContent = 'Oggi prese ' + doneM + ' su ' + mList.length;
+      } else {
+        medsSub.textContent = 'Segna quelle di oggi e avvisa i familiari';
+      }
+    }
+    var now = nowHM();
+    var dueMeds = mList.filter(function (m) { return !taken[m.id] && m.time && now >= m.time; });
+    if (dueMeds.length) {
+      items.push({ go: 'medicine', urgent: false, text: '💊 Ricorda le medicine di oggi: ' + dueMeds.map(function (m) { return m.name; }).join(', ') });
+    }
+    var openDue = dueList.filter(function (d) { return !d.done; });
+    if (dueSub) {
+      dueSub.textContent = openDue.length ? (openDue.length + (openDue.length === 1 ? ' da ricordare' : ' da ricordare')) : 'Bollette, lettere e appuntamenti da ricordare';
+    }
+    var soonDue = openDue.filter(function (d) { return daysUntil(d.dateIso) <= 7; });
+    if (soonDue.length) {
+      var hasOver = soonDue.some(function (d) { return daysUntil(d.dateIso) < 0; });
+      items.push({ go: 'scadenze', urgent: hasOver, text: '📅 ' + soonDue.length + (soonDue.length === 1 ? ' scadenza vicina: ' + soonDue[0].title : ' scadenze vicine o scadute') });
+    }
+    if (!box) return;
+    if (!items.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = items.map(function (it) {
+      return '<button type="button" class="home-rem-btn' + (it.urgent ? ' urgent' : '') + '" data-go="' + it.go + '"><span>' + esc(it.text) + '</span><span aria-hidden="true">Apri →</span></button>';
+    }).join('');
+  }
+  renderHomeRemindersSafe();
 
   // apri la schermata indicata nell'indirizzo
   var initial = (location.hash || '').slice(1);

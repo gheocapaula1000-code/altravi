@@ -270,3 +270,50 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:1em;pad
 .mail-attach{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:.86em}
 .inps-phones{display:flex;flex-direction:column;gap:10px;margin:10px 0 12px}
 .btn-wa-col{flex-direction:column;gap:2px;text-align:center}.btn-wa-col small{font-size:.78em;font-weight:600;opacity:.92}
+
+/* v1.0.9 — Chiama aiuto, Medicine, Scadenze, Controllo sicuro link, Icone Gmail/PEC */
+.big-help{background:#b91c1c;color:#fff;border-color:#991b1b}
+.big-help .big-ico{background:rgba(255,255,255,.18);color:#fff}
+.big-meds{background:#eef8f5;color:var(--em-dark);border-color:#0f766e}
+.big-meds .big-ico{background:#0f766e;color:#fff}
+.big-due{background:#f3f4ff;color:#1e1b4b;border-color:#4338ca}
+.big-due .big-ico{background:#4338ca;color:#fff}
+.gmail-ico-box{background:#fef2f2!important;border:1.5px solid #fecaca}
+.pec-ico-box{background:#e6f4ef!important;color:var(--em)!important;border:1.5px solid #a7f3d0}
+
+.home-reminders{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
+.home-rem-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:12px 14px;border-radius:16px;border:2px solid #f59e0b;background:#fffbeb;color:#78350f;font:inherit;font-size:.9em;font-weight:700;cursor:pointer}
+.home-rem-btn.urgent{border-color:#dc2626;background:#fef2f2;color:#991b1b}
+
+.help-urgent{border:2px solid #fecaca;background:#fffafa}
+.btn-danger{background:#b91c1c;color:#fff}
+.btn-danger:active{background:#991b1b}
+
+.meds-list,.due-list{display:flex;flex-direction:column;gap:12px;margin:0 0 14px}
+.med-card,.due-card{background:#fff;border:2px solid var(--border);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+.med-card.med-done,.due-card.due-done{background:#f0fdf4;border-color:#86efac}
+.med-top,.due-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.med-title,.due-title{font-weight:800;font-size:1.05em;color:var(--ink);margin:0}
+.med-meta,.due-meta{font-size:.86em;color:var(--muted);margin:2px 0 0}
+.med-actions,.due-actions{display:flex;flex-wrap:wrap;gap:8px}
+.med-actions .btn,.due-actions .btn{flex:1 1 44%;min-height:48px}
+.due-badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.78em;font-weight:800;white-space:nowrap}
+.due-badge-red{background:#fee2e2;color:#991b1b}
+.due-badge-amber{background:#fef3c7;color:#92400e}
+.due-badge-green{background:#dcfce7;color:#166534}
+
+.mail-links-box{margin:14px 0;padding:12px;border-radius:16px;background:var(--soft);border:1.5px solid var(--border)}
+.mail-links-box > strong{display:block;color:var(--em-dark);margin-bottom:8px}
+.safe-link-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:12px 14px;margin-top:8px;border-radius:14px;border:2px solid var(--border);background:#fff;color:var(--ink);font:inherit;font-size:.9em;font-weight:700;cursor:pointer;word-break:break-word}
+.safe-link-btn.sl-red{border-color:#dc2626;background:#fef2f2;color:#991b1b}
+.safe-link-btn.sl-yellow{border-color:#d97706;background:#fffbeb;color:#92400e}
+.safe-link-btn.sl-green{border-color:#16a34a;background:#f0fdf4;color:#166534}
+.inline-safe-link{color:#1d4ed8;text-decoration:underline;font-weight:700;background:none;border:0;padding:0;font:inherit;cursor:pointer;word-break:break-all;text-align:left}
+
+.link-check-badge{display:inline-block;padding:6px 14px;border-radius:999px;font-weight:800;font-size:.88em;margin-bottom:8px}
+.link-check-badge.lcb-red{background:#fee2e2;color:#991b1b;border:1.5px solid #dc2626}
+.link-check-badge.lcb-yellow{background:#fef3c7;color:#92400e;border:1.5px solid #d97706}
+.link-check-badge.lcb-green{background:#dcfce7;color:#166534;border:1.5px solid #16a34a}
+.link-check-domain-box{background:var(--soft);border:1.5px solid var(--border);border-radius:14px;padding:12px 14px;margin:10px 0}
+.link-check-domain{display:block;font-size:1.06em;color:var(--ink);overflow-wrap:anywhere;word-break:normal;margin-top:2px}
+#link-check .sheet-inner{padding-top:20px}

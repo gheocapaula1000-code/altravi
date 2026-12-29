@@ -10,7 +10,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.0.9';
   var remoteAnalyzer = null;
 
   function setRemoteAnalyzer(fn) { remoteAnalyzer = (typeof fn === 'function') ? fn : null; }
@@ -599,8 +599,287 @@
     return out;
   }
 
+
+  /* ─── CONTROLLO SICURO DEI LINK (email, SMS, lettere) ─── */
+  var OFFICIAL_DOMAINS = [
+    { d: 'inps.it', name: 'INPS' },
+    { d: 'poste.it', name: 'Poste Italiane' },
+    { d: 'postecert.it', name: 'PosteCert (PEC)' },
+    { d: 'agenziaentrate.gov.it', name: 'Agenzia delle Entrate' },
+    { d: 'agenziaentrateriscossione.gov.it', name: 'Agenzia Entrate-Riscossione' },
+    { d: 'pagopa.gov.it', name: 'PagoPA' },
+    { d: 'spid.gov.it', name: 'SPID' },
+    { d: 'salute.gov.it', name: 'Ministero della Salute' },
+    { d: 'gov.it', name: 'Ente pubblico italiano (.gov.it)' },
+    { d: 'fascicolosanitario.regione.veneto.it', name: 'Fascicolo Sanitario' },
+    { d: 'aruba.it', name: 'Aruba' },
+    { d: 'pec.it', name: 'Aruba PEC' },
+    { d: 'legalmail.it', name: 'Legalmail PEC' },
+    { d: 'intesasanpaolo.com', name: 'Intesa Sanpaolo' },
+    { d: 'unicredit.it', name: 'UniCredit' },
+    { d: 'finecobank.com', name: 'Fineco' },
+    { d: 'bper.it', name: 'BPER Banca' },
+    { d: 'bancobpm.it', name: 'Banco BPM' },
+    { d: 'nexi.it', name: 'Nexi' },
+    { d: 'paypal.com', name: 'PayPal' },
+    { d: 'enel.it', name: 'Enel' },
+    { d: 'eni.com', name: 'Eni' },
+    { d: 'eniplenitude.com', name: 'Eni Plenitude' },
+    { d: 'a2a.it', name: 'A2A' },
+    { d: 'gruppohera.it', name: 'Hera' },
+    { d: 'tim.it', name: 'TIM' },
+    { d: 'vodafone.it', name: 'Vodafone' },
+    { d: 'windtre.it', name: 'WINDTRE' },
+    { d: 'iliad.it', name: 'Iliad' },
+    { d: 'google.com', name: 'Google' },
+    { d: 'amazon.it', name: 'Amazon' },
+    { d: 'altravi.com', name: 'Altravì' },
+    { d: 'lostey.app', name: 'Lostey' }
+  ];
+
+  var BRAND_TOKENS = [
+    { tok: 'inps', name: 'INPS', official: ['inps.it'] },
+    { tok: 'postepay', name: 'PostePay', official: ['poste.it', 'postepay.it'] },
+    { tok: 'bancoposta', name: 'BancoPosta', official: ['poste.it'] },
+    { tok: 'poste', name: 'Poste Italiane', official: ['poste.it', 'postecert.it'] },
+    { tok: 'agenziaentrate', name: 'Agenzia delle Entrate', official: ['agenziaentrate.gov.it', 'agenziaentrateriscossione.gov.it'] },
+    { tok: 'pagopa', name: 'PagoPA', official: ['pagopa.gov.it', 'pagopa.it'] },
+    { tok: 'spid', name: 'SPID', official: ['spid.gov.it'] },
+    { tok: 'intesa', name: 'Intesa Sanpaolo', official: ['intesasanpaolo.com'] },
+    { tok: 'unicredit', name: 'UniCredit', official: ['unicredit.it'] },
+    { tok: 'fineco', name: 'Fineco', official: ['finecobank.com'] },
+    { tok: 'nexi', name: 'Nexi', official: ['nexi.it'] },
+    { tok: 'paypal', name: 'PayPal', official: ['paypal.com'] },
+    { tok: 'enel', name: 'Enel', official: ['enel.it', 'enel.com'] },
+    { tok: 'amazon', name: 'Amazon', official: ['amazon.it', 'amazon.com'] },
+    { tok: 'aruba', name: 'Aruba', official: ['aruba.it', 'pec.it'] },
+    { tok: 'dhl', name: 'DHL', official: ['dhl.com', 'dhl.it'] },
+    { tok: 'brt', name: 'BRT', official: ['brt.it'] },
+    { tok: 'gls', name: 'GLS', official: ['gls-italy.com', 'gls-group.eu'] }
+  ];
+
+  var SHORTENER_DOMAINS = ['bit.ly', 'tinyurl.com', 't.co', 'cutt.ly', 'rb.gy', 'is.gd', 'ow.ly', 'shorturl.at', 'rebrand.ly', 'tiny.cc', 'goo.gl'];
+  var RISKY_TLDS = ['xyz', 'top', 'click', 'loan', 'buzz', 'tk', 'ml', 'ga', 'cf', 'gq', 'work', 'cam', 'icu', 'rest', 'monster'];
+
+  function hostMatches(host, base) {
+    return host === base || host.slice(-(base.length + 1)) === '.' + base;
+  }
+
+  function extractLinks(text) {
+    var src = String(text || '');
+    var rx = /(?:https?:\/\/[^\s<>"'()\[\]]+|\bwww\.[a-z0-9.-]+\.[a-z]{2,}(?:\/[^\s<>"'()\[\]]*)?)/gi;
+    var out = [];
+    var seen = {};
+    var m;
+    while ((m = rx.exec(src)) !== null) {
+      var u = m[0].replace(/[.,;:!?)'"\]]+$/, '');
+      if (/^www\./i.test(u)) u = 'https://' + u;
+      if (!seen[u]) {
+        seen[u] = true;
+        out.push(u);
+      }
+      if (out.length >= 12) break;
+    }
+    return out;
+  }
+
+  function inspectLink(rawUrl) {
+    var input = String(rawUrl || '').trim();
+    if (/^www\./i.test(input)) input = 'https://' + input;
+    var parsed;
+    try { parsed = new URL(input); } catch (e) {
+      return {
+        url: input,
+        domain: input,
+        protocol: '',
+        level: 'red',
+        badge: 'Indirizzo non valido',
+        title: 'Questo link non sembra un sito vero',
+        explanation: 'L\'indirizzo è scritto in modo strano o incompleto. Non aprirlo e fallo vedere a un familiare.',
+        reasons: ['Indirizzo web non valido'],
+        isOfficial: false,
+        officialName: '',
+        speech: 'Attenzione: questo link non sembra un sito vero. Non aprirlo e chiedi a un familiare.'
+      };
+    }
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      return {
+        url: input,
+        domain: parsed.hostname || input,
+        protocol: parsed.protocol,
+        level: 'red',
+        badge: 'Link bloccato per sicurezza',
+        title: 'Questo tipo di collegamento non è sicuro',
+        explanation: 'Apri solo normali siti internet che iniziano con https.',
+        reasons: ['Tipo di collegamento non sicuro'],
+        isOfficial: false,
+        officialName: '',
+        speech: 'Attenzione: questo collegamento non è sicuro. Chiudilo senza aprirlo.'
+      };
+    }
+
+    var host = (parsed.hostname || '').toLowerCase().replace(/^www\./, '');
+    var reasons = [];
+    var level = 'yellow';
+    var officialName = '';
+
+    for (var i = 0; i < OFFICIAL_DOMAINS.length; i++) {
+      if (hostMatches(host, OFFICIAL_DOMAINS[i].d)) {
+        officialName = OFFICIAL_DOMAINS[i].name;
+        break;
+      }
+    }
+
+    var hasAtTrick = Boolean(parsed.username || parsed.password || /@/.test(parsed.href.split('/')[2] || ''));
+    var isIp = /^\d{1,3}(\.\d{1,3}){3}$/.test(host);
+    var isPuny = /(^|\.)xn--/.test(host);
+    var isShortener = SHORTENER_DOMAINS.some(function (d) { return hostMatches(host, d); });
+    var tld = host.split('.').pop() || '';
+    var isRiskyTld = RISKY_TLDS.indexOf(tld) !== -1;
+
+    var fakeBrand = '';
+    if (!officialName) {
+      for (var b = 0; b < BRAND_TOKENS.length; b++) {
+        var bt = BRAND_TOKENS[b];
+        var inOfficial = bt.official.some(function (od) { return hostMatches(host, od); });
+        if (!inOfficial && (host.indexOf(bt.tok) !== -1 || parsed.pathname.toLowerCase().indexOf('/' + bt.tok) !== -1)) {
+          fakeBrand = bt.name;
+          break;
+        }
+      }
+    }
+
+    if (hasAtTrick) { level = 'red'; reasons.push('Usa un trucco nell\'indirizzo (@) per fingere di essere un altro sito.'); }
+    if (isIp) { level = 'red'; reasons.push('È fatto solo di numeri invece di un nome vero.'); }
+    if (isPuny) { level = 'red'; reasons.push('Contiene caratteri camuffati per imitare un altro sito.'); }
+    if (fakeBrand) { level = 'red'; reasons.push('Nomina ' + fakeBrand + ', ma il vero sito è ' + host + ' — NON è il sito ufficiale di ' + fakeBrand + '.'); }
+    if (isShortener) { level = 'red'; reasons.push('È un link accorciato: nasconde il vero sito dove porta.'); }
+    if (isRiskyTld) { level = 'red'; reasons.push('Finisce con .' + tld + ', spesso usato per siti truffa.'); }
+
+    if (level !== 'red') {
+      if (officialName) {
+        if (parsed.protocol === 'http:') {
+          level = 'yellow';
+          reasons.push('È il sito di ' + officialName + ', ma il link non usa la connessione protetta (https).');
+        } else {
+          level = 'green';
+          reasons.push('Indirizzo ufficiale riconosciuto: ' + officialName + ' (' + host + ').');
+        }
+      } else {
+        level = 'yellow';
+        if (parsed.protocol === 'http:') reasons.push('Il sito non ha il lucchetto di sicurezza (usa http invece di https).');
+        reasons.push('Non è nella lista degli enti ufficiali (INPS, Poste, banche): aprilo solo se conosci bene chi te l\'ha mandato.');
+      }
+    }
+
+    var badge = level === 'red' ? 'Attenzione: possibile truffa' : (level === 'green' ? 'Sito ufficiale riconosciuto' : 'Controlla bene prima di aprire');
+    var title = level === 'red'
+      ? (fakeBrand ? 'Non è il vero sito di ' + fakeBrand : 'Questo link ha segnali di truffa')
+      : (level === 'green' ? 'Porta al sito ufficiale di ' + officialName : 'Questo link porta a: ' + host);
+    var explanation = level === 'red'
+      ? 'Ti consiglio di NON aprirlo e di non inserire mai codici, password o numeri di carta. Se hai dubbi, mandalo a un familiare qui sotto.'
+      : (level === 'green'
+        ? 'Il dominio vero è ' + host + '. Anche sui siti ufficiali, non dare mai codici ricevuti per SMS a nessuno.'
+        : 'Il vero sito a cui porta è ' + host + '. Se non conosci chi ti ha scritto, chiedi prima a un familiare.');
+    var speech = (level === 'red' ? 'Attenzione! ' : '') + title + '. ' + reasons.join(' ') + ' ' + explanation;
+
+    return {
+      url: parsed.href,
+      domain: host,
+      protocol: parsed.protocol,
+      level: level,
+      badge: badge,
+      title: title,
+      explanation: explanation,
+      reasons: reasons,
+      isOfficial: Boolean(officialName && level === 'green'),
+      officialName: officialName,
+      speech: speech
+    };
+  }
+
+  /* ─── ESTRAZIONE SCADENZA DA LETTERA O EMAIL ─── */
+  function extractDeadlineCandidate(text, fallbackTitle) {
+    var raw = String(text || '');
+    var due = findDueDate(raw);
+    if (!due) {
+      var dates = findDates(raw);
+      if (dates && dates.length) due = dates[0];
+    }
+    if (!due || !due.iso) return null;
+    var iso = due.iso;
+    var amtObj = findAmount(raw);
+    var amt = amtObj ? (amtObj.label || amtObj.raw || '') : '';
+    var kind = /visita|ospedale|medico|esame|analisi|ambulatorio|dottor/i.test(raw) ? 'visita'
+      : (/bolletta|fattura|tari|luce|gas|acqua|pagare|importo|rata/i.test(raw) ? 'bolletta'
+      : (/inps|pensione|caf|patronato|comune|agenzia/i.test(raw) ? 'ufficio' : 'altro'));
+    var title = String(fallbackTitle || '').trim();
+    if (!title) {
+      title = kind === 'visita' ? 'Visita o esame medico'
+        : (kind === 'ufficio' ? 'Pratica INPS o ufficio'
+        : (kind === 'bolletta' ? 'Bolletta o pagamento' : 'Promemoria da lettera'));
+    }
+    return {
+      title: title.slice(0, 70),
+      dateIso: iso,
+      dateLabel: due.label || iso,
+      amount: amt || '',
+      kind: kind
+    };
+  }
+
+  /* ─── RISPOSTA LOCALE PER «CHIACCHIERA CON ME» (quando il servizio AI non risponde) ─── */
+  function localChatReply(text, mode) {
+    var q = String(text || '').trim();
+    var low = q.toLowerCase();
+
+    if (/dolore al petto|non respiro|manca il respiro|svenut|cadut[oa]|ambulanza|sangue|infarto|ictus|sto molto male|aiutami sto male/i.test(low)) {
+      return {
+        reply: 'Se non ti senti bene o è un\'emergenza, chiama subito il 112 oppure avvisa un familiare qui sotto. Non aspettare.',
+        speech: 'Se non ti senti bene o è un\'emergenza, chiama subito il 112 oppure avvisa un familiare.',
+        emergency: true,
+        suggestFamilyAlert: true
+      };
+    }
+
+    if (/\b(pensione|inps|bolletta|luce|gas|tari|sms|truffa|link|bonus|isee|spid|cie|raccomandata|delega|pec|gmail|email|posta)\b/i.test(low)) {
+      var ans = answerQuestionSync(q);
+      var r = (ans.title ? ans.title + '. ' : '') + (ans.explanation || '') + (ans.steps && ans.steps.length ? ' ' + ans.steps[0] : '');
+      return { reply: r, speech: r, emergency: false, suggestFamilyAlert: false };
+    }
+
+    if (/\b(ciao|buongiorno|buonasera|buonanotte|salve|come stai|tutto bene)\b/i.test(low)) {
+      var g = mode === 'sera'
+        ? 'Buonasera! Che piacere sentirti. Com\'è andata la tua giornata? Se vuoi possiamo chiacchierare un po\', oppure controllare le medicine o una lettera.'
+        : 'Ciao! Sono qui con te, tutto bene. Tu come ti senti oggi? Dimmi pure cosa ti passa per la testa, oppure se hai bisogno di una mano con una lettera o le tue email.';
+      return { reply: g, speech: g, emergency: false, suggestFamilyAlert: false };
+    }
+
+    if (/\b(solo|sola|triste|gi[uù]|malincon|nessuno|paura|preoccupat|ansia)\b/i.test(low)) {
+      var s = 'Mi dispiace sentirti così, ma hai fatto bene a scrivermi. A volte basta una voce amica per sentirsi un po\' più leggeri: vuoi raccontarmi cosa ti preoccupa, oppure vuoi mandare un salutino veloce a un familiare su WhatsApp?';
+      return { reply: s, speech: s, emergency: false, suggestFamilyAlert: true };
+    }
+
+    if (/\b(grazie|gentile|brav[oa])\b/i.test(low)) {
+      var t = 'Ma figurati, è sempre un piacere! Quando vuoi fare due chiacchiere o hai bisogno di controllare una lettera o una medicina, io sono sempre qui.';
+      return { reply: t, speech: t, emergency: false, suggestFamilyAlert: false };
+    }
+
+    if (/\b(medicin|pillol|farmac|pressione|dottore|visita)\b/i.test(low)) {
+      var m = 'Per le medicine e le visite è sempre meglio seguire le indicazioni del tuo medico. Se vuoi, nella schermata «Le mie medicine» puoi segnare quelle di oggi e avvisare i tuoi familiari su WhatsApp.';
+      return { reply: m, speech: m, emergency: false, suggestFamilyAlert: false };
+    }
+
+    var fallback = 'Ti ascolto volentieri. Raccontami pure con calma! Se invece hai un dubbio su una bolletta, un SMS strano, le tue email o l\'INPS, posso aiutarti subito dai tasti grandi della schermata iniziale.';
+    return { reply: fallback, speech: fallback, emergency: false, suggestFamilyAlert: false };
+  }
+
   return {
     VERSION: VERSION,
+    extractLinks: extractLinks,
+    inspectLink: inspectLink,
+    extractDeadlineCandidate: extractDeadlineCandidate,
+    localChatReply: localChatReply,
     LINKS: LINKS,
     BONUS: BONUS,
     setRemoteAnalyzer: setRemoteAnalyzer,

@@ -206,3 +206,52 @@ test('bonus 1.0.4: tutte le nuove voci hanno nome, descrizione e link https', ()
     list.forEach(b => { assert.ok(b.name && b.desc); assert.match(b.url, /^https:\/\//); });
   }
 });
+
+test('link checker: estrae link da email e riconosce sito ufficiale INPS', () => {
+  const links = E.extractLinks('Controlla la pensione su https://www.inps.it/portale/cedolino oppure www.poste.it.');
+  assert.deepEqual(links, ['https://www.inps.it/portale/cedolino', 'https://www.poste.it']);
+  const r = E.inspectLink(links[0]);
+  assert.equal(r.level, 'green');
+  assert.equal(r.domain, 'inps.it');
+  assert.equal(r.isOfficial, true);
+});
+
+test('link checker: blocca falso INPS / Poste / banca (rosso)', () => {
+  const fakeInps = E.inspectLink('https://inps-rimborso-pensione.xyz/verifica');
+  assert.equal(fakeInps.level, 'red');
+  assert.match(fakeInps.title, /INPS/i);
+
+  const fakePoste = E.inspectLink('https://poste-sblocco.com/accesso');
+  assert.equal(fakePoste.level, 'red');
+  assert.match(fakePoste.title, /Poste/i);
+
+  const shortUrl = E.inspectLink('https://bit.ly/3xFake123');
+  assert.equal(shortUrl.level, 'red');
+
+  const atTrick = E.inspectLink('https://inps.it@truffa.info/login');
+  assert.equal(atTrick.level, 'red');
+});
+
+test('link checker: dominio sconosciuto ma normale è giallo', () => {
+  const r = E.inspectLink('https://farmaciacentrale.it/orari');
+  assert.equal(r.level, 'yellow');
+  assert.equal(r.domain, 'farmaciacentrale.it');
+});
+
+test('estrazione scadenza da lettera/email per «Scadenze e visite»', () => {
+  const c = E.extractDeadlineCandidate('Avviso TARI Comune di Padova: importo 142,50 € entro il 15/01/2027.', 'Avviso TARI');
+  assert.ok(c);
+  assert.equal(c.dateIso, '2027-01-15');
+  assert.equal(c.kind, 'bolletta');
+  assert.match(c.amount, /142/);
+});
+
+test('localChatReply: risponde con calore e rileva emergenze senza bloccarsi', () => {
+  const hello = E.localChatReply('Ciao, come stai?', 'compagnia');
+  assert.equal(hello.emergency, false);
+  assert.ok(hello.reply.length > 20);
+
+  const emer = E.localChatReply('Aiuto ho un forte dolore al petto e non respiro');
+  assert.equal(emer.emergency, true);
+  assert.match(emer.reply, /112/);
+});
