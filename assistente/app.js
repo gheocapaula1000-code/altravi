@@ -3,7 +3,7 @@
   'use strict';
   var E = window.assistantEngine;
   var $ = function (id) { return document.getElementById(id); };
-  var APP_VERSION = '1.0.13';
+  var APP_VERSION = '1.0.14';
 
   // ---------------- impostazioni (solo sul telefono) ----------------
   var KEY = 'altravi-assistente-impostazioni';
@@ -254,11 +254,13 @@
   function speak(text, automatic) {
     if (!synth || !text) return;
     var value = String(text).trim();
+    // Mai leggere ad alta voce l'apertura generica «Ti aiuto volentieri».
+    value = value.replace(/^(?:ti aiuto volentieri[.!…,:;]*\s*)+/i, '').trim();
     if (!value) return;
     if (automatic && /^(sto pensando|ti ascolto(…|\.\.\.)?[ ,]*parla pure|sto leggendo e spiegando questa email|sto aprendo il documento|leggo il documento sul telefono|mando il documento al servizio intelligente di altravì|ho sentito\. ecco la risposta)[. …]*$/i.test(value)) return;
     var chunks = splitSpeech(value);
     if (!chunks.length) return;
-    currentSpeech = text;
+    currentSpeech = value;
     speechQueue.push.apply(speechQueue, chunks);
     if (!speechActive) {
       speechActive = true;
@@ -462,7 +464,10 @@
   });
   $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('btn-ask').click(); } });
   document.querySelectorAll('.chip').forEach(function (c) {
-    c.addEventListener('click', function () { var q = c.getAttribute('data-q'); $('q').value = q; answer(q); });
+    // Solo i tasti delle domande veloci: i tasti di «Chiacchiera con me» hanno anche la classe chip,
+    // ma non devono far partire la risposta generica «Ti aiuto volentieri».
+    if (!c.hasAttribute('data-q') || c.classList.contains('chat-starter')) return;
+    c.addEventListener('click', function () { var q = c.getAttribute('data-q'); if (!q) return; $('q').value = q; answer(q); });
   });
 
   var answerRequest = 0;
