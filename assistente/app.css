@@ -236,3 +236,37 @@ p.source-ai{margin:0 0 10px;color:var(--muted)}
 .lostey-link small{color:var(--muted);font-size:.85em}
 .foot .foot-lostey{margin-top:6px}
 .foot .foot-lostey a{color:var(--em);font-weight:700;display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+
+
+/* 1.0.8 — Le mie email (Gmail + PEC) e INPS e pensione */
+.big-mail{background:#1d4ed8;color:#fff}
+.big-inps{background:#0f766e;color:#fff}
+.big-mail-choice{background:#f6faf8;color:var(--em-dark);border:2px solid var(--em)}
+input[type=email],input[type=password]{width:100%;font:inherit;font-size:1em;padding:14px;border:2px solid var(--border);border-radius:14px;background:#fff;color:var(--ink)}
+.soon-box{border-left:8px solid #f59e0b}
+.soon-badge{display:inline-block;margin:0 0 8px;padding:4px 12px;border-radius:999px;background:#fef3c7;color:#92400e;font-weight:800;font-size:.82em;text-transform:uppercase;letter-spacing:.03em}
+.mail-steps{list-style:none;margin:12px 0 16px;padding:0;display:flex;flex-direction:column;gap:12px}
+.mail-steps li{display:flex;gap:12px;align-items:flex-start;background:var(--soft);border:1px solid var(--border);border-radius:14px;padding:12px}
+.step-num{flex:0 0 34px;height:34px;border-radius:50%;background:var(--em);color:#fff;font-weight:800;display:inline-flex;align-items:center;justify-content:center;font-size:.95em}
+.mail-ext-btn{margin-top:8px;display:inline-flex}
+.mail-form{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.mail-detect{margin:0;padding:8px 12px;border-radius:10px;background:var(--em-light);color:var(--em-dark);font-weight:700;font-size:.88em}
+.mail-bar{display:flex;flex-direction:column;gap:12px}
+.mail-account-label{margin:0;font-weight:800;color:var(--em-dark)}
+.mail-bar-actions{display:flex;flex-wrap:wrap;gap:10px}
+.mail-bar-actions .btn{flex:1 1 44%;min-height:52px}
+.mail-list{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.mail-card{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;padding:16px;border-radius:18px;border:2px solid var(--border);background:#fff;color:var(--ink);font:inherit;cursor:pointer;box-shadow:var(--shadow)}
+.mail-card:active{background:var(--em-light);border-color:var(--em)}
+.mail-card-from{font-weight:800;color:var(--em-dark);font-size:1em}
+.mail-card-subj{font-weight:700;color:var(--ink);font-size:.98em}
+.mail-card-snip{color:var(--muted);font-size:.86em;line-height:1.4}
+.mail-card-date{color:var(--muted);font-size:.78em}
+.mail-alert{border-radius:16px;padding:14px 16px;font-weight:700;margin-bottom:12px}
+.mail-alert-red{background:#fee2e2;border:2px solid #dc2626;color:#991b1b}
+.mail-alert-amber{background:#fef3c7;border:2px solid #d97706;color:#92400e}
+.mail-field{margin:10px 0}
+.mail-field strong{display:block;color:var(--em-dark);margin-bottom:2px}
+.mail-attach{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:.86em}
+.inps-phones{display:flex;flex-direction:column;gap:10px;margin:10px 0 12px}
+.btn-wa-col{flex-direction:column;gap:2px;text-align:center}.btn-wa-col small{font-size:.78em;font-weight:600;opacity:.92}

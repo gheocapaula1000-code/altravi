@@ -110,7 +110,7 @@
   });
 
   // ---------------- navigazione ----------------
-  var screens = { home: 'screen-home', parla: 'screen-parla', foto: 'screen-foto', bonus: 'screen-bonus', chiacchiera: 'screen-chiacchiera' };
+  var screens = { home: 'screen-home', parla: 'screen-parla', foto: 'screen-foto', bonus: 'screen-bonus', chiacchiera: 'screen-chiacchiera', email: 'screen-email', inps: 'screen-inps' };
   var current = 'home';
   function show(name, push) {
     if (name === 'screenshot') { name = 'foto'; screenshotMode = true; } else if (name === 'foto') { screenshotMode = false; }
@@ -121,6 +121,8 @@
     current = name;
     if (name === 'foto') updateFotoLead();
     if (name === 'chiacchiera') chatWelcomeSafe();
+    if (name === 'email') openEmailScreenSafe();
+    if (name === 'inps') renderInpsHelpersSafe();
     if (push !== false) { try { history.pushState({ s: name }, '', '#' + name); } catch (e) {} }
     window.scrollTo(0, 0);
     var h = $(screens[name]).querySelector('h1');
@@ -1042,6 +1044,354 @@
   }
   window.addEventListener('online', retryPendingCheckin);
   setTimeout(retryPendingCheckin, 3000);
+
+  // ---------------- LE MIE EMAIL (GMAIL + PEC) + INPS ----------------
+  var MAIL_STORE_KEY = 'altravi_mail_v1';
+  var MAIL_DEVKEY_KEY = 'altravi_mail_k1';
+  var mailProbeState = 'unknown'; // unknown | ready | unavailable
+  var mailAccount = null;
+  var mailMessages = [];
+
+  var PEC_PRESET_DOMAINS = {
+    'pec.it': 'Aruba PEC',
+    'pec.aruba.it': 'Aruba PEC',
+    'mypec.eu': 'Aruba PEC',
+    'gigapec.it': 'Aruba PEC',
+    'casellapec.com': 'Aruba PEC',
+    'arubapec.it': 'Aruba PEC',
+    'postecert.it': 'PosteCert (Poste Italiane)',
+    'pec.poste.it': 'PosteCert (Poste Italiane)',
+    'legalmail.it': 'Legalmail / InfoCert',
+    'cert.legalmail.it': 'Legalmail / InfoCert',
+    'pec.tiscali.it': 'Tiscali PEC (Legalmail)',
+    'tiscalipec.it': 'Tiscali PEC (Legalmail)',
+    'pec.libero.it': 'Libero PEC',
+    'pec.virgilio.it': 'Virgilio PEC',
+    'postacert.it.net': 'Libero / Virgilio PEC',
+    'pec.net': 'Register.it PEC',
+    'pec-mail.it': 'Register.it PEC',
+    'registerpec.it': 'Register.it PEC',
+    'dadapec.com': 'Register.it PEC',
+    'sicurezzapostale.it': 'Namirial / Sicurezza Postale',
+    'pec.namirial.it': 'Namirial PEC',
+    'namirialpec.it': 'Namirial PEC'
+  };
+
+  function b64FromBytes(bytes) {
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function bytesFromB64(b64) {
+    var bin = atob(b64);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function getMailCryptoKey() {
+    if (!window.crypto || !window.crypto.subtle) return Promise.resolve(null);
+    try {
+      var raw = localStorage.getItem(MAIL_DEVKEY_KEY);
+      if (raw) {
+        return crypto.subtle.importKey('raw', bytesFromB64(raw), { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']).catch(function () { return null; });
+      }
+      var keyBytes = new Uint8Array(32);
+      crypto.getRandomValues(keyBytes);
+      localStorage.setItem(MAIL_DEVKEY_KEY, b64FromBytes(keyBytes));
+      return crypto.subtle.importKey('raw', keyBytes, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']).catch(function () { return null; });
+    } catch (e) {
+      return Promise.resolve(null);
+    }
+  }
+
+  function saveMailCreds(acc) {
+    var payload = JSON.stringify(acc);
+    return getMailCryptoKey().then(function (key) {
+      if (!key) {
+        try { localStorage.setItem(MAIL_STORE_KEY, JSON.stringify({ enc: false, d: payload })); } catch (e) {}
+        return;
+      }
+      var iv = new Uint8Array(12);
+      crypto.getRandomValues(iv);
+      return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(payload)).then(function (ct) {
+        try {
+          localStorage.setItem(MAIL_STORE_KEY, JSON.stringify({
+            enc: true,
+            iv: b64FromBytes(iv),
+            ct: b64FromBytes(new Uint8Array(ct))
+          }));
+        } catch (e) {}
+      });
+    });
+  }
+
+  function loadMailCreds() {
+    var raw = null;
+    try { raw = localStorage.getItem(MAIL_STORE_KEY); } catch (e) { return Promise.resolve(null); }
+    if (!raw) return Promise.resolve(null);
+    var obj;
+    try { obj = JSON.parse(raw); } catch (e) { return Promise.resolve(null); }
+    if (!obj.enc && obj.d) {
+      try { return Promise.resolve(JSON.parse(obj.d)); } catch (e) { return Promise.resolve(null); }
+    }
+    if (obj.enc && obj.iv && obj.ct) {
+      return getMailCryptoKey().then(function (key) {
+        if (!key) return null;
+        return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytesFromB64(obj.iv) }, key, bytesFromB64(obj.ct)).then(function (pt) {
+          return JSON.parse(new TextDecoder().decode(pt));
+        }).catch(function () { return null; });
+      });
+    }
+    return Promise.resolve(null);
+  }
+
+  function clearMailCreds() {
+    mailAccount = null;
+    mailMessages = [];
+    try {
+      localStorage.removeItem(MAIL_STORE_KEY);
+      localStorage.removeItem(MAIL_DEVKEY_KEY);
+    } catch (e) {}
+  }
+
+  function probeMailBackend() {
+    if (mailProbeState === 'ready') return Promise.resolve(true);
+    return fetch(CORE_BASE + 'assistente-mail', { method: 'GET' }).then(function (res) {
+      if (res.ok) {
+        mailProbeState = 'ready';
+        return true;
+      }
+      mailProbeState = 'unavailable';
+      return false;
+    }).catch(function () {
+      mailProbeState = 'unavailable';
+      return false;
+    });
+  }
+
+  function showMailSub(which) {
+    ['mail-choose', 'mail-setup-gmail', 'mail-setup-pec', 'mail-inbox', 'mail-detail'].forEach(function (id) {
+      var el = $(id);
+      if (el) el.hidden = (id !== which);
+    });
+  }
+
+  function setMsg(id, text) {
+    var el = $(id);
+    if (!el) return;
+    if (!text) { el.hidden = true; el.textContent = ''; }
+    else { el.hidden = false; el.textContent = text; }
+  }
+
+  function openEmailScreenSafe() {
+    try { openEmailScreen(); } catch (e) {}
+  }
+
+  function openEmailScreen() {
+    $('mail-loading').hidden = false;
+    $('mail-soon').hidden = true;
+    $('mail-active').hidden = true;
+    $('mail-gmail-help-wa').innerHTML = waButtonsHtml(
+      'Ciao, mi puoi aiutare a collegare la mia Gmail su Altravì? Serve creare una «password per le app» da 16 lettere su https://myaccount.google.com/apppasswords (con la verifica in due passaggi attiva). Grazie!'
+    );
+
+    probeMailBackend().then(function (ok) {
+      $('mail-loading').hidden = true;
+      if (!ok) {
+        $('mail-soon').hidden = false;
+        return;
+      }
+      $('mail-active').hidden = false;
+      loadMailCreds().then(function (acc) {
+        if (acc && acc.email && acc.password) {
+          mailAccount = acc;
+          showMailSub('mail-inbox');
+          fetchMailList();
+        } else {
+          showMailSub('mail-choose');
+        }
+      });
+    });
+  }
+
+  function mailApiCall(payload) {
+    return coreCall('assistente-mail', payload, 35000);
+  }
+
+  function renderMailList(messages) {
+    var box = $('mail-list');
+    if (!messages || !messages.length) {
+      box.innerHTML = '<div class="card"><p>Non ci sono email nella posta in arrivo.</p></div>';
+      return;
+    }
+    var html = '';
+    messages.forEach(function (m) {
+      html += '<button type="button" class="mail-card" data-mail-uid="' + esc(m.uid) + '">' +
+        '<span class="mail-card-from">' + esc(m.from || 'Mittente') + '</span>' +
+        '<span class="mail-card-subj">' + esc(m.subject || '(senza oggetto)') + '</span>' +
+        (m.snippet ? '<span class="mail-card-snip">' + esc(m.snippet) + '</span>' : '') +
+        (m.date ? '<span class="mail-card-date">' + esc(m.date) + '</span>' : '') +
+        '</button>';
+    });
+    box.innerHTML = html;
+  }
+
+  function fetchMailList() {
+    if (!mailAccount) return;
+    $('mail-account-label').textContent = (mailAccount.provider === 'gmail' ? 'Gmail collegata' : 'PEC collegata');
+    $('mail-account-email').textContent = mailAccount.email;
+    setMsg('mail-list-msg', '');
+    $('mail-list').innerHTML = '<div class="card center"><p class="progress-label">Sto leggendo le tue ultime email…</p></div>';
+    mailApiCall({
+      action: 'list',
+      provider: mailAccount.provider,
+      email: mailAccount.email,
+      password: mailAccount.password,
+      imapHost: mailAccount.imapHost || '',
+      limit: 10
+    }).then(function (d) {
+      mailMessages = d.messages || [];
+      renderMailList(mailMessages);
+    }).catch(function (err) {
+      $('mail-list').innerHTML = '';
+      setMsg('mail-list-msg', (err && err.userMessage) || 'Non riesco a leggere le email adesso. Riprova tra poco.');
+    });
+  }
+
+  function openMailMessage(uid) {
+    if (!mailAccount) return;
+    showMailSub('mail-detail');
+    $('mail-detail-body').innerHTML = '<div class="card center"><p class="progress-label">Sto leggendo e spiegando questa email…</p></div>';
+    mailApiCall({
+      action: 'read',
+      provider: mailAccount.provider,
+      email: mailAccount.email,
+      password: mailAccount.password,
+      imapHost: mailAccount.imapHost || '',
+      uid: uid
+    }).then(function (d) {
+      var m = d.message || {};
+      var s = d.summary || {};
+      var html = '<div class="card">';
+      if (s.pericolo_truffa === 'rosso') {
+        html += '<div class="mail-alert mail-alert-red" role="alert">🚨 ' + esc(s.avviso_truffa || 'Attenzione: potrebbe essere una truffa. Non cliccare link e non pagare nulla.') + '</div>';
+      } else if (s.pericolo_truffa === 'giallo') {
+        html += '<div class="mail-alert mail-alert-amber" role="alert">⚠️ ' + esc(s.avviso_truffa || 'Attenzione: controlla questa email insieme a un familiare prima di agire.') + '</div>';
+      }
+      if (!s.aiUsed && s.aiNote) {
+        html += '<div class="card source-local"><p class="source-note">' + esc(s.aiNote) + '</p></div>';
+      }
+      html += '<h2>' + esc(m.subject || '(senza oggetto)') + '</h2>';
+      html += '<div class="mail-field"><strong>Chi ti scrive</strong><p>' + esc(s.chi_ti_scrive || m.from || '') + '</p></div>';
+      html += '<div class="mail-field"><strong>Cosa vuole</strong><p>' + esc(s.cosa_vuole || '') + '</p></div>';
+      html += '<div class="mail-field"><strong>Cosa devi fare e entro quando</strong><p>' + esc(s.cosa_devi_fare || '') + '</p></div>';
+      currentSpeech = s.speech || (s.chi_ti_scrive + '. ' + s.cosa_vuole + '. ' + s.cosa_devi_fare);
+      html += speakControls();
+      if (m.attachments && m.attachments.length) {
+        html += '<p class="mail-attach">📎 Allegati presenti (non aperti per sicurezza): <strong>' + esc(m.attachments.join(', ')) + '</strong></p>';
+      }
+      if (m.text) {
+        html += '<details class="details"><summary>Leggi il testo originale pulito</summary><pre class="ocr-text">' + esc(m.text) + '</pre></details>';
+      }
+      html += '<div class="next">' +
+        waButtonsHtml('Ciao, ho ricevuto questa email da ' + (m.from || 'un mittente') + ' con oggetto «' + (m.subject || '') + '». Mi aiuti a controllarla?') +
+        '</div></div>';
+      $('mail-detail-body').innerHTML = html;
+      if (settings.speak && currentSpeech) speak(currentSpeech);
+    }).catch(function (err) {
+      $('mail-detail-body').innerHTML = '<div class="card"><p class="form-msg">' + esc((err && err.userMessage) || 'Non riesco ad aprire questa email adesso.') + '</p></div>';
+    });
+  }
+
+  $('btn-choose-gmail').addEventListener('click', function () { setMsg('gmail-msg', ''); showMailSub('mail-setup-gmail'); });
+  $('btn-choose-pec').addEventListener('click', function () { setMsg('pec-msg', ''); showMailSub('mail-setup-pec'); });
+  $('mail-back-choose-g').addEventListener('click', function () { showMailSub('mail-choose'); });
+  $('mail-back-choose-p').addEventListener('click', function () { showMailSub('mail-choose'); });
+  $('btn-mail-refresh').addEventListener('click', fetchMailList);
+  $('btn-mail-back-list').addEventListener('click', function () { stopSpeak(); showMailSub('mail-inbox'); });
+  $('btn-mail-remove').addEventListener('click', function () {
+    stopSpeak();
+    clearMailCreds();
+    $('gmail-pass').value = '';
+    $('pec-pass').value = '';
+    showMailSub('mail-choose');
+  });
+
+  $('pec-addr').addEventListener('input', function () {
+    var val = String($('pec-addr').value || '').trim().toLowerCase();
+    var at = val.lastIndexOf('@');
+    var dom = at > 0 ? val.slice(at + 1) : '';
+    var label = PEC_PRESET_DOMAINS[dom] || '';
+    var el = $('pec-detect');
+    if (label) { el.hidden = false; el.textContent = '✓ Gestore riconosciuto: ' + label; }
+    else { el.hidden = true; el.textContent = ''; }
+  });
+
+  $('form-gmail').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var email = String($('gmail-addr').value || '').trim();
+    var password = String($('gmail-pass').value || '').trim();
+    if (!email || email.indexOf('@') === -1) { setMsg('gmail-msg', 'Scrivi il tuo indirizzo Gmail completo.'); return; }
+    if (!password) { setMsg('gmail-msg', 'Inserisci la password per le app da 16 lettere.'); return; }
+    setMsg('gmail-msg', '');
+    $('btn-gmail-connect').disabled = true;
+    var candidate = { provider: 'gmail', email: email, password: password, imapHost: '' };
+    mailApiCall({ action: 'list', provider: 'gmail', email: email, password: password, limit: 10 }).then(function (d) {
+      mailAccount = candidate;
+      mailMessages = d.messages || [];
+      return saveMailCreds(candidate).then(function () {
+        $('mail-account-label').textContent = 'Gmail collegata';
+        $('mail-account-email').textContent = email;
+        showMailSub('mail-inbox');
+        renderMailList(mailMessages);
+      });
+    }).catch(function (err) {
+      setMsg('gmail-msg', (err && err.userMessage) || 'Non riesco a collegare questa Gmail. Controlla email e password per le app.');
+    }).then(function () { $('btn-gmail-connect').disabled = false; });
+  });
+
+  $('form-pec').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var email = String($('pec-addr').value || '').trim();
+    var password = String($('pec-pass').value || '');
+    var imapHost = String($('pec-host').value || '').trim();
+    if (!email || email.indexOf('@') === -1) { setMsg('pec-msg', 'Scrivi il tuo indirizzo PEC completo.'); return; }
+    if (!password) { setMsg('pec-msg', 'Inserisci la password della tua PEC.'); return; }
+    setMsg('pec-msg', '');
+    $('btn-pec-connect').disabled = true;
+    var candidate = { provider: 'pec', email: email, password: password, imapHost: imapHost };
+    mailApiCall({ action: 'list', provider: 'pec', email: email, password: password, imapHost: imapHost, limit: 10 }).then(function (d) {
+      mailAccount = candidate;
+      mailMessages = d.messages || [];
+      return saveMailCreds(candidate).then(function () {
+        $('mail-account-label').textContent = 'PEC collegata';
+        $('mail-account-email').textContent = email;
+        showMailSub('mail-inbox');
+        renderMailList(mailMessages);
+      });
+    }).catch(function (err) {
+      if (err && err.code === 'host_unknown') { $('pec-advanced').open = true; }
+      setMsg('pec-msg', (err && err.userMessage) || 'Non riesco a collegare questa PEC. Controlla indirizzo e password.');
+    }).then(function () { $('btn-pec-connect').disabled = false; });
+  });
+
+  $('mail-list').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('[data-mail-uid]');
+    if (!btn) return;
+    openMailMessage(btn.getAttribute('data-mail-uid'));
+  });
+
+  function renderInpsHelpersSafe() {
+    try {
+      var box = $('inps-family-wa');
+      if (box) {
+        box.innerHTML = waButtonsHtml(
+          'Ciao, vorrei darti la delega ufficiale INPS così puoi aiutarmi con pensione e pratiche. Qui c\'è la pagina ufficiale INPS con i moduli (AA08 per lo sportello): https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.delega-dell-identit-digitale-per-accedere-ai-servizi-online.html'
+        );
+      }
+    } catch (e) {}
+  }
 
   // ---------------- SERVICE WORKER + aggiornamenti ----------------
   var waitingWorker = null;

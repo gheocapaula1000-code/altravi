@@ -14,7 +14,7 @@
 <link rel="icon" href="/assistente/icons/favicon-64.png" type="image/png" />
 <link rel="apple-touch-icon" href="/assistente/icons/apple-touch-icon.png" />
 <link rel="manifest" href="/assistente/manifest.webmanifest" />
-<link rel="stylesheet" href="/assistente/app.css?v=1.0.7" />
+<link rel="stylesheet" href="/assistente/app.css?v=1.0.8" />
 </head>
 <body>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
@@ -83,6 +83,14 @@
     <button type="button" class="big big-chat" data-go="chiacchiera">
       <span class="big-ico" aria-hidden="true"><svg class="ico ico-big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h.01"/><path d="M12 10h.01"/><path d="M16 10h.01"/></svg></span>
       <span class="big-txt"><strong>Chiacchiera con me</strong><small>Due chiacchiere a cena o quando ti senti solo/a</small></span>
+    </button>
+    <button type="button" class="big big-mail" data-go="email">
+      <span class="big-ico" aria-hidden="true"><svg class="ico ico-big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span>
+      <span class="big-txt"><strong>Le mie email</strong><small>Leggo Gmail e PEC e te le spiego in parole semplici</small></span>
+    </button>
+    <button type="button" class="big big-inps" data-go="inps">
+      <span class="big-ico" aria-hidden="true"><svg class="ico ico-big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg></span>
+      <span class="big-txt"><strong>INPS e pensione</strong><small>Spiego le lettere INPS e come dare la delega a un familiare</small></span>
     </button>
     <button type="button" class="big big-3" data-go="bonus">
       <span class="big-ico" aria-hidden="true"><svg class="ico ico-big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg></span>
@@ -260,6 +268,192 @@
     </div>
   </section>
 
+
+  <!-- LE MIE EMAIL (GMAIL + PEC) -->
+  <section id="screen-email" class="screen" hidden aria-labelledby="email-title">
+    <button type="button" class="back" data-go="home">← Indietro</button>
+    <h1 id="email-title">Le mie email</h1>
+    <p class="lead">Leggo la tua Gmail o la tua PEC e ti spiego ogni messaggio in parole semplici, controllando anche le truffe.</p>
+
+    <p class="privacy">🔐 La password resta sul tuo telefono. Altravì la usa solo per leggere le email quando lo chiedi, non la conserva e non invia nulla al posto tuo.</p>
+
+    <div id="mail-loading" class="card center" aria-live="polite">
+      <p class="progress-label">Controllo il servizio email…</p>
+    </div>
+
+    <!-- Stato onesto finché il backend assistente-mail non è attivato -->
+    <div id="mail-soon" class="card soon-box" hidden aria-live="polite">
+      <p class="soon-badge">Presto disponibile</p>
+      <h2>La lettura automatica di Gmail e PEC è in arrivo</h2>
+      <p>Stiamo finendo di attivare il collegamento sicuro. Appena sarà attivo, qui potrai:</p>
+      <ul class="steps-mini">
+        <li>Collegare <strong>Gmail</strong> (con la password per le app di Google) oppure la tua <strong>PEC</strong> (Aruba, PosteCert, Legalmail, Libero, Register, Namirial e altre).</li>
+        <li>Vedere le ultime email come schede grandi e facili da leggere.</li>
+        <li>Toccare un'email per avere subito <strong>Chi ti scrive</strong>, <strong>Cosa vuole</strong>, <strong>Cosa devi fare</strong>, l'avviso anti-truffa e il tasto <strong>Ascolta</strong>.</li>
+      </ul>
+      <div class="next">
+        <button type="button" class="btn btn-primary btn-block" data-go="foto">📸 Intanto fotografa un'email o una lettera</button>
+        <a class="btn btn-wa btn-wa-col btn-block" href="https://wa.me/393520966114?text=Ciao%20Paula%2C%20ti%20scrivo%20da%20Altrav%C3%AC%20per%20la%20funzione%20Le%20mie%20email" target="_blank" rel="noopener"><span>💬 Chatta con noi!</span><small>solo messaggi WhatsApp</small></a>
+        <button type="button" class="btn btn-secondary btn-block" data-go="home">← Torna all'inizio</button>
+      </div>
+    </div>
+
+    <!-- Flusso completo (si attiva automaticamente appena il servizio risponde) -->
+    <div id="mail-active" hidden>
+
+      <!-- Scelta Gmail o PEC -->
+      <div id="mail-choose" class="card">
+        <h2>Quale posta vuoi leggere?</h2>
+        <p class="muted">Scegli una delle due. Puoi togliere l'account quando vuoi con un tocco.</p>
+        <div class="next">
+          <button type="button" class="big big-mail-choice" id="btn-choose-gmail">
+            <span class="big-ico" aria-hidden="true">📧</span>
+            <span class="big-txt"><strong>Gmail</strong><small>La posta di Google (@gmail.com)</small></span>
+          </button>
+          <button type="button" class="big big-mail-choice" id="btn-choose-pec">
+            <span class="big-ico" aria-hidden="true">🏛️</span>
+            <span class="big-txt"><strong>PEC</strong><small>Posta certificata (Aruba, PosteCert, Legalmail…)</small></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Configurazione guidata Gmail -->
+      <div id="mail-setup-gmail" class="card" hidden>
+        <button type="button" class="link-btn" id="mail-back-choose-g">← Cambia tipo di posta</button>
+        <h2>Collega la tua Gmail</h2>
+        <p class="muted">Per sicurezza Google non usa la tua password normale, ma una <strong>password per le app</strong> da 16 lettere. Si crea una volta sola:</p>
+        <ol class="mail-steps">
+          <li><span class="step-num">1</span><div><strong>Controlla la verifica in due passaggi</strong><br />Sul tuo account Google deve essere attiva la «Verifica in due passaggi».</div></li>
+          <li><span class="step-num">2</span><div><strong>Apri la pagina Google «Password per le app»</strong><br /><a class="btn btn-secondary btn-sm mail-ext-btn" href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">Apri Password per le app su Google ↗</a></div></li>
+          <li><span class="step-num">3</span><div><strong>Scrivi «Altravì» e tocca Crea</strong><br />Google ti mostra 16 lettere (esempio: <code>abcd efgh ijkl mnop</code>).</div></li>
+          <li><span class="step-num">4</span><div><strong>Inserisci qui sotto la tua Gmail e quelle 16 lettere</strong></div></li>
+        </ol>
+
+        <div id="mail-gmail-help-wa" class="next"></div>
+
+        <form id="form-gmail" class="mail-form" novalidate>
+          <label class="label" for="gmail-addr">Il tuo indirizzo Gmail</label>
+          <input type="email" id="gmail-addr" autocomplete="email" inputmode="email" placeholder="esempio: mario.rossi@gmail.com" required />
+          <label class="label" for="gmail-pass">Password per le app (16 lettere)</label>
+          <input type="password" id="gmail-pass" autocomplete="off" placeholder="abcd efgh ijkl mnop" required />
+          <p class="form-msg" id="gmail-msg" role="alert" hidden></p>
+          <button type="submit" class="btn btn-primary btn-block" id="btn-gmail-connect">Collega e leggi le mie email</button>
+        </form>
+      </div>
+
+      <!-- Configurazione guidata PEC -->
+      <div id="mail-setup-pec" class="card" hidden>
+        <button type="button" class="link-btn" id="mail-back-choose-p">← Cambia tipo di posta</button>
+        <h2>Collega la tua PEC</h2>
+        <p class="muted">Inserisci indirizzo e password della tua PEC. Riconosciamo in automatico Aruba, PosteCert, Legalmail, Tiscali PEC, Libero PEC, Register e Namirial.</p>
+        <form id="form-pec" class="mail-form" novalidate>
+          <label class="label" for="pec-addr">Il tuo indirizzo PEC</label>
+          <input type="email" id="pec-addr" autocomplete="email" inputmode="email" placeholder="esempio: mario.rossi@pec.it" required />
+          <p class="mail-detect" id="pec-detect" hidden></p>
+          <label class="label" for="pec-pass">Password della PEC</label>
+          <input type="password" id="pec-pass" autocomplete="off" placeholder="La password della tua PEC" required />
+          <details class="details" id="pec-advanced">
+            <summary>Altre impostazioni (solo se serve)</summary>
+            <label class="label" for="pec-host">Server IMAP del tuo gestore PEC</label>
+            <input type="text" id="pec-host" autocomplete="off" placeholder="esempio: imaps.pec.aruba.it" />
+            <p class="muted">Lascia vuoto se usi Aruba, PosteCert, Legalmail, Libero, Register o Namirial.</p>
+          </details>
+          <p class="form-msg" id="pec-msg" role="alert" hidden></p>
+          <button type="submit" class="btn btn-primary btn-block" id="btn-pec-connect">Collega e leggi la mia PEC</button>
+        </form>
+      </div>
+
+      <!-- Elenco email -->
+      <div id="mail-inbox" hidden>
+        <div class="card mail-bar">
+          <div>
+            <p class="mail-account-label" id="mail-account-label">Posta collegata</p>
+            <p class="muted" id="mail-account-email"></p>
+          </div>
+          <div class="mail-bar-actions">
+            <button type="button" class="btn btn-primary" id="btn-mail-refresh">🔄 Aggiorna</button>
+            <button type="button" class="btn btn-secondary" id="btn-mail-remove">Togli il mio account</button>
+          </div>
+        </div>
+        <p class="form-msg" id="mail-list-msg" role="alert" hidden></p>
+        <div id="mail-list" class="mail-list" aria-live="polite"></div>
+      </div>
+
+      <!-- Dettaglio email spiegata -->
+      <div id="mail-detail" hidden aria-live="polite">
+        <button type="button" class="btn btn-secondary btn-block" id="btn-mail-back-list">← Torna all'elenco delle email</button>
+        <div id="mail-detail-body" class="result"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- INPS E PENSIONE -->
+  <section id="screen-inps" class="screen" hidden aria-labelledby="inps-title">
+    <button type="button" class="back" data-go="home">← Indietro</button>
+    <h1 id="inps-title">INPS e pensione</h1>
+    <p class="lead">Ti aiuto a capire le lettere INPS e a dare la delega ufficiale a un familiare, nel modo giusto e legale.</p>
+
+    <p class="privacy">🔐 Nessuna app può entrare su INPS al posto tuo con il tuo SPID o la tua Carta d'Identità Elettronica: è vietato dalla legge. Non dare mai le tue password SPID a nessuno.</p>
+
+    <!-- (a) Leggi lettera INPS -->
+    <div class="card">
+      <h2>1. Hai ricevuto una lettera o un avviso INPS?</h2>
+      <p class="muted">Fai una foto alla lettera o carica il documento: ti spiego in parole semplici cosa dice e se c'è una scadenza.</p>
+      <button type="button" class="btn btn-primary btn-block" data-go="foto">📸 Spiegami una lettera INPS</button>
+    </div>
+
+    <!-- (b) Delega ufficiale a un familiare -->
+    <div class="card">
+      <h2>2. Dai la delega INPS a un familiare</h2>
+      <p>Con la <strong>Delega dell'identità digitale INPS</strong> autorizzi un figlio o una persona di fiducia a vedere pensione, cedolini e pratiche INPS al posto tuo, usando il <strong>suo</strong> SPID o la <strong>sua</strong> CIE.</p>
+      <ul class="steps-mini">
+        <li>Puoi scegliere <strong>un solo delegato</strong> e puoi togliere la delega quando vuoi (modulo AA12).</li>
+        <li>Ogni persona può fare da delegato al massimo per 3 persone.</li>
+      </ul>
+
+      <h3 class="sub">Come si chiede la delega</h3>
+      <ol class="mail-steps">
+        <li>
+          <span class="step-num">1</span>
+          <div><strong>Allo sportello INPS (consigliato se non hai SPID)</strong><br />Prenota l'appuntamento allo sportello INPS e porta il <strong>modulo AA08</strong> compilato insieme al tuo documento d'identità valido.<br /><span class="muted">Se non puoi uscire di casa per motivi di salute, può andare il familiare portando i moduli <strong>AA09</strong> e <strong>AA11</strong> (firmato dal medico del SSN), i documenti di entrambi e il codice fiscale del delegato.</span></div>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <div><strong>Online da casa (se hai già SPID o CIE)</strong><br />Entra su MyINPS con il tuo SPID o la tua CIE e apri la sezione <strong>«Deleghe identità digitali»</strong>. La delega si attiva subito.</div>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <div><strong>In videochiamata (web meeting)</strong><br />Se non puoi andare allo sportello e non hai SPID o CIE, l'INPS consente di richiedere la delega anche in videochiamata.</div>
+        </li>
+      </ol>
+
+      <div id="inps-family-wa" class="next"></div>
+
+      <div class="shortcuts">
+        <a class="shortcut" href="https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.delega-dell-identit-digitale-per-accedere-ai-servizi-online.html" target="_blank" rel="noopener">📄 Pagina ufficiale INPS: Delega dell'identità digitale ↗</a>
+        <a class="shortcut" href="https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-strumenti.52562.sportelli-di-sede-informazioni-sugli-orari-di-apertura-e-servizio-di-prenotazione.html" target="_blank" rel="noopener">📅 Prenota un appuntamento allo sportello INPS ↗</a>
+      </div>
+    </div>
+
+    <!-- (c) Numeri ufficiali INPS -->
+    <div class="card">
+      <h2>3. Numeri utili ufficiali INPS</h2>
+      <p class="muted">Contact Center ufficiale INPS per chiedere informazioni o aiuto su pensioni e deleghe:</p>
+      <div class="inps-phones">
+        <a class="btn btn-primary btn-block" href="tel:803164">☎️ 803 164 — gratuito da telefono fisso</a>
+        <a class="btn btn-secondary btn-block" href="tel:06164164">📱 06 164 164 — da cellulare (a pagamento secondo piano)</a>
+      </div>
+      <div class="shortcuts">
+        <a class="shortcut" href="https://www.inps.it/it/it/sedi-e-contatti/contatti.html" target="_blank" rel="noopener">🏛️ Pagina Contatti ufficiale INPS ↗</a>
+      </div>
+    </div>
+
+    <div class="next">
+      <button type="button" class="btn btn-secondary btn-block" data-go="home">← Torna all'inizio</button>
+    </div>
+  </section>
+
 </main>
 
 <section class="lostey-box" id="lostey" aria-labelledby="lostey-title">
@@ -330,7 +524,7 @@
   </div>
 </dialog>
 
-<script src="/assistente/engine.js?v=1.0.7"></script>
-<script src="/assistente/app.js?v=1.0.7"></script>
+<script src="/assistente/engine.js?v=1.0.8"></script>
+<script src="/assistente/app.js?v=1.0.8"></script>
 </body>
 </html>
