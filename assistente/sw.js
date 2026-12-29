@@ -1,12 +1,12 @@
 /* Altravì Assistente — Service Worker (solo per /assistente/) */
-var VERSION = '1.0.10';
+var VERSION = '1.0.11';
 var CACHE = 'altravi-assistente-v' + VERSION;
 var SHELL = [
   '/assistente/',
   '/assistente/index.html',
-  '/assistente/app.css?v=1.0.10',
-  '/assistente/app.js?v=1.0.10',
-  '/assistente/engine.js?v=1.0.10',
+  '/assistente/app.css?v=1.0.11',
+  '/assistente/app.js?v=1.0.11',
+  '/assistente/engine.js?v=1.0.11',
   '/assistente/manifest.webmanifest',
   '/assistente/icons/icon-192.png',
   '/assistente/icons/icon-512.png',

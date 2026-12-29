@@ -3,7 +3,7 @@
   'use strict';
   var E = window.assistantEngine;
   var $ = function (id) { return document.getElementById(id); };
-  var APP_VERSION = '1.0.10';
+  var APP_VERSION = '1.0.11';
 
   // ---------------- impostazioni (solo sul telefono) ----------------
   var KEY = 'altravi-assistente-impostazioni';
@@ -44,18 +44,33 @@
   var italianVoice = null;
   // Voci "novelty" / robotiche di Apple: da evitare
   var NOVELTY = /\b(Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox)\b/i;
-  var PREFERRED = /enhanced|premium|natural|neural|google italiano|federica|paola|alice|elsa|isabella/i;
   function voiceScore(v) {
     var name = String(v.name || '');
+    var id = name + ' ' + String(v.voiceURI || '');
     var lang = String(v.lang || '').replace('_', '-');
-    var score = 0;
-    if (PREFERRED.test(name)) score += 1000;
-    // ordine di preferenza tra le voci migliori
-    var order = ['premium', 'enhanced', 'neural', 'natural', 'google italiano', 'federica', 'alice', 'elsa', 'isabella', 'paola'];
-    for (var i = 0; i < order.length; i++) { if (name.toLowerCase().indexOf(order[i]) !== -1) { score += (order.length - i) * 10; break; } }
-    if (v.default) score += 20;
-    if (/^it-IT$/i.test(lang)) score += 10;
-    if (v.localService) score += 1;
+    var male = /\b(luca|cosimo|diego|giuseppe(?:multilingual)?|marco|male|maschile)\b|it-it-x-(itc|itd)\b|^google\s+italian[oa]\s+[34]\b/i.test(name) ||
+      /\b(luca|cosimo|diego|giuseppe(?:multilingual)?)\b|it-it-x-(itc|itd)\b/i.test(String(v.voiceURI || ''));
+    var premium = /premium/i.test(id);
+    var enhanced = /enhanced|migliorat[ao]|potenziat[ao]/i.test(id);
+    var natural = /natural|neural/i.test(id);
+    // Voci femminili italiane, dalle più naturali a quelle standard.
+    var female = ['federica', 'alice', 'emma', 'paola', 'isabella', 'elsa', 'chiara', 'fiamma', 'bianca', 'iris', 'female', 'femminile'];
+    var femaleIndex = -1;
+    for (var i = 0; i < female.length; i++) {
+      if (new RegExp('\\b' + female[i] + '\\b', 'i').test(id)) { femaleIndex = i; break; }
+    }
+    var score = 100;
+    if (NOVELTY.test(id)) score = 0;
+    else if (male) score = 20;
+    else if (femaleIndex !== -1) score = (premium ? 3000 : (enhanced || natural ? 2800 : 1800)) + (female.length - i);
+    else if (/^google\s+italian[oa](?:\s+[12])?(?:\s|\(|$)/i.test(name) || /it-it-x-(itb|kda)\b|italiano\s+[12]\b/i.test(id)) score = 2400;
+    else if (/italiano|italian|it-IT-language|google/i.test(id)) score = 1200;
+    else if (premium || enhanced || natural) score = 300;
+    if (/^it-IT$/i.test(lang)) score += 0.5;
+    if (v.localService) {
+      score += 0.2;
+      if (navigator.onLine === false) score += 5000;
+    }
     return score;
   }
   function pickVoice() {
@@ -79,13 +94,17 @@
     if (!synth || !text) return;
     currentSpeech = text;
     try {
-      if (!italianVoice) pickVoice();
+      if (synth.getVoices().length) pickVoice();
       synth.cancel();
-      var u = new SpeechSynthesisUtterance(text);
+      // Conserva la punteggiatura e crea una breve pausa tra le righe.
+      var spoken = String(text).replace(/([^\s])[ \t]*\r?\n\s*(?=\S)/g, function (match, last) {
+        return last + (/[.!?;:…,»”)]/.test(last) ? '\n' : '. ');
+      });
+      var u = new SpeechSynthesisUtterance(spoken);
       u.lang = 'it-IT';
       if (italianVoice) u.voice = italianVoice;
       u.rate = 0.9;
-      u.pitch = 1.0;
+      u.pitch = 1.05;
       synth.speak(u);
     } catch (e) {}
   }
