@@ -266,7 +266,10 @@ CSS = r'''
     .support p{margin:0;color:#334155}
     .support .acts{display:flex;flex-direction:column;gap:10px}
     .about{padding:20px 0 8px;color:var(--muted)}
-    footer{margin-top:32px;background:var(--em-dark);color:#e6f4ef;padding:32px 0 28px}
+    footer{margin-top:32px;background:var(--em-dark);color:#e6f4ef;padding:32px 0 calc(28px + env(safe-area-inset-bottom,0px))}
+    /* Spazio in fondo per la barra flottante di Safari su iPhone, così non copre i tasti «Apri» né la fine della pagina. */
+    body{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
+    html{scroll-padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
     footer a{color:#e6f4ef}
     footer .small a{display:inline-flex;align-items:center;min-height:44px}
     .footer-links{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:16px}
@@ -286,8 +289,8 @@ CSS = r'''
     .mods{margin-top:12px;border-top:1px dashed var(--border);padding-top:10px}
     .mods-t{margin:0 0 4px;font-weight:700;font-size:.95rem;color:var(--em-dark)}
     .mods ul{list-style:none;margin:0;padding:0}
-    .mods li{padding:2px 0}
-    .mods a{display:inline-flex;align-items:center;min-height:40px;font-weight:600}
+    .mods li{padding:5px 0;line-height:1.35}
+    .mods a{font-weight:700;text-underline-offset:2px}
     .mod-note{color:var(--muted);font-size:.92rem}
     .card.featured .mods{border-top-color:rgba(255,255,255,.35)}
     .card.featured .mods-t,.card.featured .mods a{color:#fff}
@@ -309,16 +312,17 @@ def build():
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <script>
-    /* Altravì OS viveva su questa pagina. Chi ha installato Altravì OS (avvio da /?source=pwa o finestra app)
-       e chi apre /?app=os continua a trovare Altravì OS qui, senza cambiare indirizzo. Tutti gli altri vedono la home di Altravì. */
+    /* Altravì OS vive su /os/. Su questa pagina resta solo per compatibilità:
+       chi ha installato la vecchia app Altravì OS la apre da /?source=pwa (start_url del vecchio manifest),
+       e chi apre /?app=os continua a trovare Altravì OS qui. Una visita semplice a / mostra SEMPRE la home di Altravì,
+       anche dentro una finestra app (niente più controllo «standalone», che faceva comparire Altravì OS al posto della home). */
     (function () {{
       var os = false;
       try {{
         var q = new URLSearchParams(location.search);
-        var standalone = (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: minimal-ui)').matches)) || navigator.standalone === true;
-        os = q.get('source') === 'pwa' || q.get('app') === 'os' || standalone;
-        if (q.get('app') === 'os') {{ try {{ sessionStorage.setItem('altravi-os-sessione', '1'); }} catch (e) {{}} }}
-        if (!os && /^\\/(dashboard|pipeline|tasks|accounts|settings|plans)(\\/|$)/.test(location.pathname)) os = true;
+        os = q.get('source') === 'pwa' || q.get('app') === 'os';
+        if (!os && /^\/os(\/|$)/.test(location.pathname)) os = true;
+        if (!os && /^\/(dashboard|pipeline|tasks|accounts|settings|plans)(\/|$)/.test(location.pathname)) os = true;
       }} catch (e) {{}}
       window.__altraviOS = os;
       if (os) document.documentElement.className += ' os-boot';

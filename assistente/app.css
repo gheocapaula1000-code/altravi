@@ -317,3 +317,8 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:1em;pad
 .link-check-domain-box{background:var(--soft);border:1.5px solid var(--border);border-radius:14px;padding:12px 14px;margin:10px 0}
 .link-check-domain{display:block;font-size:1.06em;color:var(--ink);overflow-wrap:anywhere;word-break:normal;margin-top:2px}
 #link-check .sheet-inner{padding-top:20px}
+
+/* Collegamento alla casa di Altravì, subito sotto l'intestazione */
+.all-apps{max-width:640px;margin:0 auto;padding:6px 14px 0}
+.all-apps a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px;border-radius:12px;background:var(--em-light,#e6f4ef);color:var(--em,#0f5c4d);font-weight:700;text-decoration:none}
+.all-apps a:focus-visible{outline:3px solid #ffb84d;outline-offset:2px}
