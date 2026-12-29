@@ -8,7 +8,8 @@ Per aggiungere o togliere un'app si modifica solo l'elenco `APPS` in `home/build
 
 Altravì OS resta sulla stessa pagina, allo stesso indirizzo di prima:
 - chi ha installato Altravì OS lo apre da `/?source=pwa` (start_url del manifest) o in finestra app: vede Altravì OS;
-- `/?app=os` apre Altravì OS dal browser (è il bottone «Apri» della scheda Altravì OS);
+- `/os/` è l'indirizzo semplice da mostrare al pubblico: porta subito a `/?app=os` (è il bottone «Apri» della scheda Altravì OS);
+- `/?app=os` apre Altravì OS dal browser;
 - le pagine interne (`/dashboard`, `/pipeline`, …) e le lingue (`/en`, …) restano Altravì OS.
 
 `home/os-index.html` è la copia della vecchia pagina di Altravì OS usata dal generatore.

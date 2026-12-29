@@ -11,71 +11,79 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Gruppo Altravì: aree -> settori -> app principale del settore (dominio proprio) -> moduli dentro l'app.
 # Per aggiungere o togliere un'app o un modulo si modifica solo questo elenco.
 AREAS = [
-  ("persone", "Per te, la tua famiglia e gli anziani", "Aiuto ogni giorno con documenti, bollette, emergenze e assistenza dei genitori."),
-  ("diritti", "Per i tuoi diritti", "Bonus, aiuti pubblici e pratiche spiegati passo per passo."),
-  ("lavoro", "Per lavoro, partita IVA e imprese", "Strumenti semplici per professionisti, negozi, studi e piccole aziende."),
-  ("guide", "Guide pratiche", "Risposte chiare, basate su fonti ufficiali."),
+  ("persone", "Per te e la tua famiglia", "Aiuto ogni giorno per la casa, i documenti e le persone a cui vuoi bene."),
+  ("diritti", "Diritti e pratiche", "Aiuto per chiedere contributi e preparare documenti."),
+  ("lavoro", "Per il tuo lavoro", "App semplici per chi lavora da solo, ha un negozio o gestisce un'azienda."),
+  ("guide", "Guide e consigli", "Spiegazioni semplici per la vita di tutti i giorni."),
 ]
 
 SECTORS = [
-  dict(id="anziani", area="persone", name="Anziani e persone fragili",
-       apps=[dict(id="lostey", name="Lostey", url="https://lostey.app/", featured=True,
-         line="L'app per anziani e persone fragili e per i parenti che se ne occupano.",
-         modules=[
-           ("QR emergenza", "https://lostey.app/", "chi trova la persona legge contatti e note essenziali"),
-           ("Sto bene", "https://lostey.app/sto-bene", "un tocco al giorno; se manca, avvisa via email le persone di fiducia"),
-           ("Cura famiglia", "https://lostey.app/cura-famiglia", "turni tra parenti per assistere mamma o papà, agenda, farmaci e spese tra fratelli"),
-           ("Assistente Altravì", "https://altravi.com/assistente/", "spiega lettere, bollette e SMS in parole semplici e controlla le truffe"),
-         ])]),
-  dict(id="famiglia", area="persone", name="Famiglia e casa",
-       apps=[dict(id="wyloni", name="Wyloni", url="https://wyloni.com/",
-         line="L'ufficio digitale per la famiglia: bollette, contratti, bonus e scadenze in un solo posto.",
-         modules=[("Verbali di consegna e prestito in PDF", "https://wyloni.com/", "")])]),
-  dict(id="documenti", area="persone", name="Documenti e file sul telefono",
-       apps=[dict(id="filogik", name="Filogik", url="https://filogik.com/",
-         line="Salva PDF, foto e link dal telefono: li mette in ordine da solo e ti ricorda le scadenze.")]),
-  dict(id="animali", area="persone", name="Cani e gatti",
-       apps=[dict(id="sqoober", name="Sqoober Pets", url="https://sqoober.com/",
-         line="Medaglietta QR per cani e gatti: chi li trova legge i tuoi contatti anche senza internet.")]),
-  dict(id="aiuti", area="diritti", name="Bonus e aiuti pubblici",
-       apps=[dict(id="dirittiok", name="DirittiOk", url="https://dirittiok.com/",
-         line="Bonus, aiuti pubblici e ISEE spiegati in modo semplice: scopri cosa puoi chiedere.")]),
-  dict(id="ricongiungimento", area="diritti", name="Ricongiungimento familiare",
-       apps=[dict(id="ricongiungimenti", name="Ricongiungimenti", url="https://ricongiungimenti.it/",
-         line="Requisiti, documenti e plico PDF per il ricongiungimento familiare, in 7 lingue.")]),
-  dict(id="contabilita", area="lavoro", name="Partita IVA e bandi",
-       note="Due app indipendenti per la partita IVA: BastaUno per la contabilità, UEradar per trovare bandi e incentivi.",
+  dict(id='anziani', area='persone', name='Anziani e famiglia',
        apps=[
-         dict(id="bastauno", name="BastaUno", url="https://bastauno.com/",
-           line="Fattura elettronica, IVA, spese e scadenze per partita IVA, forfettari e PMI.",
-           modules=[("Guida per vendere online con partita IVA", "https://bastauno.com/vendi-online-partita-iva", "")]),
-         dict(id="ueradar", name="UEradar", url="https://ueradar.com/",
-           line="Bandi e incentivi adatti alla tua PMI o partita IVA, con la bozza della domanda."),
+         dict(id='lostey', name='Lostey', url='https://lostey.app/', featured=True, line='Serve per aiutare gli anziani e permettere ai parenti di dividersi i compiti.',
+              modules=[
+                ('Contatti di emergenza', 'https://lostey.app/', 'chi trova la persona vede chi avvisare'),
+                ('Sto bene', 'https://lostey.app/sto-bene', 'ogni giorno avvisi i tuoi cari che stai bene'),
+                ('Cura famiglia', 'https://lostey.app/cura-famiglia', 'turni tra parenti, visite, farmaci e spese per mamma o papà'),
+                ('Assistente Altravì', 'https://altravi.com/assistente/', 'ti spiega lettere e bollette e controlla i messaggi sospetti'),
+              ]),
        ]),
-  dict(id="team", area="lavoro", name="Clienti e trattative",
-       note="Due app indipendenti per i clienti: Altravì OS per seguire il lavoro di ogni giorno, B2BFinder per i contatti conosciuti alle fiere.",
+  dict(id='famiglia', area='persone', name='Casa e documenti',
        apps=[
-         dict(id="os", name="Altravì OS", url="/?app=os",
-           line="Clienti, trattative, attività e note del tuo team in un solo posto. Funziona anche offline."),
-         dict(id="b2bfinder", name="B2BFinder", url="https://b2bfinder.eu/",
-           line="Per le fiere: fotografa il biglietto da visita, apre la trattativa e prepara il messaggio."),
+         dict(id='wyloni', name='Wyloni', url='https://wyloni.com/', line='Serve per tenere in ordine bollette, contratti e scadenze della famiglia.',
+              modules=[
+                ('Documenti per oggetti consegnati o prestati', 'https://wyloni.com/', ''),
+              ]),
        ]),
-  dict(id="immobiliare", area="lavoro", name="Immobiliare",
-       apps=[dict(id="keydraft", name="KeyDraft", url="https://keydraft.app/",
-         line="Dalle foto dell'immobile prepara annuncio, scheda tecnica e locandina.",
-         modules=[
-           ("Scheda tecnica dalle foto", "https://keydraft.app/scheda-tecnica", "ex Sottra"),
-           ("Esclusiva in visita", "https://keydraft.app/esclusiva", "ex Civiko One"),
-         ])]),
-  dict(id="estetica", area="lavoro", name="Centri estetici",
-       apps=[dict(id="newfill", name="NewFill Estetica", url="https://newfill.app/",
-         line="Richiami, agenda e buoni regalo per centri estetici.")]),
-  dict(id="web", area="lavoro", name="Siti web e servizi tecnici",
-       apps=[dict(id="onequix", name="OneQuix", url="https://onequix.com/",
-         line="Servizi tecnici per aziende e ristoranti: siti più veloci, accessibilità, prenotazioni dirette e SEO locale.")]),
-  dict(id="guide", area="guide", name="Guide pratiche",
-       apps=[dict(id="blog", name="Blog Altravì", url="https://blog.altravi.com/",
-         line="Guide pratiche e verificate su PMI, casa, diritti e viaggi.")]),
+  dict(id='documenti', area='persone', name='Documenti e foto sul telefono',
+       apps=[
+         dict(id='filogik', name='Filogik', url='https://filogik.com/', line='Serve per salvare e ritrovare documenti, foto e indirizzi di siti sul telefono.'),
+       ]),
+  dict(id='animali', area='persone', name='Animali',
+       apps=[
+         dict(id='sqoober', name='Sqoober Pets', url='https://sqoober.com/', line='Serve per preparare al tuo cane o gatto una medaglietta con i tuoi contatti.'),
+       ]),
+  dict(id='aiuti', area='diritti', name='Diritti e aiuti',
+       apps=[
+         dict(id='dirittiok', name='DirittiOk', url='https://dirittiok.com/', line='Serve per scoprire quali aiuti e soldi puoi chiedere allo Stato.'),
+       ]),
+  dict(id='ricongiungimento', area='diritti', name='Famiglia dall’estero',
+       apps=[
+         dict(id='ricongiungimenti', name='Ricongiungimenti', url='https://ricongiungimenti.it/', line='Serve per preparare i documenti per far arrivare in Italia i tuoi familiari.'),
+       ]),
+  dict(id='contabilita', area='lavoro', name='Partita IVA e bandi',
+       apps=[
+         dict(id='bastauno', name='BastaUno', url='https://bastauno.com/', line='Serve per fare le fatture e controllare spese, tasse e scadenze.',
+              modules=[
+                ('Guida per vendere su internet con partita IVA', 'https://bastauno.com/vendi-online-partita-iva', ''),
+              ]),
+         dict(id='ueradar', name='UEradar', url='https://ueradar.com/', line='Serve per trovare contributi per la tua attività e preparare la domanda.'),
+       ]),
+  dict(id='team', area='lavoro', name='Clienti e vendite',
+       apps=[
+         dict(id='os', name='Altravì OS', url='/os/', line='Serve per seguire i clienti e le vendite insieme alle persone con cui lavori.', address='altravi.com/os'),
+         dict(id='b2bfinder', name='B2BFinder', url='https://b2bfinder.eu/', line='Serve per fotografare i biglietti da visita delle fiere e scrivere ai nuovi clienti.'),
+       ]),
+  dict(id='immobiliare', area='lavoro', name='Vendere e affittare case',
+       apps=[
+         dict(id='keydraft', name='KeyDraft', url='https://keydraft.app/', line='Serve per preparare l’annuncio di una casa partendo dalle sue foto.',
+              modules=[
+                ('Descrizione della casa dalle foto', 'https://keydraft.app/scheda-tecnica', ''),
+                ('Affidare la vendita della casa solo alla tua agenzia', 'https://keydraft.app/esclusiva', ''),
+              ]),
+       ]),
+  dict(id='estetica', area='lavoro', name='Estetica',
+       apps=[
+         dict(id='newfill', name='NewFill Estetica', url='https://newfill.app/', line='Serve per gestire appuntamenti e buoni regalo in un centro estetico.'),
+       ]),
+  dict(id='web', area='lavoro', name='Siti internet',
+       apps=[
+         dict(id='onequix', name='OneQuix', url='https://onequix.com/', line='Serve per migliorare i siti internet e le prenotazioni di aziende e ristoranti.'),
+       ]),
+  dict(id='guide', area='guide', name='Consigli utili',
+       apps=[
+         dict(id='blog', name='Blog Altravì', url='https://blog.altravi.com/', line='Serve per leggere consigli semplici su casa, lavoro, diritti e viaggi.'),
+       ]),
 ]
 
 E = html.escape
@@ -94,6 +102,11 @@ def modules_html(a):
         lis.append(f'<li><a href="{E(url)}"{link_attrs(url)}>{E(name)}</a>{n}</li>')
     return '<div class="mods"><p class="mods-t">Dentro ' + E(a["name"]) + ':</p><ul>' + "".join(lis) + '</ul></div>'
 
+def address_html(a):
+    if not a.get("address"):
+        return ''
+    return f'<p class="app-address">Indirizzo: <a href="{E(a["url"])}">{E(a["address"])}</a></p>'
+
 def card(a, sector_apps=1):
     cls = "card featured" if a.get("featured") else "card"
     label = "Apri " + a["name"]
@@ -101,9 +114,10 @@ def card(a, sector_apps=1):
         <div class="card-body">
           <h4>{E(a['name'])}</h4>
           <p>{E(a['line'])}</p>
+          {address_html(a)}
           {modules_html(a)}
         </div>
-        <a class="btn {'btn-light' if a.get('featured') else 'btn-primary'}" href="{E(a['url'])}"{link_attrs(a['url'])} aria-label="{E(label)}">{E(label)} <span aria-hidden="true">→</span></a>
+        <a class="btn {'btn-light' if a.get('featured') else 'btn-primary'}" href="{E(a['url'])}"{link_attrs(a['url'])} aria-label="{E(label)}">Apri <span aria-hidden="true">→</span></a>
       </article>'''
 
 def sector_html(sec):
@@ -112,7 +126,6 @@ def sector_html(sec):
     note = f'<p class="sector-note">{E(sec["note"])}</p>' if sec.get("note") else ''
     multi = " multi" if len(apps) > 1 else ""
     return f'''<article class="sector{multi}" id="settore-{sec['id']}" aria-labelledby="s-{sec['id']}">
-        <p class="sector-k">Settore</p>
         <h3 id="s-{sec['id']}">{E(sec['name'])}</h3>
         {note}
         <div class="sector-apps">
@@ -132,7 +145,7 @@ def sections():
             nid, ntitle, _ = AREAS[i + 1]
             nxt = f'<a class="next" href="#{nid}">Vai a «{E(ntitle)}» <span aria-hidden="true">→</span></a>'
         else:
-            nxt = '<a class="next" href="#sostieni">Vuoi tutte le app? Scopri il Pass Altravì <span aria-hidden="true">→</span></a>'
+            nxt = '<a class="next" href="#sostieni">Vuoi tutte le app? Scopri l’abbonamento completo <span aria-hidden="true">→</span></a>'
         out.append(f'''<section class="group" id="{gid}" aria-labelledby="h-{gid}">
       <div class="group-head">
         <h2 id="h-{gid}">{E(title)}</h2>
@@ -161,7 +174,7 @@ def jsonld():
     for sec in SECTORS:
         for a in sec["apps"]:
             n += 1
-            url = a["url"] if a["url"].startswith("http") else "https://altravi.com/?app=os"
+            url = a["url"] if a["url"].startswith("http") else "https://altravi.com" + a["url"]
             items.append({"@type": "ListItem", "position": n, "name": a["name"], "url": url})
             for name, murl, _ in a.get("modules") or []:
                 if murl.rstrip("/") == a["url"].rstrip("/"):
@@ -282,12 +295,14 @@ CSS = r'''
     .paths{grid-template-columns:1fr}
     @media (min-width:760px){.paths{grid-template-columns:repeat(2,1fr)}}
     .nowrap{white-space:nowrap}
+    .card .app-address{margin-top:10px;font-size:1rem}
+    .app-address a{display:inline-flex;align-items:center;min-height:40px;font-weight:700}
 '''
 
 def build():
     head_os, body_os = os_parts()
-    title = "Gruppo Altravì — la casa delle app semplici, un settore alla volta"
-    desc = "Gruppo Altravì: ogni settore ha la sua app, con dentro i suoi strumenti. Lostey per anziani e persone fragili, BastaUno, KeyDraft, DirittiOk e altre. Abbonati a un settore o scegli il Pass Altravì."
+    title = "Gruppo Altravì — la casa delle app semplici, per te e per il tuo lavoro"
+    desc = "Gruppo Altravì: tutte le app semplici create da Paula, divise per bisogno. Lostey per anziani e famiglia, BastaUno per chi ha la partita IVA, KeyDraft per vendere case e altre app."
     page = f'''<!doctype html>
 <html lang="it">
 <head>
@@ -341,7 +356,7 @@ def build():
     <div class="wrap top-in">
       <a class="brand" href="/" aria-label="Altravì, home"><img src="/home/simbolo-altravi.png" width="40" height="40" alt="" /> Altravì</a>
       <nav class="main" aria-label="Menu principale">
-        <a class="hide-xs" href="#app">I settori</a>
+        <a class="hide-xs" href="#app">Le app</a>
         <a class="hide-xs" href="#guide">Guide</a>
         <a class="nav-cta" href="/sostieni/">Sostieni</a>
       </nav>
@@ -352,12 +367,12 @@ def build():
     <section class="hero wrap" aria-labelledby="titolo">
       <p class="eyebrow"><i aria-hidden="true"></i> Gruppo Altravì · app italiane semplici, create da Paula</p>
       <h1 id="titolo">Gruppo Altravì, la casa delle <span class="accent">app semplici</span>.</h1>
-      <p class="lead">Tutte le app fanno parte dello stesso gruppo. Ogni settore ha la sua app principale, e dentro ci sono gli strumenti di quel settore. Ti abboni solo all'app del settore che ti serve, oppure scegli il Pass Altravì per averle tutte.</p>
+      <p class="lead">Tutte queste app sono di Altravì. Scegli quella che ti serve: puoi abbonarti a una sola app oppure prendere il Pass Altravì, un unico abbonamento per tutte.</p>
       <div class="hero-cta">
-        <a class="btn btn-primary" href="#app">Scegli il tuo settore <span aria-hidden="true">→</span></a>
-        <a class="btn btn-secondary" href="#settore-anziani">Anziani e persone fragili: Lostey</a>
+        <a class="btn btn-primary" href="#app">Scegli l'app che ti serve <span aria-hidden="true">→</span></a>
+        <a class="btn btn-secondary" href="#settore-anziani">Anziani e famiglia: Lostey</a>
       </div>
-      <p class="hero-note">Si aprono dal browser, sul telefono o sul computer. Non serve passare dall'App Store.</p>
+      <p class="hero-note">Si aprono su internet, dal telefono o dal computer. Non serve scaricarle.</p>
 
       <div class="paths" id="app" aria-label="Scegli in base a cosa ti serve">
         {paths()}
@@ -370,17 +385,17 @@ def build():
     <section class="support" id="sostieni" aria-labelledby="h-sostieni">
       <div>
         <h2 id="h-sostieni">Sostieni Altravì</h2>
-        <p>Con il tuo sostegno aiutiamo a creare strumenti ancora più semplici, per chi fa fatica con la tecnologia. Puoi iniziare da 9&nbsp;€.</p>
+        <p>Con il tuo aiuto possiamo creare altre app semplici, anche per chi usa poco il telefono. Puoi iniziare da 9&nbsp;€.</p>
       </div>
       <div class="acts">
         <a class="btn btn-primary" href="/sostieni/">Scopri come sostenere <span aria-hidden="true">→</span></a>
-        <a class="btn btn-secondary" href="/licenza-aziende/">Licenza per aziende</a>
+        <a class="btn btn-secondary" href="/licenza-aziende/">Abbonamento per aziende</a>
       </div>
     </section>
 
     <section class="about" aria-labelledby="h-about">
       <h2 id="h-about" style="font-size:1.2rem;color:var(--em-dark);margin:0 0 6px">Chi c'è dietro</h2>
-      <p style="margin:0">Altravì è ideato, sviluppato e seguito da Paula Gheoca, a Padova. <a href="/sostieni/#storia">Leggi la sua storia</a>.</p>
+      <p style="margin:0">Altravì è stato creato ed è seguito da Paula Gheoca, a Padova. <a href="/sostieni/#storia">Leggi la sua storia</a>.</p>
     </section>
     </div>
   </main>
@@ -389,11 +404,11 @@ def build():
     <div class="wrap">
       <div class="footer-links">
         <a href="/sostieni/">Sostieni Altravì</a>
-        <a href="/licenza-aziende/">Licenza per aziende</a>
+        <a href="/licenza-aziende/">Abbonamento per aziende</a>
         <a href="https://blog.altravi.com/">Guide pratiche</a>
         <a href="/sostieni/condizioni/">Condizioni di vendita e recesso</a>
-        <a href="/licenza-aziende/termini/">Termini di licenza B2B</a>
-        <a href="/sostieni/privacy/">Privacy e GDPR</a>
+        <a href="/licenza-aziende/termini/">Condizioni per le aziende</a>
+        <a href="/sostieni/privacy/">Come proteggiamo i tuoi dati</a>
         <a href="/contatti">Contatti</a>
         <a href="/cookie">Cookie</a>
       </div>
