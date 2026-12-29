@@ -3,7 +3,7 @@
   'use strict';
   var E = window.assistantEngine;
   var $ = function (id) { return document.getElementById(id); };
-  var APP_VERSION = '1.0.12';
+  var APP_VERSION = '1.0.13';
 
   // ---------------- impostazioni (solo sul telefono) ----------------
   var KEY = 'altravi-assistente-impostazioni';
@@ -53,17 +53,28 @@
     var premium = /premium/i.test(id);
     var enhanced = /enhanced|migliorat[ao]|potenziat[ao]/i.test(id);
     var natural = /natural|neural/i.test(id);
-    // Voci femminili italiane, dalle più naturali a quelle standard.
-    var female = ['federica', 'alice', 'emma', 'paola', 'isabella', 'elsa', 'chiara', 'fiamma', 'bianca', 'iris', 'female', 'femminile'];
+    // Voci femminili italiane gratis: preferisci quelle più giovani e simpatiche.
+    var ua = String(navigator.userAgent || '');
+    var isWindows = /Windows/i.test(ua);
+    var isAndroid = /Android/i.test(ua);
+    var female = isWindows
+      ? ['isabella', 'elsa', 'alice', 'emma', 'federica', 'paola', 'chiara', 'fiamma', 'bianca', 'iris', 'female', 'femminile']
+      : ['alice', 'federica', 'emma', 'paola', 'isabella', 'elsa', 'chiara', 'fiamma', 'bianca', 'iris', 'female', 'femminile'];
     var femaleIndex = -1;
     for (var i = 0; i < female.length; i++) {
       if (new RegExp('\\b' + female[i] + '\\b', 'i').test(id)) { femaleIndex = i; break; }
     }
+    var googleFemale = /^google\s+italian[oa](?:\s+[12])?(?:\s|\(|$)/i.test(name) || /it-it-x-(itb|kda)\b|italiano\s+[12]\b/i.test(id);
+    var quality = premium ? 0.15 : (enhanced || natural ? 0.1 : 0);
     var score = 100;
     if (NOVELTY.test(id)) score = 0;
     else if (male) score = 20;
-    else if (femaleIndex !== -1) score = (premium ? 3000 : (enhanced || natural ? 2800 : 1800)) + (female.length - i);
-    else if (/^google\s+italian[oa](?:\s+[12])?(?:\s|\(|$)/i.test(name) || /it-it-x-(itb|kda)\b|italiano\s+[12]\b/i.test(id)) score = 2400;
+    else if (isAndroid && googleFemale) score = 4100 + (/1/.test(name) ? 1 : 0);
+    else if (femaleIndex !== -1) {
+      score = 3000 + (female.length - i) * 10 + quality;
+      if (isWindows && i < 2) score = 4100 + (natural ? 40 : 0) + (2 - i) * 10;
+    }
+    else if (googleFemale) score = 2995;
     else if (/italiano|italian|it-IT-language|google/i.test(id)) score = 1200;
     else if (premium || enhanced || natural) score = 300;
     if (/^it-IT$/i.test(lang)) score += 0.5;
@@ -200,8 +211,8 @@
       var u = new SpeechSynthesisUtterance(sentence);
       u.lang = 'it-IT';
       if (speechVoice) u.voice = speechVoice;
-      u.rate = 0.9;
-      u.pitch = 1.05;
+      u.rate = 0.95;
+      u.pitch = 1.1;
       speechUtterance = u;
 
       function complete(retry) {
