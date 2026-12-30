@@ -1,4 +1,4 @@
-/* Altravì Assistente 1.1.2 — Piano Completo, Gratis/Base, Controllo truffe, Buongiorno, Modalità facile, Vista Famiglia */
+/* Altravì Assistente 1.1.3 — Piano Completo, Gratis/Base, Controllo truffe, Buongiorno, Modalità facile, Vista Famiglia */
 (function () {
   'use strict';
 
@@ -82,7 +82,8 @@
           inviteCode: data.inviteCode || null,
           whatsappCloudEnabled: !!data.whatsappCloudEnabled,
           stripeTestModeOnly: true,
-          warnings: data.warnings || []
+          warnings: data.warnings || [],
+          chat: data.chat || null
         };
         saveJson(PLAN_KEY, planState);
         renderPlanScreen();
@@ -671,6 +672,9 @@
         '<p class="plan-pill">Piano attivo: <strong>' + esc(planState.planLabel) + '</strong></p>' +
         '<div class="usage-row"><span>Lettere, domande e bozze questo mese</span><strong>' + reqUsed + ' / ' + reqLimit + '</strong></div>' +
         '<div class="usage-bar"><span style="width:' + Math.min(100, Math.round((reqUsed / Math.max(1, reqLimit)) * 100)) + '%"></span></div>' +
+        (planState.chat
+          ? '<div class="usage-row"><span>Chiacchierata oggi</span><strong>' + Number(planState.chat.used) + ' / ' + Number(planState.chat.limit) + '</strong></div>'
+          : '') +
         (voiceMinLimit > 0
           ? '<div class="usage-row"><span>Voce naturale (riascolti gratis)</span><strong>' + voiceMinUsed + ' / ' + voiceMinLimit + ' min</strong></div>' +
             '<div class="usage-bar"><span style="width:' + Math.min(100, Math.round((voiceMinUsed / Math.max(1, voiceMinLimit)) * 100)) + '%"></span></div>'
@@ -681,6 +685,9 @@
         '<p class="muted">Persone sull\'abbonamento: <strong>' + (planState.memberCount || 1) + ' su ' + (planState.maxMembers || 1) + '</strong></p>' +
         (planState.inviteCode ? '<p class="invite-code">Codice invito 2ª persona: <strong>' + esc(planState.inviteCode) + '</strong></p>' : '');
     }
+
+    var compagniaBadge = $('plan-compagnia-status');
+    if (compagniaBadge) compagniaBadge.textContent = planState.chat && planState.chat.addon ? 'Attivo' : 'In arrivo';
 
     var voiceChk = $('opt-natural-voice');
     if (voiceChk) {

@@ -3,7 +3,7 @@
   'use strict';
   var E = window.assistantEngine;
   var $ = function (id) { return document.getElementById(id); };
-  var APP_VERSION = '1.1.2';
+  var APP_VERSION = '1.1.3';
 
   // ---------------- impostazioni (solo sul telefono) ----------------
   var KEY = 'altravi-assistente-impostazioni';
@@ -663,6 +663,7 @@
     var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var timer = controller ? setTimeout(function () { controller.abort(); }, timeoutMs || 40000) : null;
     var init = { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Altravi-Device': getDeviceId() }, body: JSON.stringify(body || {}) };
+    if (name === 'assistente-chat' && body && body.mode === 'compagnia') init.headers['X-Altravi-Chat'] = 'compagnia';
     if (controller) init.signal = controller.signal;
     return fetch(CORE_BASE + name, init).then(function (res) {
       return res.json().catch(function () { return null; }).then(function (data) {
@@ -671,6 +672,7 @@
           err.status = res.status;
           err.code = (data && data.error && data.error.code) || (data && data.code) || 'errore';
           err.userMessage = data && data.error && data.error.message ? data.error.message : '';
+          err.chat = data && data.chat ? data.chat : null;
           throw err;
         }
         return data;
@@ -1312,36 +1314,104 @@
       setTimeout(function () { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 40);
     }
   }
+  var chatSummary = '';
+  var chatDaily = null;
+  function chatToday() {
+    try {
+      var parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      return parts;
+    } catch (e) { return ''; }
+  }
+  function cutChat(text, n) {
+    text = String(text || '').trim();
+    return text.length > n ? text.slice(0, n - 1).trim() + '…' : text;
+  }
+  function renderChatDaily(c) {
+    if (c) chatDaily = c;
+    if (!chatDaily) return;
+    c = chatDaily;
+    if (c.day && chatToday() && c.day !== chatToday()) {
+      c = chatDaily = { day: chatToday(), used: 0, limit: c.limit, remaining: c.limit, addon: c.addon };
+    }
+    var left = Math.max(0, Number(c.remaining) || 0);
+    $('chat-counter').textContent = 'Chiacchierata: ti ' + (left === 1 ? 'resta 1 messaggio' : 'restano ' + left + ' messaggi') +
+      ' oggi su ' + Number(c.limit) + '. Le lettere e le domande si contano a parte.';
+    if (left > 0) $('chat-limit').hidden = true;
+    var addon = $('plan-compagnia-status');
+    if (addon && c.addon) addon.textContent = 'Attivo';
+  }
+  function showChatLimit(msg, c) {
+    if (c) renderChatDaily(c);
+    $('chat-limit-text').textContent = msg || 'Per oggi abbiamo finito i messaggi della Chiacchierata. Domani possiamo ricominciare insieme. Se ti va di chiacchierare di più, il Pacchetto Compagnia aggiunge 100 messaggi al giorno.';
+    $('chat-limit').hidden = false;
+    $('chat-limit-plans').hidden = !!(c && c.addon);
+  }
+  function renderChatMode() {
+    $('chat-help-mode').hidden = chatMode !== 'aiuto';
+  }
+  function rememberChat(userText, reply) {
+    chatHistory.push({ role: 'user', text: cutChat(userText, 360) });
+    chatHistory.push({ role: 'assistant', text: cutChat(reply, 360) });
+    while (chatHistory.length > 10) {
+      var old = chatHistory.shift();
+      if (old && old.role === 'user') {
+        var piece = cutChat(old.text, 70);
+        chatSummary = chatSummary ? chatSummary + ' | ' + piece : piece;
+        if (chatSummary.length > 300) chatSummary = '…' + chatSummary.slice(-299);
+      }
+    }
+  }
   function chatWelcome() {
     if (!$('chat-log').children.length) addBubble('ai', 'Ciao, sono Altravì. Se ti va, facciamo due chiacchiere. Scrivi qualcosa qui sotto oppure tocca uno dei tasti.', { note: true });
+    if (chatDaily) renderChatDaily();
+    coreCall('assistente-plan', { action: 'status' }, 15000).then(function (d) {
+      if (d && d.chat) {
+        renderChatDaily(d.chat);
+        if (d.chat.remaining === 0 && $('chat-limit').hidden) showChatLimit('', d.chat);
+      }
+    }).catch(function () {});
   }
   function sendChat(text, mode) {
     text = String(text || '').trim();
     if (!text || chatBusy) return;
     stopSpeak();
     if (mode) chatMode = mode;
+    renderChatMode();
     chatBusy = true;
     $('chat-send').disabled = true;
     addBubble('user', text);
     $('chat-input').value = '';
     var typing = addBubble('ai', 'Sto pensando…', { note: true });
-    var history = chatHistory.slice(-10);
-    coreCall('assistente-chat', { message: text, history: history, mode: chatMode }, 40000).then(function (d) {
+    var body = { message: text, history: chatHistory.slice(-10), mode: chatMode };
+    if (chatMode === 'compagnia' && chatSummary) body.summary = chatSummary;
+    coreCall('assistente-chat', body, 40000).then(function (d) {
       typing.remove();
       var reply = String(d.reply || '').trim() || 'Non ho capito bene. Me lo dici di nuovo?';
-      chatHistory.push({ role: 'user', text: text });
-      chatHistory.push({ role: 'assistant', text: reply });
-      if (chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
+      rememberChat(text, reply);
       addBubble('ai', reply, { speech: d.speech || reply, family: !!d.suggestFamilyAlert && !d.emergency });
-      if (d.emergency) { showChatEmergency(true); speak('Se è un\'emergenza chiama subito il 112.'); }
+      if (d.chat) {
+        renderChatDaily(d.chat);
+        // L'avviso del limite appare quando la persona prova a mandare un altro messaggio.
+      }
+      if (d.emergency) {
+        showChatEmergency(true);
+        speak(d.distress ? (d.speech || reply) : 'Se è un\'emergenza chiama subito il 112.');
+      }
       else if (settings.speak) speak(d.speech || reply, true);
     }).catch(function (err) {
       typing.remove();
+      if (err && err.code === 'chat_daily_limit_reached') {
+        showChatLimit(err.userMessage, err.chat);
+        $('chat-limit').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      if (err && (err.code === 'monthly_limit_reached' || err.code === 'rate_limited')) {
+        addBubble('ai', err.userMessage || 'Aspetta un momento e riprova.', { note: true });
+        return;
+      }
       if (E.localChatReply) {
         var loc = E.localChatReply(text, chatMode);
-        chatHistory.push({ role: 'user', text: text });
-        chatHistory.push({ role: 'assistant', text: loc.reply });
-        if (chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
+        rememberChat(text, loc.reply);
         addBubble('ai', loc.reply, { speech: loc.speech || loc.reply, family: !!loc.suggestFamilyAlert && !loc.emergency });
         if (loc.emergency) { showChatEmergency(true); speak('Se è un\'emergenza chiama subito il 112.'); }
         else if (settings.speak) speak(loc.speech || loc.reply, true);
@@ -1360,11 +1430,16 @@
     b.addEventListener('click', function () { sendChat(b.getAttribute('data-chat'), b.getAttribute('data-mode') || 'compagnia'); });
   });
   $('chat-clear').addEventListener('click', function () {
-    chatHistory = []; chatMode = 'compagnia';
+    chatHistory = []; chatSummary = ''; chatMode = 'compagnia';
     $('chat-log').innerHTML = '';
+    $('chat-limit').hidden = true;
+    renderChatMode();
     showChatEmergency(false);
     chatWelcome();
   });
+  function backToCompagnia() { chatMode = 'compagnia'; renderChatMode(); }
+  $('btn-open-compagnia').addEventListener('click', backToCompagnia);
+  $('btn-back-compagnia').addEventListener('click', backToCompagnia);
   // microfono per la chiacchierata (solo se il telefono lo supporta)
   var chatRec = null, chatListening = false;
   if (SR) {

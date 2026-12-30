@@ -14,7 +14,7 @@
 <link rel="icon" href="/assistente/icons/favicon-64.png" type="image/png" />
 <link rel="apple-touch-icon" href="/assistente/icons/apple-touch-icon.png" />
 <link rel="manifest" href="/assistente/manifest.webmanifest" />
-<link rel="stylesheet" href="/assistente/app.css?v=1.1.2" />
+<link rel="stylesheet" href="/assistente/app.css?v=1.1.3" />
 </head>
 <body>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
@@ -190,6 +190,11 @@
   <section id="screen-parla" class="screen" hidden aria-labelledby="parla-title">
     <button type="button" class="back" data-go="home">← Indietro</button>
     <h1 id="parla-title">Parla con Altravì</h1>
+    <div class="card" id="parla-compagnia-card">
+      <h2>Hai voglia di compagnia?</h2>
+      <p class="muted">Raccontami la tua giornata o facciamo due chiacchiere. Non consuma le lettere e le domande del mese.</p>
+      <button type="button" class="btn btn-secondary btn-block" id="btn-open-compagnia" data-go="chiacchiera">Chiacchierata</button>
+    </div>
     <div class="card center">
       <button type="button" id="mic" class="mic" aria-label="Tocca e parla"><span aria-hidden="true"><svg class="ico ico-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></span></button>
       <p id="mic-status" class="mic-status" aria-live="polite">Tocca il microfono e parla</p>
@@ -262,16 +267,26 @@
   <!-- CHIACCHIERA CON ME -->
   <section id="screen-chiacchiera" class="screen" hidden aria-labelledby="chat-title">
     <button type="button" class="back" data-go="home">← Indietro</button>
-    <h1 id="chat-title">Chiacchiera con me</h1>
+    <h1 id="chat-title">Chiacchierata</h1>
+    <p class="muted" id="chat-counter" aria-live="polite">La Chiacchierata si conta ogni giorno, separata dalle lettere e dalle domande.</p>
     <p class="ai-note">Sono l'assistente virtuale di Altravì, non una persona reale. Per emergenze chiama il 112.</p>
 
     <div id="chat-emergency" class="chat-emergency" hidden role="alert">
       <strong>Se è un'emergenza, chiama subito il 112</strong>
       <a class="btn btn-danger-solid btn-block" href="tel:112">📞 Chiama 112</a>
+      <p class="muted">Se hai bisogno di parlare con qualcuno: Telefono Amico <a href="tel:0223272327">02 2327 2327</a></p>
       <div id="chat-emergency-wa"></div>
     </div>
 
     <div id="chat-log" class="chat-log" aria-live="polite"></div>
+    <div id="chat-limit" class="card" role="status" aria-live="polite" hidden>
+      <p id="chat-limit-text"></p>
+      <button type="button" class="btn btn-secondary btn-block" id="chat-limit-plans" data-go="piani">Vedi il Pacchetto Compagnia</button>
+    </div>
+    <div id="chat-help-mode" class="muted" hidden>
+      <p>Adesso stai facendo domande che usano le lettere e le domande del mese.</p>
+      <button type="button" class="btn btn-secondary btn-block" id="btn-back-compagnia">Torna alla Chiacchierata</button>
+    </div>
 
     <div class="card" id="chat-starters-card">
       <p class="label">Da dove vuoi cominciare?</p>
@@ -753,6 +768,7 @@
         <ul class="steps">
           <li>Controllo truffe con semaforo <strong>sempre gratis</strong></li>
           <li>5 lettere o domande al mese</li>
+          <li><strong>Chiacchierata: 5 messaggi al giorno</strong></li>
           <li>Voce gratuita del telefono</li>
           <li>«Sto bene», Buongiorno, medicine, SOS e Modalità facile</li>
         </ul>
@@ -764,6 +780,7 @@
         <p class="plan-price">7,90 € <span>/ mese</span></p>
         <ul class="steps">
           <li>Fino a 100 lettere o domande al mese</li>
+          <li><strong>Chiacchierata: 15 messaggi al giorno</strong></li>
           <li>Controllo truffe sempre gratis</li>
           <li>Fino a 3 foto per documento · 1 persona</li>
           <li>Voce gratuita del telefono</li>
@@ -778,6 +795,7 @@
         <ul class="steps">
           <li><strong>Voce naturale italiana</strong> fino a 15 minuti al mese (riascoltare lo stesso testo è gratis; poi continua la voce gratuita del telefono)</li>
           <li>Fino a <strong>200 lettere, domande e bozze al mese</strong></li>
+          <li><strong>Chiacchierata: 30 messaggi al giorno</strong></li>
           <li>Fino a <strong>3 foto per lo stesso documento</strong></li>
           <li><strong>Bozze pronte</strong> per risposte, reclami e PEC (solo testo)</li>
           <li><strong>Fino a 2 persone</strong> sullo stesso abbonamento</li>
@@ -786,6 +804,15 @@
         <p class="plan-soon">In arrivo</p>
       </article>
     </div>
+
+    <article class="card plan-card" id="plan-compagnia">
+      <span class="plan-tag">Da aggiungere a Base o Completo</span>
+      <h2>Pacchetto Compagnia</h2>
+      <p class="plan-price">4,90 € <span>/ mese</span></p>
+      <p>100 messaggi in più al giorno per la Chiacchierata. Si aggiunge allo stesso pagamento mensile del tuo piano.</p>
+      <p class="muted">Con Base hai 115 messaggi al giorno. Con Completo hai 130 messaggi al giorno. Il conto riparte ogni giorno a mezzanotte.</p>
+      <p class="plan-soon" id="plan-compagnia-status">In arrivo</p>
+    </article>
 
     <p class="form-msg" id="plan-checkout-msg" role="status" hidden></p>
     <p class="privacy">Per ora usi Altravì gratis. I piani Base e Completo non si possono ancora comprare: arriveranno più avanti.</p>
@@ -889,8 +916,8 @@
   </div>
 </dialog>
 
-<script src="/assistente/engine.js?v=1.1.2"></script>
-<script src="/assistente/app.js?v=1.1.2"></script>
-<script src="/assistente/completo.js?v=1.1.2"></script>
+<script src="/assistente/engine.js?v=1.1.3"></script>
+<script src="/assistente/app.js?v=1.1.3"></script>
+<script src="/assistente/completo.js?v=1.1.3"></script>
 </body>
 </html>
