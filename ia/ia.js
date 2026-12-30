@@ -1,0 +1,374 @@
+/* Altravì — la nuova intelligenza artificiale (prima versione) */
+(function () {
+  'use strict';
+  var API = (window.__ALTRAVIA_API) || 'https://jpunnzgixcghuydstdlt.supabase.co/functions/v1/altravi-ia';
+  var chat = document.getElementById('chat');
+  var form = document.getElementById('composer');
+  var input = document.getElementById('msg');
+  var send = document.getElementById('btn-send');
+  var examples = document.getElementById('examples');
+  var btnNew = document.getElementById('btn-new');
+  var history = [];
+  var busy = false;
+
+  function deviceId() {
+    try {
+      var k = 'altravia_device';
+      var v = localStorage.getItem(k);
+      if (!v) { v = 'd' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem(k, v); }
+      return v;
+    } catch (_) { return ''; }
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+  }
+
+  function inline(s) {
+    s = esc(s);
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>');
+    return s;
+  }
+
+  /* Trasforma il testo della risposta in paragrafi ed elenchi semplici. */
+  function renderText(text) {
+    var lines = String(text || '').replace(/\r/g, '').split('\n');
+    var html = '';
+    var list = null;
+    function closeList() { if (list) { html += '</' + list + '>'; list = null; } }
+    lines.forEach(function (raw) {
+      var line = raw.trim();
+      if (!line) { closeList(); return; }
+      var h = /^#{1,4}\s+(.*)$/.exec(line);
+      if (h) { closeList(); html += '<p><strong>' + inline(h[1]) + '</strong></p>'; return; }
+      var ul = /^[-*•]\s+(.*)$/.exec(line);
+      var ol = /^\d+[.)]\s+(.*)$/.exec(line);
+      if (ul || ol) {
+        var kind = ul ? 'ul' : 'ol';
+        if (list !== kind) { closeList(); html += '<' + kind + '>'; list = kind; }
+        html += '<li>' + inline((ul || ol)[1]) + '</li>';
+        return;
+      }
+      closeList();
+      html += '<p>' + inline(line) + '</p>';
+    });
+    closeList();
+    return html || '<p></p>';
+  }
+
+  function scrollDown() {
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+  }
+
+  function addUser(text) {
+    var d = document.createElement('div');
+    d.className = 'msg user';
+    d.textContent = text;
+    chat.appendChild(d);
+    scrollDown();
+  }
+
+  function addWaiting() {
+    var d = document.createElement('div');
+    d.className = 'msg bot attesa';
+    d.innerHTML = '<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="fase">Sto preparando la risposta…</span>';
+    chat.appendChild(d);
+    var fasi = ['Sto preparando la risposta…', 'Sto ricontrollando…', 'Sto scrivendo la risposta finale…'];
+    var i = 0;
+    var timer = setInterval(function () { i = Math.min(i + 1, fasi.length - 1); d.querySelector('.fase').textContent = fasi[i]; }, 4500);
+    scrollDown();
+    return { el: d, stop: function () { clearInterval(timer); } };
+  }
+
+  function safeUrl(u) { return /^https?:\/\//i.test(String(u || '')); }
+
+  function addBot(data) {
+    var d = document.createElement('div');
+    d.className = 'msg bot';
+    var level = ['alta', 'media', 'bassa'].indexOf(data.confidence) >= 0 ? data.confidence : 'media';
+    var icon = level === 'alta' ? '🟢' : level === 'media' ? '🟡' : '🔴';
+    var html = '<div class="sicura ' + level + '">' + icon + ' ' + esc(data.confidenceLabel || '') + '</div>';
+    if (data.confidenceNote) html += '<p class="nota">' + esc(data.confidenceNote) + '</p>';
+    html += renderText(data.reply);
+    var pages = (data.pagesRead || []).filter(function (p) { return p && safeUrl(p.url); });
+    if (pages.length) {
+      html += '<p class="nota">📄 Ho letto adesso: ' + pages.map(function (p) { return '<a href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer">' + esc(p.title || p.url) + '</a>'; }).join(', ') + '</p>';
+    }
+    var src = (data.sources || []).filter(function (s) { return s && safeUrl(s.url) && !pages.some(function (p) { return p.url === s.url; }); });
+    if (src.length) {
+      html += '<details class="more"><summary>Fonti (' + src.length + ')</summary><ul>' + src.map(function (s) {
+        return '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.title || s.url) + '</a></li>';
+      }).join('') + '</ul></details>';
+    }
+    html += '<div class="azioni"><button type="button" class="copia">Copia la risposta</button></div>';
+    d.innerHTML = html;
+    d.querySelector('.copia').addEventListener('click', function (e) {
+      var b = e.currentTarget;
+      var text = data.reply || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { b.textContent = 'Copiata'; setTimeout(function () { b.textContent = 'Copia la risposta'; }, 1500); }, function () {});
+      }
+    });
+    chat.appendChild(d);
+    scrollDown();
+  }
+
+  function addError(text) {
+    var d = document.createElement('div');
+    d.className = 'msg bot error';
+    d.textContent = text;
+    chat.appendChild(d);
+    scrollDown();
+  }
+
+  function autosize() {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 140) + 'px';
+  }
+  input.addEventListener('input', autosize);
+
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(pointer:fine)').matches) {
+      e.preventDefault();
+      form.requestSubmit();
+    }
+  });
+
+  async function ask(text) {
+    if (busy) return;
+    text = String(text || '').trim();
+    if (!text) { input.focus(); return; }
+    busy = true;
+    send.disabled = true;
+    examples.hidden = true;
+    btnNew.hidden = false;
+    addUser(text);
+    input.value = '';
+    autosize();
+    var w = addWaiting();
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, 75000);
+    try {
+      var res = await fetch(API, {
+        method: 'POST',
+        headers: Object.assign({ 'Content-Type': 'application/json' }, session && session.access_token ? { Authorization: 'Bearer ' + session.access_token } : {}),
+        body: JSON.stringify({ message: text, history: history.slice(-6), deviceId: deviceId(), conversationId: conversationId, documentId: activeDoc ? activeDoc.id : undefined }),
+        signal: ctrl.signal
+      });
+      var data = null;
+      try { data = await res.json(); } catch (_) { data = null; }
+      w.stop();
+      w.el.remove();
+      if (res.ok && data && data.ok && data.reply) {
+        addBot(data);
+        history.push({ role: 'user', text: text });
+        history.push({ role: 'assistant', text: data.reply });
+        if (data.conversationId) conversationId = data.conversationId;
+      } else if (res.status === 404) {
+        addError('Altravì non è ancora attiva. Riprova più tardi.');
+      } else {
+        addError((data && data.error && data.error.message) || 'Altravì non riesce a rispondere in questo momento. Riprova tra qualche minuto.');
+      }
+    } catch (err) {
+      w.stop();
+      w.el.remove();
+      addError(err && err.name === 'AbortError' ? 'Altravì ci sta mettendo troppo tempo. Riprova tra poco.' : 'Non riesco a collegarmi ad Altravì. Controlla la connessione e riprova.');
+    } finally {
+      clearTimeout(timer);
+      busy = false;
+      send.disabled = false;
+    }
+  }
+
+
+  /* ---------- Accesso e spazio privato ---------- */
+  var BASE = API.replace(/\/(ask)?$/, '');
+  var session = null;
+  try { session = JSON.parse(localStorage.getItem('altravia_session') || 'null'); } catch (_) { session = null; }
+  var activeDoc = null;
+  var conversationId = null;
+  var btnAccount = document.getElementById('btn-account');
+  var dlgLogin = document.getElementById('dlg-login');
+  var dlgMine = document.getElementById('dlg-mine');
+  var dlgPrivacy = document.getElementById('dlg-privacy');
+  var docBanner = document.getElementById('doc-banner');
+
+  function saveSession(s) { session = s; try { if (s) localStorage.setItem('altravia_session', JSON.stringify(s)); else localStorage.removeItem('altravia_session'); } catch (_) {} updateAccountButton(); }
+  function updateAccountButton() { btnAccount.textContent = session && session.access_token ? 'Le mie cose' : 'Entra'; }
+  updateAccountButton();
+
+  async function apiCall(path, method, body, retry) {
+    var headers = { 'Content-Type': 'application/json' };
+    if (session && session.access_token) headers.Authorization = 'Bearer ' + session.access_token;
+    var res = await fetch(BASE + path, { method: method || 'GET', headers: headers, body: body ? JSON.stringify(body) : undefined });
+    if (res.status === 401 && session && session.refresh_token && !retry) {
+      var rr = await fetch(BASE + '/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: session.refresh_token }) });
+      if (rr.ok) { var rd = await rr.json(); saveSession({ access_token: rd.access_token, refresh_token: rd.refresh_token || session.refresh_token, email: session.email }); return apiCall(path, method, body, true); }
+      saveSession(null);
+    }
+    var data = null; try { data = await res.json(); } catch (_) {}
+    return { ok: res.ok, status: res.status, data: data || {} };
+  }
+
+  function openDlg(d) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+  function closeDlg(d) { if (d.close) d.close(); else d.removeAttribute('open'); }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (b) { b.addEventListener('click', function () { closeDlg(document.getElementById(b.getAttribute('data-close'))); }); });
+  document.getElementById('btn-privacy').addEventListener('click', function () { openDlg(dlgPrivacy); });
+
+  btnAccount.addEventListener('click', function () {
+    if (session && session.access_token) { openMine(); } else { document.getElementById('login-msg').textContent = ''; openDlg(dlgLogin); }
+  });
+
+  var loginEmail = document.getElementById('login-email');
+  var loginCode = document.getElementById('login-code');
+  var loginMsg = document.getElementById('login-msg');
+  async function sendCode() {
+    var email = loginEmail.value.trim();
+    if (!email) { loginMsg.textContent = 'Scrivi la tua email.'; return; }
+    loginMsg.textContent = 'Sto mandando il codice…';
+    var r = await apiCall('/login', 'POST', { email: email });
+    if (r.ok) { document.getElementById('login-step-email').hidden = true; document.getElementById('login-step-code').hidden = false; loginMsg.textContent = r.data.message || 'Controlla la tua email.'; loginCode.focus(); }
+    else loginMsg.textContent = (r.data.error && r.data.error.message) || (r.status === 404 ? 'L\'accesso non è ancora attivo.' : 'Non riesco a mandare il codice adesso.');
+  }
+  document.getElementById('btn-send-code').addEventListener('click', sendCode);
+  document.getElementById('btn-resend').addEventListener('click', sendCode);
+  document.getElementById('btn-verify').addEventListener('click', async function () {
+    loginMsg.textContent = 'Controllo il codice…';
+    var r = await apiCall('/verify', 'POST', { email: loginEmail.value.trim(), code: loginCode.value.trim() });
+    if (r.ok && r.data.access_token) {
+      saveSession({ access_token: r.data.access_token, refresh_token: r.data.refresh_token, email: r.data.email });
+      loginCode.value = '';
+      document.getElementById('login-step-email').hidden = false; document.getElementById('login-step-code').hidden = true;
+      closeDlg(dlgLogin); openMine();
+    } else loginMsg.textContent = (r.data.error && r.data.error.message) || 'Il codice non è giusto o è scaduto.';
+  });
+
+  function fmtDate(s) { try { return new Date(s).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (_) { return ''; } }
+
+  async function openMine() {
+    document.getElementById('mine-email').textContent = session && session.email ? 'Sei entrato come ' + session.email : '';
+    document.getElementById('mine-msg').textContent = '';
+    openDlg(dlgMine);
+    loadHistory(); loadDocs(); loadNotes();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) {
+    t.addEventListener('click', function () {
+      Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (x) { x.setAttribute('aria-selected', x === t ? 'true' : 'false'); });
+      ['history', 'docs', 'notes'].forEach(function (n) { document.getElementById('tab-' + n).hidden = n !== t.getAttribute('data-tab'); });
+    });
+  });
+
+  async function loadHistory() {
+    var box = document.getElementById('history-list');
+    box.innerHTML = '<p class="muted">Carico…</p>';
+    var r = await apiCall('/history');
+    if (!r.ok) { box.innerHTML = '<p class="muted">Non riesco a leggere le conversazioni adesso.</p>'; return; }
+    var msgs = r.data.messages || [];
+    if (!msgs.length) { box.innerHTML = '<p class="muted">Non hai ancora conversazioni salvate.</p>'; return; }
+    box.innerHTML = '';
+    msgs.forEach(function (m) {
+      var d = document.createElement('div'); d.className = 'item';
+      var who = m.role === 'user' ? 'Tu' : 'Altravì';
+      d.innerHTML = '<div class="meta">' + who + ' · ' + esc(fmtDate(m.created_at)) + '</div><div class="txt"></div>';
+      d.querySelector('.txt').textContent = m.content;
+      box.appendChild(d);
+    });
+  }
+  document.getElementById('btn-clear-history').addEventListener('click', async function () {
+    if (!confirm('Vuoi cancellare tutte le tue conversazioni salvate?')) return;
+    var r = await apiCall('/history', 'DELETE');
+    document.getElementById('mine-msg').textContent = r.ok ? 'Conversazioni cancellate.' : 'Non riesco a cancellare adesso.';
+    loadHistory();
+  });
+
+  var docsCache = [];
+  async function loadDocs() {
+    var box = document.getElementById('docs-list');
+    box.innerHTML = '<p class="muted">Carico…</p>';
+    var r = await apiCall('/documents');
+    if (!r.ok) { box.innerHTML = '<p class="muted">Non riesco a leggere i documenti adesso.</p>'; return; }
+    docsCache = r.data.documents || [];
+    if (!docsCache.length) { box.innerHTML = '<p class="muted">Non hai ancora documenti salvati.</p>'; return; }
+    box.innerHTML = '';
+    docsCache.forEach(function (doc) {
+      var d = document.createElement('div'); d.className = 'item';
+      d.innerHTML = '<strong></strong><div class="meta">' + esc(fmtDate(doc.created_at)) + '</div><div class="row"><button type="button" class="usa">Fai una domanda su questo</button><button type="button" class="del">Cancella</button></div>';
+      d.querySelector('strong').textContent = doc.title;
+      d.querySelector('.usa').addEventListener('click', function () { setActiveDoc(doc); closeDlg(dlgMine); input.focus(); });
+      d.querySelector('.del').addEventListener('click', async function () { if (!confirm('Vuoi cancellare questo documento?')) return; await apiCall('/documents?id=' + encodeURIComponent(doc.id), 'DELETE'); if (activeDoc && activeDoc.id === doc.id) setActiveDoc(null); loadDocs(); });
+      box.appendChild(d);
+    });
+  }
+  document.getElementById('doc-file').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    if (f.size > 200000) { document.getElementById('mine-msg').textContent = 'Il file è troppo grande. Massimo 200 KB.'; return; }
+    var rd = new FileReader();
+    rd.onload = function () { document.getElementById('doc-content').value = String(rd.result || '').slice(0, 20000); if (!document.getElementById('doc-title').value) document.getElementById('doc-title').value = f.name.replace(/\.txt$/i, ''); };
+    rd.readAsText(f);
+    var nm = document.getElementById('doc-file-name'); if (nm) nm.textContent = 'File scelto: ' + f.name;
+  });
+  document.getElementById('btn-add-doc').addEventListener('click', async function () {
+    var content = document.getElementById('doc-content').value.trim();
+    if (!content) { document.getElementById('mine-msg').textContent = 'Incolla il testo o carica un file.'; return; }
+    var r = await apiCall('/documents', 'POST', { title: document.getElementById('doc-title').value.trim(), content: content });
+    document.getElementById('mine-msg').textContent = r.ok ? 'Documento salvato.' : ((r.data.error && r.data.error.message) || 'Non riesco a salvare adesso.');
+    if (r.ok) { document.getElementById('doc-content').value = ''; document.getElementById('doc-title').value = ''; loadDocs(); }
+  });
+
+  function setActiveDoc(doc) {
+    activeDoc = doc;
+    docBanner.hidden = !doc;
+    if (doc) document.getElementById('doc-banner-text').textContent = '📄 Domande sul documento: ' + doc.title;
+  }
+  document.getElementById('doc-banner-clear').addEventListener('click', function () { setActiveDoc(null); });
+
+  async function loadNotes() {
+    var box = document.getElementById('notes-list');
+    box.innerHTML = '<p class="muted">Carico…</p>';
+    var r = await apiCall('/notes');
+    if (!r.ok) { box.innerHTML = '<p class="muted">Non riesco a leggere le note adesso.</p>'; return; }
+    var notes = r.data.notes || [];
+    if (!notes.length) { box.innerHTML = '<p class="muted">Non hai ancora note.</p>'; return; }
+    box.innerHTML = '';
+    notes.forEach(function (n) {
+      var d = document.createElement('div'); d.className = 'item' + (n.done ? ' done' : '');
+      d.innerHTML = '<div class="txt"></div>' + (n.remind_on ? '<div class="meta">Promemoria: ' + esc(new Date(n.remind_on + 'T00:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })) + '</div>' : '') + '<div class="row"><button type="button" class="fatto">' + (n.done ? 'Da fare' : 'Fatto') + '</button><button type="button" class="del">Cancella</button></div>';
+      d.querySelector('.txt').textContent = n.content;
+      d.querySelector('.fatto').addEventListener('click', async function () { await apiCall('/notes', 'PATCH', { id: n.id, done: !n.done }); loadNotes(); });
+      d.querySelector('.del').addEventListener('click', async function () { await apiCall('/notes?id=' + encodeURIComponent(n.id), 'DELETE'); loadNotes(); });
+      box.appendChild(d);
+    });
+  }
+  document.getElementById('btn-add-note').addEventListener('click', async function () {
+    var content = document.getElementById('note-content').value.trim();
+    if (!content) { document.getElementById('mine-msg').textContent = 'Scrivi la nota prima di salvarla.'; return; }
+    var r = await apiCall('/notes', 'POST', { content: content, remindOn: document.getElementById('note-date').value || null });
+    document.getElementById('mine-msg').textContent = r.ok ? 'Nota salvata.' : ((r.data.error && r.data.error.message) || 'Non riesco a salvare adesso.');
+    if (r.ok) { document.getElementById('note-content').value = ''; document.getElementById('note-date').value = ''; loadNotes(); }
+  });
+
+  document.getElementById('btn-delete-all').addEventListener('click', async function () {
+    if (!confirm('Vuoi cancellare per sempre le tue conversazioni, i documenti, le note e il tuo accesso?')) return;
+    var r = await apiCall('/delete-my-data', 'POST', { confirm: 'CANCELLA' });
+    if (r.ok) { saveSession(null); setActiveDoc(null); closeDlg(dlgMine); addError(r.data.message || 'Ho cancellato tutti i tuoi dati.'); }
+    else document.getElementById('mine-msg').textContent = (r.data.error && r.data.error.message) || 'Non riesco a cancellare adesso.';
+  });
+  document.getElementById('btn-logout').addEventListener('click', function () { saveSession(null); setActiveDoc(null); closeDlg(dlgMine); });
+
+  form.addEventListener('submit', function (e) { e.preventDefault(); ask(input.value); });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.chip'), function (c) {
+    c.addEventListener('click', function () { ask(c.textContent); });
+  });
+
+  btnNew.addEventListener('click', function () {
+    chat.innerHTML = '';
+    history = [];
+    conversationId = null;
+    examples.hidden = false;
+    btnNew.hidden = true;
+    input.focus();
+  });
+})();

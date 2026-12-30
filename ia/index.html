@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Altravì — l'intelligenza artificiale che si ricontrolla prima di risponderti</title>
+<meta name="description" content="Altravì è un'intelligenza artificiale che prepara la risposta, la ricontrolla e ti dice quanto è sicura. In italiano semplice, dal telefono." />
+<meta name="theme-color" content="#0f5c4d" />
+<link rel="icon" href="/assistente/icons/favicon-64.png" type="image/png" />
+<link rel="apple-touch-icon" href="/assistente/icons/apple-touch-icon.png" />
+<link rel="stylesheet" href="/ia/ia.css?v=0.1.0" />
+</head>
+<body>
+<a class="skip" href="#contenuto">Vai al contenuto</a>
+
+<header class="top">
+  <a class="brand" href="/ia/" aria-label="Altravì — torna all'inizio">
+    <img src="/assistente/icons/icon-192.png" alt="" width="40" height="40" />
+    <span>Altravì</span>
+  </a>
+  <div class="top-actions">
+    <button type="button" class="btn-small" id="btn-new" hidden>Nuova domanda</button>
+    <button type="button" class="btn-small" id="btn-account">Entra</button>
+  </div>
+</header>
+
+<nav class="all-apps" aria-label="Gruppo Altravì">
+  <a href="https://altravi.com/">← Tutte le app Altravì</a>
+</nav>
+
+<main id="contenuto">
+  <section id="intro" class="intro">
+    <h1>Ciao, sono Altravì</h1>
+    <p class="lead">Fai una domanda. Prima di risponderti preparo la risposta, la ricontrollo e ti dico quanto è sicura.</p>
+    <p class="ai-badge"><span aria-hidden="true">🤖</span> Sono un'intelligenza artificiale. Posso sbagliare: per le cose importanti, controlla sempre.</p>
+  </section>
+
+  <section id="chat" class="chat" aria-live="polite" aria-label="Conversazione"></section>
+
+  <section id="examples" class="examples" aria-label="Esempi di domande">
+    <p class="examples-title">Prova con una di queste:</p>
+    <div class="chips">
+      <button type="button" class="chip">Se pago 1.200 € l'anno di affitto, quanto pago al mese?</button>
+      <button type="button" class="chip">Come capisco se un SMS delle Poste è una truffa?</button>
+      <button type="button" class="chip">Cos'è il bonus sociale per la bolletta della luce?</button>
+      <button type="button" class="chip">Spiegami in parole semplici cos'è lo SPID</button>
+    </div>
+  </section>
+  <p class="privacy-mini">Se entri con la tua email, Altravì salva le tue conversazioni, i documenti e le note solo per te. Puoi cancellare tutto quando vuoi. <button type="button" class="link-btn" id="btn-privacy">Come trattiamo i tuoi dati</button></p>
+</main>
+
+<form id="composer" class="composer" autocomplete="off">
+  <label class="skip" for="msg">Scrivi la tua domanda</label>
+  <textarea id="msg" rows="1" maxlength="2000" placeholder="Scrivi qui la tua domanda…" enterkeyhint="send"></textarea>
+  <button type="submit" class="send" id="btn-send" aria-label="Invia la domanda">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+  </button>
+</form>
+
+<footer class="foot">
+  <p>Altravì è un'intelligenza artificiale e può sbagliare. Le risposte sono un aiuto, non un parere medico, legale o fiscale.</p>
+  <p><a href="https://altravi.com/privacy/">Privacy</a> · <a href="https://altravi.com/">Gruppo Altravì</a> · <a class="wa" href="https://wa.me/393520966114?text=Ciao%2C%20ti%20scrivo%20da%20Altrav%C3%AC" target="_blank" rel="noopener">Chatta con noi!</a> <small>(solo WhatsApp)</small></p>
+</footer>
+
+<!-- ACCESSO -->
+<dialog id="dlg-login" class="sheet" aria-labelledby="login-title">
+  <form method="dialog" class="sheet-inner" id="form-login">
+    <h2 id="login-title">Entra con la tua email</h2>
+    <p class="muted">Niente password. Ti mandiamo un codice di 6 cifre via email.</p>
+    <div id="login-step-email">
+      <label for="login-email">La tua email</label>
+      <input type="email" id="login-email" autocomplete="email" inputmode="email" required />
+      <button type="button" class="btn-primary" id="btn-send-code">Mandami il codice</button>
+    </div>
+    <div id="login-step-code" hidden>
+      <label for="login-code">Codice ricevuto via email</label>
+      <input type="text" id="login-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" />
+      <button type="button" class="btn-primary" id="btn-verify">Entra</button>
+      <button type="button" class="link-btn" id="btn-resend">Mandami un nuovo codice</button>
+    </div>
+    <p class="msg-line" id="login-msg" role="status"></p>
+    <button type="button" class="link-btn" data-close="dlg-login">Chiudi</button>
+  </form>
+</dialog>
+
+<!-- LE MIE COSE -->
+<dialog id="dlg-mine" class="sheet" aria-labelledby="mine-title">
+  <div class="sheet-inner">
+    <h2 id="mine-title">Le mie cose</h2>
+    <p class="muted" id="mine-email"></p>
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab" role="tab" data-tab="history" aria-selected="true">Conversazioni</button>
+      <button type="button" class="tab" role="tab" data-tab="docs" aria-selected="false">Documenti</button>
+      <button type="button" class="tab" role="tab" data-tab="notes" aria-selected="false">Note e promemoria</button>
+    </div>
+
+    <section id="tab-history" class="tab-panel">
+      <div id="history-list" class="list"></div>
+      <button type="button" class="link-btn" id="btn-clear-history">Cancella le mie conversazioni</button>
+    </section>
+
+    <section id="tab-docs" class="tab-panel" hidden>
+      <label for="doc-title">Nome del documento</label>
+      <input type="text" id="doc-title" maxlength="200" placeholder="Per esempio: Bolletta della luce" />
+      <label for="doc-content">Incolla qui il testo del documento</label>
+      <textarea id="doc-content" rows="4" maxlength="20000"></textarea>
+      <label class="btn-file" for="doc-file">Oppure carica un file di testo (.txt)</label>
+      <input type="file" id="doc-file" accept=".txt,text/plain" class="file-hidden" />
+      <span id="doc-file-name" class="muted"></span>
+      <button type="button" class="btn-primary" id="btn-add-doc">Salva il documento</button>
+      <div id="docs-list" class="list"></div>
+    </section>
+
+    <section id="tab-notes" class="tab-panel" hidden>
+      <label for="note-content">Scrivi una nota o un promemoria</label>
+      <textarea id="note-content" rows="2" maxlength="2000"></textarea>
+      <label for="note-date">Ricordamelo il giorno (facoltativo)</label>
+      <input type="date" id="note-date" />
+      <button type="button" class="btn-primary" id="btn-add-note">Salva la nota</button>
+      <div id="notes-list" class="list"></div>
+    </section>
+
+    <p class="msg-line" id="mine-msg" role="status"></p>
+    <hr />
+    <button type="button" class="link-btn danger" id="btn-delete-all">Cancella tutti i miei dati</button>
+    <button type="button" class="link-btn" id="btn-logout">Esci</button>
+    <button type="button" class="link-btn" data-close="dlg-mine">Chiudi</button>
+  </div>
+</dialog>
+
+<!-- PRIVACY -->
+<dialog id="dlg-privacy" class="sheet" aria-labelledby="privacy-title">
+  <div class="sheet-inner">
+    <h2 id="privacy-title">Come trattiamo i tuoi dati</h2>
+    <ul class="privacy-list">
+      <li>Puoi usare Altravì senza entrare. In quel caso non salviamo le tue conversazioni.</li>
+      <li>Se entri con la tua email, salviamo le tue conversazioni, i documenti che carichi e le tue note. Li vedi solo tu.</li>
+      <li>Per rispondere, il testo della domanda viene mandato ai servizi di intelligenza artificiale che Altravì usa per preparare e ricontrollare la risposta.</li>
+      <li>Se nella domanda c'è un indirizzo internet, o serve una notizia aggiornata, Altravì può aprire pagine web pubbliche.</li>
+      <li>Non vendiamo i tuoi dati e non li usiamo per pubblicità.</li>
+      <li>Puoi cancellare tutto quando vuoi con «Cancella tutti i miei dati».</li>
+    </ul>
+    <p><a href="https://altravi.com/privacy/">Leggi l'informativa completa</a></p>
+    <button type="button" class="link-btn" data-close="dlg-privacy">Chiudi</button>
+  </div>
+</dialog>
+
+<div id="doc-banner" class="doc-banner" hidden><span id="doc-banner-text"></span> <button type="button" class="link-btn" id="doc-banner-clear">Togli</button></div>
+
+<script src="/ia/ia.js?v=0.1.0"></script>
+</body>
+</html>
