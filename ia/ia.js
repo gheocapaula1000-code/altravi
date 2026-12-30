@@ -150,13 +150,14 @@
     }
   });
 
-  async function ask(text) {
+  async function ask(text, spoken) {
     if (busy) return;
     text = String(text || '').trim();
     if (!text) { input.focus(); return; }
+    if (window.AltraviaMic) window.AltraviaMic.cancel();
     busy = true;
     var V = window.AltraviaVoice;
-    var vs = V ? V.begin(text) : null;
+    var vs = V ? V.begin(text, spoken === true) : null;
     send.disabled = true;
     examples.hidden = true;
     btnNew.hidden = false;
@@ -167,12 +168,20 @@
     var ctrl = new AbortController();
     var timer = setTimeout(function () { ctrl.abort(); }, 75000);
     try {
-      var res = await fetch(API, {
-        method: 'POST',
-        headers: Object.assign({ 'Content-Type': 'application/json' }, session && session.access_token ? { Authorization: 'Bearer ' + session.access_token } : {}),
-        body: JSON.stringify({ message: text, history: history.slice(-6), deviceId: deviceId(), conversationId: conversationId, documentId: activeDoc ? activeDoc.id : undefined, stream: true }),
-        signal: ctrl.signal
-      });
+      if (window.AltraviaSession) await window.AltraviaSession.ensure();
+      var requestBody = JSON.stringify({ message: text, history: history.slice(-6), deviceId: deviceId(), conversationId: conversationId, documentId: activeDoc ? activeDoc.id : undefined, stream: true });
+      var usedToken = session && session.access_token;
+      var sendQuestion = function () {
+        usedToken = session && session.access_token;
+        return fetch(API, {
+          method: 'POST',
+          headers: Object.assign({ 'Content-Type': 'application/json' }, usedToken ? { Authorization: 'Bearer ' + usedToken } : {}),
+          body: requestBody,
+          signal: ctrl.signal
+        });
+      };
+      var res = await sendQuestion();
+      if (res.status === 401 && usedToken && window.AltraviaSession && await window.AltraviaSession.refresh(usedToken)) res = await sendQuestion();
       var data = null;
       var shown = '';
       var streaming = res.ok && /text\/event-stream/i.test(res.headers.get('content-type') || '') && res.body && res.body.getReader;
@@ -269,22 +278,125 @@
   var dlgPrivacy = document.getElementById('dlg-privacy');
   var docBanner = document.getElementById('doc-banner');
 
-  function saveSession(s) { session = s; try { if (s) localStorage.setItem('altravia_session', JSON.stringify(s)); else localStorage.removeItem('altravia_session'); } catch (_) {} updateAccountButton(); }
-  function updateAccountButton() { btnAccount.textContent = session && session.access_token ? 'Le mie cose' : 'Entra'; }
+  var refreshPromise = null;
+  function sameSession(a, b) {
+    if (!a || !b) return a === b;
+    return a.access_token === b.access_token && a.refresh_token === b.refresh_token;
+  }
+  function syncSession() {
+    try {
+      var raw = localStorage.getItem('altravia_session');
+      var stored = raw ? JSON.parse(raw) : null;
+      session = stored;
+      updateAccountButton();
+    } catch (_) {}
+  }
+  function saveSession(s) {
+    session = s;
+    try { if (s) localStorage.setItem('altravia_session', JSON.stringify(s)); else localStorage.removeItem('altravia_session'); } catch (_) {}
+    updateAccountButton();
+  }
+  function updateAccountButton() { btnAccount.textContent = session && session.access_token ? 'Le mie cose' : 'Accedi'; }
   updateAccountButton();
 
+  function expiresSoon(s) {
+    try {
+      var part = s.access_token.split('.')[1];
+      if (!part) return true;
+      part = part.replace(/-/g, '+').replace(/_/g, '/');
+      while (part.length % 4) part += '=';
+      var payload = JSON.parse(atob(part));
+      return !payload.exp || payload.exp * 1000 - Date.now() < 5 * 60 * 1000;
+    } catch (_) { return true; }
+  }
+
+  function refreshAccess(force, usedToken) {
+    if (refreshPromise) return refreshPromise;
+    var run = async function () {
+      syncSessionSafely();
+      var before = session;
+      if (!before || !before.refresh_token) return false;
+      if (usedToken && before.access_token !== usedToken) return true;
+      if (!force && !expiresSoon(before)) return true;
+      var controller = new AbortController();
+      var timeout = setTimeout(function () { controller.abort(); }, 12000);
+      try {
+        var rr = await fetch(BASE + '/refresh', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refresh_token: before.refresh_token }),
+          signal: controller.signal
+        });
+        var rd = null;
+        try { rd = await rr.json(); } catch (_) {}
+        syncSessionSafely();
+        // Un'altra scheda può avere già rinnovato l'accesso, oppure la persona è uscita.
+        if (!sameSession(session, before)) return !!(session && session.access_token);
+        if (rr.ok && rd && rd.access_token) {
+          saveSession({
+            access_token: rd.access_token,
+            refresh_token: rd.refresh_token || before.refresh_token,
+            email: before.email
+          });
+          return true;
+        }
+        var code = rd && rd.error && rd.error.code;
+        var invalid = (rr.status === 400 || rr.status === 401 || rr.status === 403) &&
+          ['expired', 'invalid_refresh_token', 'refresh_token_not_found', 'refresh_token_already_used', 'session_not_found', 'session_expired'].indexOf(code) >= 0;
+        if (invalid) saveSession(null);
+      } catch (_) {
+        // Senza connessione l'accesso rimane salvato.
+      } finally {
+        clearTimeout(timeout);
+      }
+      return false;
+    };
+    var locked = function () {
+      if (navigator.locks && navigator.locks.request) return navigator.locks.request('altravia-session-refresh', run);
+      return run();
+    };
+    refreshPromise = Promise.resolve().then(function () {
+      try {
+        // Nessuna richiesta di rinnovo se la persona non ha mai fatto accesso e non c'è niente di salvato.
+        syncSessionSafely();
+        if (!session || !session.refresh_token) return false;
+        if (!force && !expiresSoon(session)) return true;
+        return locked();
+      } catch (_) { return false; }
+    }).catch(function () { return false; }).finally(function () { refreshPromise = null; });
+    return refreshPromise;
+  }
+  function syncSessionSafely() { syncSession(); }
+
   async function apiCall(path, method, body, retry) {
+    if (path !== '/login' && path !== '/verify') await refreshAccess(false);
     var headers = { 'Content-Type': 'application/json' };
-    if (session && session.access_token) headers.Authorization = 'Bearer ' + session.access_token;
+    var used = session && session.access_token;
+    if (used) headers.Authorization = 'Bearer ' + used;
     var res = await fetch(BASE + path, { method: method || 'GET', headers: headers, body: body ? JSON.stringify(body) : undefined });
-    if (res.status === 401 && session && session.refresh_token && !retry) {
-      var rr = await fetch(BASE + '/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: session.refresh_token }) });
-      if (rr.ok) { var rd = await rr.json(); saveSession({ access_token: rd.access_token, refresh_token: rd.refresh_token || session.refresh_token, email: session.email }); return apiCall(path, method, body, true); }
-      saveSession(null);
+    if (res.status === 401 && session && session.refresh_token && !retry && path !== '/login' && path !== '/verify') {
+      if (await refreshAccess(true, used)) return apiCall(path, method, body, true);
     }
     var data = null; try { data = await res.json(); } catch (_) {}
     return { ok: res.ok, status: res.status, data: data || {} };
   }
+
+  window.AltraviaSession = {
+    ensure: function () { return refreshAccess(false); },
+    refresh: function (used) { return refreshAccess(true, used); },
+    get: function () { return session; }
+  };
+  function checkSession() {
+    if (document.visibilityState !== 'hidden') refreshAccess(false);
+  }
+  document.addEventListener('visibilitychange', checkSession);
+  window.addEventListener('pageshow', checkSession);
+  window.addEventListener('online', checkSession);
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'altravia_session' || e.key === null) syncSession();
+  });
+  setInterval(checkSession, 60 * 1000);
+  checkSession();
 
   function openDlg(d) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
   function closeDlg(d) { if (d.close) d.close(); else d.removeAttribute('open'); }
@@ -432,13 +544,19 @@
   });
   document.getElementById('btn-logout').addEventListener('click', function () { saveSession(null); setActiveDoc(null); closeDlg(dlgMine); });
 
-  form.addEventListener('submit', function (e) { e.preventDefault(); ask(input.value); });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var spoken = !!(window.AltraviaMic && window.AltraviaMic.active());
+    ask(input.value, spoken);
+  });
+  if (window.AltraviaMic) window.AltraviaMic.onSubmit(function (text) { ask(text, true); });
 
   Array.prototype.forEach.call(document.querySelectorAll('.chip'), function (c) {
     c.addEventListener('click', function () { ask(c.textContent); });
   });
 
   btnNew.addEventListener('click', function () {
+    if (window.AltraviaMic) window.AltraviaMic.cancel();
     if (window.AltraviaVoice) window.AltraviaVoice.reset();
     chat.innerHTML = '';
     history = [];

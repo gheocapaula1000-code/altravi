@@ -22,8 +22,8 @@
 <link rel="icon" href="/ia/icons/AltraV_AI_icona-32.png" type="image/png" sizes="32x32" />
 <link rel="icon" href="/ia/icons/AltraV_AI_icona-16.png" type="image/png" sizes="16x16" />
 <link rel="apple-touch-icon" href="/ia/icons/AltraV_AI_icona-180.png" sizes="180x180" />
-<link rel="stylesheet" href="/ia/ia.css?v=0.1.5" />
-<link rel="stylesheet" href="/ia/pwa.css?v=0.1.5" />
+<link rel="stylesheet" href="/ia/ia.css?v=0.1.6" />
+<link rel="stylesheet" href="/ia/pwa.css?v=0.1.6" />
 </head>
 <body>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
@@ -41,7 +41,7 @@
   </a>
   <div class="top-actions">
     <button type="button" class="btn-small" id="btn-new" hidden>Nuova domanda</button>
-    <button type="button" class="btn-small" id="btn-account">Entra</button>
+    <button type="button" class="btn-small" id="btn-account">Accedi</button>
   </div>
 </header>
 
@@ -91,7 +91,11 @@
 </main>
 
 <button type="button" class="btn-small voice-blocked" id="voice-blocked" hidden>🔊 Tocca per ascoltare</button>
+<div id="mic-status" class="mic-status" role="status" aria-live="polite" hidden></div>
 <form id="composer" class="composer" autocomplete="off">
+  <button type="button" class="mic" id="btn-mic" aria-label="Parla: fai la domanda con il microfono" title="Parla" aria-pressed="false" hidden>
+    <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg>
+  </button>
   <label class="skip" for="msg">Scrivi la tua domanda</label>
   <textarea id="msg" rows="1" maxlength="2000" placeholder="Scrivi qui la tua domanda…" enterkeyhint="send"></textarea>
   <button type="submit" class="send" id="btn-send" aria-label="Invia la domanda">
@@ -107,7 +111,8 @@
 <!-- ACCESSO -->
 <dialog id="dlg-login" class="sheet" aria-labelledby="login-title">
   <form method="dialog" class="sheet-inner" id="form-login">
-    <h2 id="login-title">Entra con la tua email</h2>
+    <h2 id="login-title">Accedi con la tua email</h2>
+    <p>Accedi con la tua email per salvare le tue conversazioni. Puoi usare Altravì anche senza.</p>
     <p class="muted">Niente password. Ti mandiamo un codice di 6 cifre via email.</p>
     <div id="login-step-email">
       <label for="login-email">La tua email</label>
@@ -117,7 +122,7 @@
     <div id="login-step-code" hidden>
       <label for="login-code">Codice ricevuto via email</label>
       <input type="text" id="login-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" />
-      <button type="button" class="btn-primary" id="btn-verify">Entra</button>
+      <button type="button" class="btn-primary" id="btn-verify">Accedi</button>
       <button type="button" class="link-btn" id="btn-resend">Mandami un nuovo codice</button>
     </div>
     <p class="msg-line" id="login-msg" role="status"></p>
@@ -178,7 +183,7 @@
       <li>Puoi usare Altravì senza entrare. In quel caso non salviamo le tue conversazioni.</li>
       <li>Se entri con la tua email, salviamo le tue conversazioni, i documenti che carichi e le tue note. Li vedi solo tu.</li>
       <li>Per rispondere, il testo della domanda viene mandato ai servizi di intelligenza artificiale che Altravì usa per preparare e ricontrollare la risposta.</li>
-      <li>Quando la voce è attiva, o tocchi «Ascolta», il testo della risposta viene trasformato in audio da un servizio esterno. La voce è attiva all'inizio e puoi spegnerla in qualsiasi momento.</li>
+      <li>Quando la voce è attiva, o tocchi «Ascolta», il testo della risposta viene trasformato in audio da un servizio esterno. La voce è attiva all'inizio e puoi spegnerla in qualsiasi momento. Se usi il microfono, il browser trasforma in testo quello che dici e può usare un proprio servizio per farlo.</li>
       <li>Se nella domanda c'è un indirizzo internet, o serve una notizia aggiornata, Altravì può aprire pagine web pubbliche.</li>
       <li>Non vendiamo i tuoi dati e non li usiamo per pubblicità.</li>
       <li>Puoi cancellare tutto quando vuoi con «Cancella tutti i miei dati».</li>
@@ -190,8 +195,9 @@
 
 <div id="doc-banner" class="doc-banner" hidden><span id="doc-banner-text"></span> <button type="button" class="link-btn" id="doc-banner-clear">Togli</button></div>
 
-<script src="/ia/pwa.js?v=0.1.5"></script>
-<script src="/ia/voce.js?v=0.1.5"></script>
-<script src="/ia/ia.js?v=0.1.5"></script>
+<script src="/ia/pwa.js?v=0.1.6"></script>
+<script src="/ia/voce.js?v=0.1.6"></script>
+<script src="/ia/microfono.js?v=0.1.6"></script>
+<script src="/ia/ia.js?v=0.1.6"></script>
 </body>
 </html>

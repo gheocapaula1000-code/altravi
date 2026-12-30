@@ -17,6 +17,9 @@
 
   try { native = localStorage.getItem('altravia_voice_native') === '1'; } catch (_) {}
   try { enabled = localStorage.getItem('altravia_voice_enabled') !== '0'; } catch (_) {}
+  function wantsVoice(spoken) {
+    return enabled;
+  }
   if (nativeToggle) nativeToggle.checked = native;
 
   function device() {
@@ -97,14 +100,14 @@
     current = null;
   }
 
-  function create(question, manual) {
+  function create(question, manual, spoken) {
     stop();
     clearButtons();
     say('');
     var s = {
       id: id(), question: question || '', pending: '', text: '', queue: [], chars: 0,
       playing: false, stopped: false, ctrl: new AbortController(), limited: false,
-      manual: !!manual, active: enabled || !!manual, native: native, budget: { chars: 0 }
+      spoken: !!spoken, manual: !!manual, active: wantsVoice(spoken) || !!manual, native: native, budget: { chars: 0 }
     };
     current = s;
     if (!manual) latest = s;
@@ -130,18 +133,35 @@
       item.promise.catch(function () {});
       return item.promise;
     }
+    item.promise = (async function () {
+    var auth = window.AltraviaSession;
+    if (auth) await auth.ensure();
     var headers = { 'Content-Type': 'application/json' };
     try {
-      var session = JSON.parse(localStorage.getItem('altravia_session') || 'null');
+      var session = auth ? auth.get() : JSON.parse(localStorage.getItem('altravia_session') || 'null');
       if (session && session.access_token) headers.Authorization = 'Bearer ' + session.access_token;
     } catch (_) {}
-    item.promise = fetch(API, {
-      method: 'POST',
-      headers: headers,
-      keepalive: false,
-      body: JSON.stringify({ text: item.text, enabled: true, answerId: s.id, deviceId: device(), native: s.native, question: s.question.slice(0, 500) }),
-      signal: s.ctrl.signal
-    }).then(async function (res) {
+    var sendVoice = function () {
+      return fetch(API, {
+        method: 'POST',
+        headers: headers,
+        keepalive: false,
+        body: JSON.stringify({ text: item.text, enabled: true, answerId: s.id, deviceId: device(), native: s.native, question: s.question.slice(0, 500) }),
+        signal: s.ctrl.signal
+      });
+    };
+    var response = await sendVoice();
+    if (response.status === 401 && auth && headers.Authorization) {
+      if (await auth.refresh(headers.Authorization.replace(/^Bearer /, ''))) {
+        var renewed = auth.get();
+        if (renewed && renewed.access_token) {
+          headers.Authorization = 'Bearer ' + renewed.access_token;
+          response = await sendVoice();
+        }
+      }
+    }
+    return response;
+    })().then(async function (res) {
       var d = null;
       try { d = await res.json(); } catch (_) {}
       if (!res.ok || !d || !d.ok || !d.audio) {
@@ -401,9 +421,9 @@
     return s;
   }
 
-  function begin(question) {
-    if (enabled) unlock();
-    return create(question, false);
+  function begin(question, spoken) {
+    if (wantsVoice(spoken)) unlock();
+    return create(question, false, !!spoken);
   }
 
   function turnOn(question) {
@@ -411,7 +431,7 @@
     // oppure l'ultima risposta, se già terminata.
     var s = latest;
     if (s && !s.finished) {
-      var n = create(s.question, false);
+      var n = create(s.question, false, s.spoken);
       s.next = n;
       append(n, s.text);
       return;
@@ -443,7 +463,8 @@
   // Sblocca l'audio durante il tocco o il tasto Invio, prima di qualsiasi attesa.
   var composer = document.getElementById('composer');
   function unlockForSend(e) {
-    if (!enabled || !composer) return;
+    if (!wantsVoice(false) || !composer) return;
+    if (e.target && e.target.closest && e.target.closest('#btn-mic')) return;
     var input = document.getElementById('msg');
     var send = document.getElementById('btn-send');
     if (!input || !input.value.trim() || (send && send.disabled)) return;
@@ -474,6 +495,7 @@
     correct: function (s, t) { correct(resolve(s), t); },
     read: read,
     stop: stop,
+    prepareSpeech: function () { if (wantsVoice(true)) unlock(); },
     fail: function (s) { s = resolve(s); if (s) { s.finished = true; if (current === s) stop(); } },
     reset: function () { stop(); latest = null; replay.clear(); say(''); clearButtons(); },
     isEnabled: function () { return enabled; },
