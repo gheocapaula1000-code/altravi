@@ -173,7 +173,7 @@
     } catch (err) {
       w.stop();
       w.el.remove();
-      addError(err && err.name === 'AbortError' ? 'Altravì ci sta mettendo troppo tempo. Riprova tra poco.' : 'Non riesco a collegarmi ad Altravì. Controlla la connessione e riprova.');
+      addError(err && err.name === 'AbortError' ? 'Altravì ci sta mettendo troppo tempo. Riprova tra poco.' : (navigator.onLine === false ? 'Non riesco a collegarmi ad Altravì. Controlla la connessione e riprova.' : 'Altravì non è disponibile in questo momento. Riprova più tardi.'));
     } finally {
       clearTimeout(timer);
       busy = false;
