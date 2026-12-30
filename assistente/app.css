@@ -322,3 +322,46 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:1em;pad
 .all-apps{max-width:640px;margin:0 auto;padding:6px 14px 0}
 .all-apps a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px;border-radius:12px;background:var(--em-light,#e6f4ef);color:var(--em,#0f5c4d);font-weight:700;text-decoration:none}
 .all-apps a:focus-visible{outline:3px solid #ffb84d;outline-offset:2px}
+
+/* === Piano Completo, Gratis/Base, Semaforo Truffe, Buongiorno, SOS, Modalità facile === */
+.home-mode-bar{display:flex;gap:.5rem;justify-content:space-between;align-items:center;margin-bottom:.75rem;flex-wrap:wrap}
+.btn-sos-mini{background:#b91c1c;color:#fff;border:0;font-weight:700}
+.big-sos{background:#fee2e2;border:2px solid #dc2626;color:#7f1d1d}
+.big-scam{background:#fef3c7;border:2px solid #d97706;color:#78350f}
+.big-draft{background:#ede9fe;border:2px solid #7c3aed;color:#4c1d95}
+.big-family{background:#e0f2fe;border:2px solid #0284c7;color:#0c4a6e}
+.big-plans{background:#ecfdf5;border:2px solid #0f5c4d;color:#064e3b}
+.buongiorno-card{background:#f0fdf4;border:2px solid #16a34a}
+.buongiorno-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.5rem}
+.buongiorno-head h2{margin:0}
+.semaforo{font-size:1.2rem;font-weight:800;padding:1rem;border-radius:14px;text-align:center;margin-bottom:.75rem}
+.semaforo-green{background:#dcfce7;color:#14532d;border:2px solid #16a34a}
+.semaforo-yellow{background:#fef9c3;color:#713f12;border:2px solid #ca8a04}
+.semaforo-red{background:#fee2e2;color:#7f1d1d;border:2px solid #dc2626}
+.btn-wa{background:#15803d;color:#fff;border:0;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:.4rem}
+.easy-panel{display:flex;flex-direction:column;gap:1rem;margin:1rem 0}
+.easy-btn{display:flex;align-items:center;gap:1rem;width:100%;padding:1.5rem 1.25rem;border-radius:20px;border:3px solid transparent;font-size:1.45rem;font-weight:800;text-align:left;cursor:pointer}
+.easy-btn span{font-size:2rem;line-height:1}
+.easy-btn-1{background:#ecfdf5;border-color:#0f5c4d;color:#064e3b}
+.easy-btn-2{background:#fef3c7;border-color:#d97706;color:#78350f}
+.easy-btn-3{background:#e0f2fe;border-color:#0284c7;color:#0c4a6e}
+.easy-btn-sos{background:#fee2e2;border-color:#dc2626;color:#7f1d1d}
+html.easy-mode body{font-size:1.22rem}
+html.easy-mode h1{font-size:1.95rem}
+.multi-thumbs{display:flex;gap:.5rem;margin-top:.75rem;flex-wrap:wrap}
+.multi-thumb{width:76px;height:76px;object-fit:cover;border-radius:10px;border:2px solid #cbd5e1}
+.sos-contact{padding:.75rem;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:.6rem;background:#fff}
+.sos-actions{display:flex;gap:.5rem;margin-top:.5rem;flex-wrap:wrap}
+.sos-actions .btn{flex:1 1 130px}
+.plan-grid{display:flex;flex-direction:column;gap:1rem;margin-bottom:1rem}
+.plan-card{position:relative}
+.plan-card-featured{border:3px solid #0f5c4d;background:#f0fdf4}
+.plan-tag{display:inline-block;font-size:.82rem;font-weight:700;padding:.2rem .6rem;border-radius:999px;background:#e2e8f0;color:#1e293b;margin-bottom:.35rem}
+.plan-tag-best{background:#0f5c4d;color:#fff}
+.plan-price{font-size:1.75rem;font-weight:800;margin:.2rem 0 .75rem}
+.plan-price span{font-size:1rem;font-weight:500;color:#475569}
+.usage-row{display:flex;justify-content:space-between;gap:.5rem;font-size:.95rem;margin-top:.5rem}
+.usage-bar{height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:.25rem 0 .5rem}
+.usage-bar span{display:block;height:100%;background:#0f5c4d;border-radius:999px}
+.invite-code{background:#ecfdf5;border:1px dashed #0f5c4d;padding:.6rem .75rem;border-radius:10px;font-size:1.05rem}
+.draft-subject{font-weight:700;background:#f8fafc;padding:.6rem .75rem;border-radius:10px;border:1px solid #cbd5e1}
