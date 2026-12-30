@@ -784,7 +784,7 @@
       ricaricaBalance.querySelector('strong').textContent = 'Messaggi della Ricarica rimasti: ' + ricaricaCredits.toLocaleString('it-IT');
     }
     var compagniaBadge = $('plan-compagnia-status');
-    if (compagniaBadge) compagniaBadge.textContent = planState.chat && planState.chat.addon ? 'Attivo' : 'In arrivo';
+    if (compagniaBadge) compagniaBadge.textContent = planState.chat && planState.chat.addon ? 'Attivo' : 'Acquisto sospeso per ora';
     renderSalesControls();
 
     var voiceChk = $('opt-natural-voice');

@@ -14,7 +14,7 @@
 <link rel="icon" href="/assistente/icons/favicon-64.png" type="image/png" />
 <link rel="apple-touch-icon" href="/assistente/icons/apple-touch-icon.png" />
 <link rel="manifest" href="/assistente/manifest.webmanifest" />
-<link rel="stylesheet" href="/assistente/app.css?v=1.1.5" />
+<link rel="stylesheet" href="/assistente/app.css?v=1.1.6" />
 </head>
 <body>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
@@ -281,7 +281,7 @@
     <div id="chat-log" class="chat-log" aria-live="polite"></div>
     <div id="chat-limit" class="card" role="status" aria-live="polite" hidden>
       <p id="chat-limit-text"></p>
-      <button type="button" class="btn btn-primary btn-block" id="chat-limit-topup" disabled>Ricarica 2,50 € — In arrivo</button>
+      <button type="button" class="btn btn-primary btn-block" id="chat-limit-topup" disabled>Ricarica sospesa per ora</button>
       <button type="button" class="btn btn-secondary btn-block" id="chat-limit-plans" data-go="piani">Vedi il Pacchetto Compagnia</button>
     </div>
     <div id="chat-help-mode" class="muted" hidden>
@@ -757,7 +757,7 @@
   <section id="screen-piani" class="screen" hidden aria-labelledby="piani-title">
     <button type="button" class="back" data-go="home">← Indietro</button>
     <h1 id="piani-title">Piani Altravì</h1>
-    <p class="lead">Oggi puoi usare Altravì gratis. I piani Base e Completo sono in arrivo.</p>
+    <p class="lead">Per ora gli acquisti sono sospesi a causa di un problema del servizio. Puoi continuare a usare Altravì gratis.</p>
 
     <div id="plan-current-box" class="card" aria-live="polite"></div>
 
@@ -786,7 +786,7 @@
           <li>Fino a 3 foto per documento · 1 persona</li>
           <li>Voce gratuita del telefono</li>
         </ul>
-        <p class="plan-soon">In arrivo</p>
+        <p class="plan-soon">Acquisto sospeso per ora</p>
       </article>
 
       <article class="card plan-card plan-card-featured">
@@ -802,7 +802,7 @@
           <li><strong>Fino a 2 persone</strong> sullo stesso abbonamento</li>
           <li>Promemoria e riepilogo per i familiari su WhatsApp, con messaggio già pronto da mandare dal tuo telefono (gratis)</li>
         </ul>
-        <p class="plan-soon">In arrivo</p>
+        <p class="plan-soon">Acquisto sospeso per ora</p>
       </article>
     </div>
 
@@ -812,7 +812,7 @@
       <p class="plan-price">4,90 € <span>/ mese</span></p>
       <p>100 messaggi in più al giorno per la Chiacchierata. Si aggiunge allo stesso pagamento mensile del tuo piano.</p>
       <p class="muted">Con Base hai 115 messaggi al giorno. Con Completo hai 130 messaggi al giorno. Il conto riparte ogni giorno a mezzanotte.</p>
-      <p class="plan-soon" id="plan-compagnia-status">In arrivo</p>
+      <p class="plan-soon" id="plan-compagnia-status">Acquisto sospeso per ora</p>
     </article>
 
     <article class="card plan-card" id="plan-ricarica">
@@ -821,11 +821,11 @@
       <p class="plan-price">2,50 € <span>una sola volta</span></p>
       <p>1.000 messaggi in più per la Chiacchierata. Non c'è nessun rinnovo e i messaggi non scadono a fine mese. Si usano solo dopo quelli inclusi ogni giorno.</p>
       <p id="plan-ricarica-balance"><strong>Messaggi della Ricarica rimasti: 0</strong></p>
-      <button type="button" class="btn btn-primary btn-block" id="btn-ricarica" disabled>Ricarica 2,50 € — In arrivo</button>
+      <button type="button" class="btn btn-primary btn-block" id="btn-ricarica" disabled>Ricarica sospesa per ora</button>
     </article>
 
     <p class="form-msg" id="plan-checkout-msg" role="status" hidden></p>
-    <p class="privacy">Per ora usi Altravì gratis. I piani Base e Completo non si possono ancora comprare: arriveranno più avanti.</p>
+    <p class="privacy">Potrai comprare di nuovo i piani, il Pacchetto Compagnia e la Ricarica quando il servizio funzionerà. Per ora non viene addebitato nulla.</p>
 
     <div class="card">
       <h2>Promemoria e riepilogo WhatsApp</h2>
@@ -926,8 +926,8 @@
   </div>
 </dialog>
 
-<script src="/assistente/engine.js?v=1.1.5"></script>
-<script src="/assistente/app.js?v=1.1.5"></script>
-<script src="/assistente/completo.js?v=1.1.5"></script>
+<script src="/assistente/engine.js?v=1.1.6"></script>
+<script src="/assistente/app.js?v=1.1.6"></script>
+<script src="/assistente/completo.js?v=1.1.6"></script>
 </body>
 </html>
