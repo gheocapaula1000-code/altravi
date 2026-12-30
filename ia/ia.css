@@ -121,3 +121,4 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 .voice-native input{width:20px;height:20px;accent-color:var(--em);flex-shrink:0}
 .voice-status{flex-basis:100%;margin:0;font-size:14px;color:var(--em-dark)}
 .azioni{flex-wrap:wrap}
+.voice-blocked{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));z-index:35;background:var(--em);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18)}

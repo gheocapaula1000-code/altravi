@@ -3,7 +3,7 @@
   'use strict';
   var API = ((window.__ALTRAVIA_API) || 'https://jpunnzgixcghuydstdlt.supabase.co/functions/v1/altravi-ia').replace(/\/ask$/, '') + '/voice';
   var MAX = 1200;
-  var enabled = false;
+  var enabled = true;
   var native = false;
   var ctx = null;
   var htmlAudio = null;
@@ -16,6 +16,7 @@
   var status = document.getElementById('voice-status');
 
   try { native = localStorage.getItem('altravia_voice_native') === '1'; } catch (_) {}
+  try { enabled = localStorage.getItem('altravia_voice_enabled') !== '0'; } catch (_) {}
   if (nativeToggle) nativeToggle.checked = native;
 
   function device() {
@@ -159,19 +160,80 @@
     return item.promise;
   }
 
+  var blockedBtn = document.getElementById('voice-blocked');
+  var blockedRetry = null;
+  function showBlocked(retry) {
+    blockedRetry = retry;
+    if (blockedBtn) blockedBtn.hidden = false;
+  }
+  function hideBlocked(retry) {
+    if (retry && blockedRetry !== retry) return;
+    blockedRetry = null;
+    if (blockedBtn) blockedBtn.hidden = true;
+  }
+  if (blockedBtn) blockedBtn.addEventListener('click', function () {
+    if (ctx) unlock();
+    if (blockedRetry) blockedRetry();
+  });
+
   async function play(s, audio) {
     if (s.stopped || current !== s) return;
     if (ctx) {
-      if (ctx.state !== 'running') { try { await ctx.resume(); } catch (_) {} }
-      if (s.stopped || current !== s) return;
       await new Promise(function (resolve) {
-        var src = ctx.createBufferSource();
+        var c = ctx;
+        var src = c.createBufferSource();
+        var started = false, ended = false, timer = null;
         s.source = src;
-        s.finishPlay = resolve;
         src.buffer = audio;
-        src.connect(ctx.destination);
-        src.onended = function () { if (s.source === src) s.source = null; s.finishPlay = null; resolve(); };
-        src.start(0);
+        src.connect(c.destination);
+
+        function finish() {
+          if (ended) return;
+          ended = true;
+          clearTimeout(timer);
+          if (c.removeEventListener) c.removeEventListener('statechange', changed);
+          hideBlocked(retry);
+          if (s.source === src) s.source = null;
+          if (s.finishPlay === finish) s.finishPlay = null;
+          resolve();
+        }
+        function start() {
+          if (started || ended || s.stopped || current !== s) return;
+          try {
+            src.start(0);
+            started = true;
+          } catch (_) { showBlocked(retry); return; }
+          clearTimeout(timer);
+          if (c.state === 'running') hideBlocked(retry);
+        }
+        function check() {
+          if (ended || s.stopped || current !== s) return;
+          if (c.state === 'running') {
+            start();
+            if (started) hideBlocked(retry);
+          } else showBlocked(retry);
+        }
+        function changed() {
+          if (ended) return;
+          if (c.state === 'running') check();
+          else if (started) showBlocked(retry);
+        }
+        function retry() {
+          if (ended || s.stopped || current !== s) return;
+          // Avvia subito il suono dentro il tocco della persona, riusando l'audio già ricevuto.
+          start();
+          clearTimeout(timer);
+          timer = setTimeout(check, 250);
+        }
+        s.finishPlay = finish;
+        src.onended = finish;
+        if (c.addEventListener) c.addEventListener('statechange', changed);
+        if (c.state === 'running') { start(); return; }
+        timer = setTimeout(check, 200);
+        try {
+          var p = c.resume();
+          if (p && p.catch) p.catch(check);
+        } catch (_) { check(); }
       });
       return;
     }
@@ -179,12 +241,29 @@
       if (!htmlAudio) { htmlAudio = new Audio(); htmlAudio.setAttribute('playsinline', ''); }
       s.url = URL.createObjectURL(new Blob([audio.buffer], { type: 'audio/mpeg' }));
       htmlAudio.src = s.url;
-      var done = function () { if (s.url) URL.revokeObjectURL(s.url); s.url = null; s.finishPlay = null; resolve(); };
+      var done = function () { hideBlocked(retry); if (s.url) URL.revokeObjectURL(s.url); s.url = null; s.finishPlay = null; resolve(); };
+      var retry = function () {
+        if (s.stopped || current !== s) return;
+        attempt();
+      };
+      var attempt = function () {
+        try {
+          var p = htmlAudio.play();
+          if (p && p.then) p.then(function () { hideBlocked(retry); }, function (e) {
+            if (s.stopped || current !== s) return;
+            if (e && /notallowed/i.test(String(e.name))) showBlocked(retry);
+            else { hideBlocked(retry); s.finishPlay = null; reject(e); }
+          });
+          else hideBlocked(retry);
+        } catch (e) {
+          if (e && /notallowed/i.test(String(e.name))) showBlocked(retry);
+          else { hideBlocked(retry); s.finishPlay = null; reject(e); }
+        }
+      };
       s.finishPlay = done;
       htmlAudio.onended = done;
       htmlAudio.onerror = function () { done(); };
-      var p = htmlAudio.play();
-      if (p && p.catch) p.catch(function (e) { s.finishPlay = null; reject(e); });
+      attempt();
     });
   }
 
@@ -356,10 +435,30 @@
 
   if (toggle) toggle.addEventListener('click', function () {
     enabled = !enabled;
+    try { localStorage.setItem('altravia_voice_enabled', enabled ? '1' : '0'); } catch (_) {}
     update();
     if (enabled) { unlock(); turnOn(); }
     else { stop(); say(''); }
   });
+  // Sblocca l'audio durante il tocco o il tasto Invio, prima di qualsiasi attesa.
+  var composer = document.getElementById('composer');
+  function unlockForSend(e) {
+    if (!enabled || !composer) return;
+    var input = document.getElementById('msg');
+    var send = document.getElementById('btn-send');
+    if (!input || !input.value.trim() || (send && send.disabled)) return;
+    if (e.type === 'keydown') {
+      if (e.target !== input || (e.key !== 'Enter' && e.keyCode !== 13) || e.shiftKey || e.isComposing) return;
+    }
+    unlock();
+  }
+  if (composer) {
+    composer.addEventListener('submit', unlockForSend, true);
+    composer.addEventListener('keydown', unlockForSend, true);
+    var sendButton = document.getElementById('btn-send');
+    if (sendButton) sendButton.addEventListener('click', unlockForSend, true);
+  }
+
   if (nativeToggle) nativeToggle.addEventListener('change', function () {
     native = !!nativeToggle.checked;
     try { localStorage.setItem('altravia_voice_native', native ? '1' : '0'); } catch (_) {}
