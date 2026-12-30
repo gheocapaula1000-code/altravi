@@ -3,7 +3,7 @@
   'use strict';
   var E = window.assistantEngine;
   var $ = function (id) { return document.getElementById(id); };
-  var APP_VERSION = '1.1.4';
+  var APP_VERSION = '1.1.5';
 
   // ---------------- impostazioni (solo sul telefono) ----------------
   var KEY = 'altravi-assistente-impostazioni';
@@ -252,9 +252,21 @@
     }
   }
 
+  // Il nome del marchio si pronuncia con l'accento sull'ultima vocale: Altra-vì.
+  // Solo il testo parlato cambia; domini e indirizzi restano come sono.
+  function pronounceBrand(text, phoneVoice) {
+    return String(text || '').replace(/(^|[^A-Za-zÀ-ÿ])(Altrav[iì])(?![A-Za-zÀ-ÿ])/gi, function (allMatch, prefix, word, offset, all) {
+      var start = offset + prefix.length;
+      var before = all.slice(Math.max(0, start - 12), start).toLowerCase();
+      var after = all.slice(start + word.length, start + word.length + 8).toLowerCase();
+      if (/https?:\/\/$/.test(before) || /[/.]$/.test(before) || /^\.(com|it|app)\b/.test(after) || /^\//.test(after)) return prefix + word;
+      return prefix + (phoneVoice ? 'Altra-vì' : 'Altravì');
+    });
+  }
+
   function speak(text, automatic) {
     if (!text) return;
-    var cleanForVoice = String(text).trim().replace(/^(?:ti aiuto volentieri[.!…,:;]*\s*)+/i, '').trim();
+    var cleanForVoice = pronounceBrand(String(text).trim().replace(/^(?:ti aiuto volentieri[.!…,:;]*\s*)+/i, '').trim(), false);
     if (!cleanForVoice) return;
     if (window.__altraviNaturalVoice && window.__altraviNaturalVoice.isActive()) {
       currentSpeech = cleanForVoice;
@@ -265,7 +277,7 @@
   }
   function speakPhoneOnly(text, automatic) {
     if (!synth || !text) return;
-    var value = String(text).trim();
+    var value = pronounceBrand(String(text).trim(), true);
     // Mai leggere ad alta voce l'apertura generica «Ti aiuto volentieri».
     value = value.replace(/^(?:ti aiuto volentieri[.!…,:;]*\s*)+/i, '').trim();
     if (!value) return;
