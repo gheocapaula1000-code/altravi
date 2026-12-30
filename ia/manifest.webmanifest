@@ -1,0 +1,39 @@
+{
+  "name": "Altravì",
+  "short_name": "Altravì",
+  "description": "Altravì è un'intelligenza artificiale che prepara la risposta, la ricontrolla e ti dice quanto è sicura. In italiano semplice, dal telefono.",
+  "start_url": "/ia/",
+  "scope": "/ia/",
+  "id": "/ia/",
+  "display": "standalone",
+  "background_color": "#0c0c0c",
+  "theme_color": "#0c0c0c",
+  "lang": "it",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "/ia/icons/AltraV_AI_icona-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/ia/icons/AltraV_AI_icona-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/ia/icons/AltraV_AI_icona-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/ia/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -6,16 +6,34 @@
 <meta name="robots" content="noindex, nofollow" />
 <title>Altravì — l'intelligenza artificiale che si ricontrolla prima di risponderti</title>
 <meta name="description" content="Altravì è un'intelligenza artificiale che prepara la risposta, la ricontrolla e ti dice quanto è sicura. In italiano semplice, dal telefono." />
-<meta name="theme-color" content="#0f5c4d" />
+<meta name="theme-color" content="#0c0c0c" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Altravì" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="manifest" href="/ia/manifest.webmanifest" />
+<script>
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    window.__altraviIaEarlyInstall = e;
+  });
+</script>
 <link rel="icon" href="/ia/icons/favicon.ico" sizes="any" />
 <link rel="icon" href="/ia/icons/AltraV_AI_icona-32.png" type="image/png" sizes="32x32" />
 <link rel="icon" href="/ia/icons/AltraV_AI_icona-16.png" type="image/png" sizes="16x16" />
 <link rel="apple-touch-icon" href="/ia/icons/AltraV_AI_icona-180.png" sizes="180x180" />
-<link rel="stylesheet" href="/ia/ia.css?v=0.1.1" />
+<link rel="stylesheet" href="/ia/ia.css?v=0.1.2" />
+<link rel="stylesheet" href="/ia/pwa.css?v=0.1.2" />
 </head>
 <body>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
 
+<div id="ptr" aria-hidden="true"><span class="spin"></span><span class="ptr-label">Trascina verso il basso per aggiornare</span></div>
+
+<div id="upd" class="banner banner-upd" role="status" hidden>
+  <span>Nuova versione disponibile</span>
+  <button type="button" id="upd-btn" class="btn btn-light btn-sm">Aggiorna ora</button>
+</div>
 <header class="top">
   <a class="brand" href="/ia/" aria-label="Altravì — torna all'inizio">
     <img src="/ia/icons/AltraV_AI_icona-192.png" alt="" width="40" height="40" />
@@ -32,6 +50,20 @@
 </nav>
 
 <main id="contenuto">
+  <!-- INSTALLAZIONE -->
+  <section id="install" class="install card" hidden aria-live="polite">
+    <div id="install-android" hidden>
+      <p class="install-title">📲 Installa Altravì sul telefono</p>
+      <p class="muted">Un tocco e trovi l'icona Altravì sulla schermata principale.</p>
+      <button type="button" class="btn btn-primary btn-block" id="btn-install">Installa Altravì sul telefono</button>
+    </div>
+    <div id="install-ios" hidden>
+      <p class="install-title">📲 Metti Altravì sulla schermata Home</p>
+      <ol class="steps-mini"><li>Tocca <strong>Condividi</strong> <span aria-hidden="true">􀈂</span>(il quadrato con la freccia in su).</li><li>Tocca <strong>Aggiungi alla schermata Home</strong>.</li></ol>
+    </div>
+    <button type="button" class="link-btn" id="install-close">Non adesso</button>
+  </section>
+
   <section id="intro" class="intro">
     <h1>Ciao, sono Altravì</h1>
     <p class="lead">Fai una domanda. Prima di risponderti preparo la risposta, la ricontrollo e ti dico quanto è sicura.</p>
@@ -150,6 +182,7 @@
 
 <div id="doc-banner" class="doc-banner" hidden><span id="doc-banner-text"></span> <button type="button" class="link-btn" id="doc-banner-clear">Togli</button></div>
 
+<script src="/ia/pwa.js?v=0.1.2"></script>
 <script src="/ia/ia.js?v=0.1.1"></script>
 </body>
 </html>
