@@ -83,7 +83,7 @@
 
   function safeUrl(u) { return /^https?:\/\//i.test(String(u || '')); }
 
-  function addBot(data) {
+  function addBot(data, question) {
     var d = document.createElement('div');
     d.className = 'msg bot';
     var level = ['alta', 'media', 'bassa'].indexOf(data.confidence) >= 0 ? data.confidence : 'media';
@@ -101,7 +101,7 @@
         return '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.title || s.url) + '</a></li>';
       }).join('') + '</ul></details>';
     }
-    html += '<div class="azioni"><button type="button" class="copia">Copia la risposta</button></div>';
+    html += '<div class="azioni"><button type="button" class="copia">Copia la risposta</button><button type="button" class="ascolta">🔊 Ascolta</button></div>';
     d.innerHTML = html;
     d.querySelector('.copia').addEventListener('click', function (e) {
       var b = e.currentTarget;
@@ -110,6 +110,21 @@
         navigator.clipboard.writeText(text).then(function () { b.textContent = 'Copiata'; setTimeout(function () { b.textContent = 'Copia la risposta'; }, 1500); }, function () {});
       }
     });
+    var listen = d.querySelector('.ascolta');
+    listen.addEventListener('click', function () {
+      if (!window.AltraviaVoice) return;
+      Array.prototype.forEach.call(document.querySelectorAll('.ascolta'), function (b) {
+        if (b !== listen) b.textContent = '🔊 Ascolta';
+      });
+      if (listen.textContent === '⏹ Ferma') {
+        window.AltraviaVoice.stop();
+        listen.textContent = '🔊 Ascolta';
+      } else {
+        window.AltraviaVoice.read(data.reply || '', question || '');
+        listen.textContent = '⏹ Ferma';
+      }
+    });
+    d._listen = listen;
     chat.appendChild(d);
     scrollDown();
   }
@@ -140,6 +155,8 @@
     text = String(text || '').trim();
     if (!text) { input.focus(); return; }
     busy = true;
+    var V = window.AltraviaVoice;
+    var vs = V ? V.begin(text) : null;
     send.disabled = true;
     examples.hidden = true;
     btnNew.hidden = false;
@@ -153,24 +170,82 @@
       var res = await fetch(API, {
         method: 'POST',
         headers: Object.assign({ 'Content-Type': 'application/json' }, session && session.access_token ? { Authorization: 'Bearer ' + session.access_token } : {}),
-        body: JSON.stringify({ message: text, history: history.slice(-6), deviceId: deviceId(), conversationId: conversationId, documentId: activeDoc ? activeDoc.id : undefined }),
+        body: JSON.stringify({ message: text, history: history.slice(-6), deviceId: deviceId(), conversationId: conversationId, documentId: activeDoc ? activeDoc.id : undefined, stream: true }),
         signal: ctrl.signal
       });
       var data = null;
-      try { data = await res.json(); } catch (_) { data = null; }
+      var shown = '';
+      var streaming = res.ok && /text\/event-stream/i.test(res.headers.get('content-type') || '') && res.body && res.body.getReader;
+      if (streaming) {
+        var liveEl = null;
+        var showLive = function () {
+          if (!liveEl) {
+            w.stop(); w.el.remove();
+            liveEl = document.createElement('div');
+            liveEl.className = 'msg bot';
+            chat.appendChild(liveEl);
+          }
+          liveEl.innerHTML = renderText(shown);
+        };
+        var handleEvent = function (block) {
+          var event = 'message', lines = [];
+          block.split(/\r?\n/).forEach(function (line) {
+            if (line.indexOf('event:') === 0) event = line.slice(6).trim();
+            else if (line.indexOf('data:') === 0) lines.push(line.slice(5).replace(/^ /, ''));
+          });
+          if (!lines.length) return;
+          var d;
+          try { d = JSON.parse(lines.join('\n')); } catch (_) { return; }
+          if (event === 'delta' && d.text) {
+            shown += d.text; showLive();
+            if (V) V.append(vs, d.text);
+          } else if (event === 'replace' && typeof d.text === 'string') {
+            shown = d.text; showLive();
+            if (V) V.correct(vs, d.text);
+          } else if (event === 'done' || event === 'error') {
+            data = d;
+          }
+        };
+        var reader = res.body.getReader();
+        var decoder = new TextDecoder();
+        var buffer = '';
+        try {
+          while (true) {
+            var chunk = await reader.read();
+            if (chunk.done) break;
+            buffer += decoder.decode(chunk.value, { stream: true });
+            var sep;
+            while ((sep = /\r?\n\r?\n/.exec(buffer)) !== null) {
+              var block = buffer.slice(0, sep.index);
+              buffer = buffer.slice(sep.index + sep[0].length);
+              handleEvent(block);
+            }
+          }
+          buffer += decoder.decode();
+          if (buffer.trim()) handleEvent(buffer);
+        } finally {
+          if (liveEl) liveEl.remove();
+        }
+      } else {
+        try { data = await res.json(); } catch (_) { data = null; }
+      }
       w.stop();
       w.el.remove();
       if (res.ok && data && data.ok && data.reply) {
-        addBot(data);
+        if (V) V.finish(vs, data.reply);
+        addBot(data, text);
         history.push({ role: 'user', text: text });
         history.push({ role: 'assistant', text: data.reply });
         if (data.conversationId) conversationId = data.conversationId;
       } else if (res.status === 404) {
+        if (V) V.fail(vs);
         addError('Altravì non è ancora attiva. Riprova più tardi.');
       } else {
+        if (V) V.fail(vs);
         addError((data && data.error && data.error.message) || 'Altravì non riesce a rispondere in questo momento. Riprova tra qualche minuto.');
       }
     } catch (err) {
+      if (V) V.fail(vs);
       w.stop();
       w.el.remove();
       addError(err && err.name === 'AbortError' ? 'Altravì ci sta mettendo troppo tempo. Riprova tra poco.' : (navigator.onLine === false ? 'Non riesco a collegarmi ad Altravì. Controlla la connessione e riprova.' : 'Altravì non è disponibile in questo momento. Riprova più tardi.'));
@@ -364,6 +439,7 @@
   });
 
   btnNew.addEventListener('click', function () {
+    if (window.AltraviaVoice) window.AltraviaVoice.reset();
     chat.innerHTML = '';
     history = [];
     conversationId = null;

@@ -1,0 +1,382 @@
+/* Altravì — legge le risposte frase per frase, solo se la voce è attiva. */
+(function () {
+  'use strict';
+  var API = ((window.__ALTRAVIA_API) || 'https://jpunnzgixcghuydstdlt.supabase.co/functions/v1/altravi-ia').replace(/\/ask$/, '') + '/voice';
+  var MAX = 1200;
+  var enabled = false;
+  var native = false;
+  var ctx = null;
+  var htmlAudio = null;
+  var current = null;
+  // Solo nella memoria di questa pagina: riascoltare non consuma altro credito.
+  var replay = new Map();
+  var latest = null;
+  var toggle = document.getElementById('btn-voice');
+  var nativeToggle = document.getElementById('voice-native');
+  var status = document.getElementById('voice-status');
+
+  try { native = localStorage.getItem('altravia_voice_native') === '1'; } catch (_) {}
+  if (nativeToggle) nativeToggle.checked = native;
+
+  function device() {
+    try { return localStorage.getItem('altravia_device') || ''; } catch (_) { return ''; }
+  }
+  function id() {
+    return 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  }
+  function say(text) { if (status) { status.textContent = text || ''; status.hidden = !text; } }
+  function norm(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
+
+  function unlock() {
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    } catch (_) {}
+    try {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (C) {
+        if (!ctx || ctx.state === 'closed') ctx = new C();
+        if (ctx.state !== 'running') { var p = ctx.resume(); if (p && p.catch) p.catch(function () {}); }
+        var b = ctx.createBuffer(1, 1, 22050);
+        var src = ctx.createBufferSource();
+        src.buffer = b; src.connect(ctx.destination); src.start(0);
+        return;
+      }
+    } catch (_) { ctx = null; }
+    try {
+      if (!htmlAudio) { htmlAudio = new Audio(); htmlAudio.setAttribute('playsinline', ''); }
+      htmlAudio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAABAAEA';
+      var q = htmlAudio.play(); if (q && q.catch) q.catch(function () {});
+    } catch (_) {}
+  }
+
+  function clean(s) {
+    return norm(String(s || '')
+      .replace(/https?:\/\/\S+/gi, ' ')
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+      .replace(/^\s*(?:[-*•]|\d+[.)])\s+/gm, '')
+      .replace(/[#*_~`>|]/g, ' ')
+      .replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, ' '));
+  }
+
+  // Divide solo dopo una frase completa. I decimali e gli elenchi numerati non si spezzano.
+  function take(buffer, flush) {
+    var out = [];
+    var start = 0;
+    var re = /[.!?…]+[»”"')\]]*(?=\s)|\n+/g;
+    var m;
+    while ((m = re.exec(buffer)) !== null) {
+      var end = m.index + m[0].length;
+      var part = buffer.slice(start, end);
+      if (/^\s*\d+[.)]\s*$/.test(part)) continue;
+      if (/\b(?:es|ecc|sig|sig\.ra|dott|dott\.ssa|art|pag|n|p)\.\s*$/i.test(part.trim()) && !flush) continue;
+      if (part.trim()) out.push(part.trim());
+      start = end;
+    }
+    var rest = buffer.slice(start);
+    // Una frase che finisce qui può partire subito, senza aspettare la parola successiva.
+    if (!flush && /[A-Za-zÀ-ÿ]{2,}[.!?]+[»”"']?$/.test(rest.trim()) &&
+        !/\b(?:ecc|sig|dott|art|pag|sigg|cfr|prof)\.$/i.test(rest.trim())) {
+      out.push(rest.trim()); rest = '';
+    }
+    if (flush && rest.trim()) { out.push(rest.trim()); rest = ''; }
+    return { parts: out, rest: rest };
+  }
+
+  function stopPlayback(s) {
+    if (!s) return;
+    clearButtonState();
+    s.stopped = true;
+    s.ctrl.abort();
+    if (s.source) { try { s.source.onended = null; s.source.stop(); } catch (_) {} s.source = null; }
+    if (s.url) { try { htmlAudio.pause(); } catch (_) {} URL.revokeObjectURL(s.url); s.url = null; }
+    if (s.finishPlay) { var f = s.finishPlay; s.finishPlay = null; f(); }
+  }
+  function stop() {
+    stopPlayback(current);
+    current = null;
+  }
+
+  function create(question, manual) {
+    stop();
+    clearButtons();
+    say('');
+    var s = {
+      id: id(), question: question || '', pending: '', text: '', queue: [], chars: 0,
+      playing: false, stopped: false, ctrl: new AbortController(), limited: false,
+      manual: !!manual, active: enabled || !!manual, native: native, budget: { chars: 0 }
+    };
+    current = s;
+    if (!manual) latest = s;
+    return s;
+  }
+
+  function decode(b64) {
+    var bin = atob(b64);
+    var a = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+    return a.buffer;
+  }
+
+  function fetchItem(s, item) {
+    if (item.promise) return item.promise;
+    var cacheKey = JSON.stringify([item.text, !!s.native, s.question]);
+    if (replay.has(cacheKey)) {
+      item.promise = Promise.resolve().then(function () {
+        var buf = decode(replay.get(cacheKey));
+        if (ctx) return new Promise(function (resolve, reject) { ctx.decodeAudioData(buf, resolve, reject); });
+        return { buffer: buf };
+      });
+      item.promise.catch(function () {});
+      return item.promise;
+    }
+    var headers = { 'Content-Type': 'application/json' };
+    try {
+      var session = JSON.parse(localStorage.getItem('altravia_session') || 'null');
+      if (session && session.access_token) headers.Authorization = 'Bearer ' + session.access_token;
+    } catch (_) {}
+    item.promise = fetch(API, {
+      method: 'POST',
+      headers: headers,
+      keepalive: false,
+      body: JSON.stringify({ text: item.text, enabled: true, answerId: s.id, deviceId: device(), native: s.native, question: s.question.slice(0, 500) }),
+      signal: s.ctrl.signal
+    }).then(async function (res) {
+      var d = null;
+      try { d = await res.json(); } catch (_) {}
+      if (!res.ok || !d || !d.ok || !d.audio) {
+        var e = new Error((d && d.error && d.error.message) || (res.status === 404
+          ? 'La voce non è ancora attiva. Puoi continuare a leggere le risposte.'
+          : 'La voce non funziona in questo momento. Puoi continuare a leggere la risposta.'));
+        throw e;
+      }
+      replay.set(cacheKey, d.audio);
+      if (replay.size > 30) replay.delete(replay.keys().next().value);
+      var buf = decode(d.audio);
+      if (ctx) return await new Promise(function (resolve, reject) { ctx.decodeAudioData(buf, resolve, reject); });
+      return { buffer: buf };
+    });
+    item.promise.catch(function () {});
+    return item.promise;
+  }
+
+  async function play(s, audio) {
+    if (s.stopped || current !== s) return;
+    if (ctx) {
+      if (ctx.state !== 'running') { try { await ctx.resume(); } catch (_) {} }
+      if (s.stopped || current !== s) return;
+      await new Promise(function (resolve) {
+        var src = ctx.createBufferSource();
+        s.source = src;
+        s.finishPlay = resolve;
+        src.buffer = audio;
+        src.connect(ctx.destination);
+        src.onended = function () { if (s.source === src) s.source = null; s.finishPlay = null; resolve(); };
+        src.start(0);
+      });
+      return;
+    }
+    await new Promise(function (resolve, reject) {
+      if (!htmlAudio) { htmlAudio = new Audio(); htmlAudio.setAttribute('playsinline', ''); }
+      s.url = URL.createObjectURL(new Blob([audio.buffer], { type: 'audio/mpeg' }));
+      htmlAudio.src = s.url;
+      var done = function () { if (s.url) URL.revokeObjectURL(s.url); s.url = null; s.finishPlay = null; resolve(); };
+      s.finishPlay = done;
+      htmlAudio.onended = done;
+      htmlAudio.onerror = function () { done(); };
+      var p = htmlAudio.play();
+      if (p && p.catch) p.catch(function (e) { s.finishPlay = null; reject(e); });
+    });
+  }
+
+  async function pump(s) {
+    if (s.playing || s.stopped || current !== s) return;
+    s.playing = true;
+    try {
+      while (!s.stopped && current === s && s.queue.length) {
+        var item = s.queue.shift();
+        var p = fetchItem(s, item);
+        if (s.queue.length) fetchItem(s, s.queue[0]);
+        var playing = false;
+        // Quando arriva la frase successiva mentre parla, preparala in anticipo.
+        var audio = await p;
+        if (s.stopped || current !== s) break;
+        s.speaking = true;
+        playing = true;
+        await play(s, audio);
+        s.speaking = false;
+      }
+    } catch (e) {
+      if (!s.stopped && current === s) {
+    say((e && e.message && !/abort/i.test(e.message)) ? e.message : '');
+        if (e && (e.name === 'TypeError' || e.name === 'EncodingError')) say('La voce non funziona in questo momento. Puoi continuare a leggere la risposta.');
+        if (e && /not allowed|notallowed/i.test(String(e.name) + String(e.message))) say('Tocca «Ascolta» sotto la risposta per sentire la voce.');
+        s.queue = [];
+        s.blocked = true;
+        s.active = false;
+      }
+    } finally {
+      if (current === s) clearButtons();
+      s.playing = false;
+      s.speaking = false;
+    }
+  }
+
+  function pieces(text) {
+    var out = [];
+    while (text.length > 500) {
+      var cut = text.lastIndexOf(' ', 500);
+      if (cut < 100) cut = 500;
+      out.push(text.slice(0, cut).trim());
+      text = text.slice(cut).trim();
+    }
+    if (text) out.push(text);
+    return out;
+  }
+
+  function enqueue(s, sentence) {
+    if (!s || !s.active || s.stopped || current !== s || s.limited) return;
+    var t = clean(sentence);
+    if (!t || !/[\p{L}\p{N}]/u.test(t)) return;
+    var list = pieces(t);
+    for (var i = 0; i < list.length; i++) {
+      var x = list[i];
+      if (s.budget.chars + x.length > MAX) {
+        s.limited = true;
+        say('Leggo solo l\'inizio delle risposte lunghe. Il resto puoi leggerlo sullo schermo.');
+        break;
+      }
+      s.budget.chars += x.length;
+      s.queue.push({ text: x });
+    }
+    if (s.playing && s.speaking && s.queue.length === 1) fetchItem(s, s.queue[0]);
+    pump(s);
+  }
+
+  function append(s, chunk) {
+    if (!s) return;
+    s.text += String(chunk || '');
+    s.pending += String(chunk || '');
+    var r = take(s.pending, false);
+    s.pending = r.rest;
+    r.parts.forEach(function (p) { enqueue(s, p); });
+  }
+
+  function sameSpeech(a, b) { return clean(a) === clean(b); }
+
+  function finish(s, full) {
+    if (!s) return;
+    var text = typeof full === 'string' ? full : s.text;
+    var same = sameSpeech(text, s.text);
+    s.finalText = text;
+    if (same) {
+      if (s.pending.trim()) {
+        var rest = s.pending; s.pending = '';
+        enqueue(s, rest);
+      }
+      s.finished = true;
+      return;
+    }
+    correct(s, text);
+    s.finished = true;
+  }
+
+  function correct(s, text) {
+    if (!s) return;
+    if (sameSpeech(text, s.text)) return;
+    var started = s.budget.chars > 0;
+    s.text = text;
+    s.pending = '';
+    s.corrected = true;
+    if (!s.active || s.stopped || current !== s) return;
+    var budget = s.budget;
+    // Fermare la lettura precedente e leggere la correzione, restando nello stesso limite.
+    stopPlayback(s);
+    var n = {
+      id: s.id, question: s.question, pending: '', text: text, finalText: text, queue: [], chars: 0,
+      playing: false, stopped: false, ctrl: new AbortController(), limited: false,
+      manual: s.manual, active: true, native: s.native, budget: budget, finished: true
+    };
+    current = n;
+    if (latest === s) latest = n;
+    s.next = n;
+    var parts = take(text, true).parts;
+    if (started && parts.length) {
+        var prefix = 'Correggo: ';
+        var low = text.toLowerCase();
+        if (/\b(the|you|this|and)\b/.test(low)) prefix = 'Correction: ';
+        else if (/\b(el|los|las|puedes)\b/.test(low)) prefix = 'Corrección: ';
+        parts[0] = prefix + parts[0];
+      }
+    parts.forEach(function (p) { enqueue(n, p); });
+  }
+
+  function resolve(s) { while (s && s.next) s = s.next; return s; }
+
+  function read(text, question) {
+    unlock();
+    var s = create(question, true);
+    append(s, text || '');
+    finish(s, text || '');
+    return s;
+  }
+
+  function begin(question) {
+    if (enabled) unlock();
+    return create(question, false);
+  }
+
+  function turnOn(question) {
+    // Se la persona attiva la voce durante una risposta, legge la parte non ancora completata
+    // oppure l'ultima risposta, se già terminata.
+    var s = latest;
+    if (s && !s.finished) {
+      var n = create(s.question, false);
+      s.next = n;
+      append(n, s.text);
+      return;
+    }
+    if (s && s.finalText) read(s.finalText, s.question);
+  }
+
+  function clearButtonState() {
+    Array.prototype.forEach.call(document.querySelectorAll('.ascolta'), function (b) { b.textContent = '🔊 Ascolta'; });
+  }
+  function clearButtons() {
+    Array.prototype.forEach.call(document.querySelectorAll('.ascolta'), function (b) { b.textContent = '🔊 Ascolta'; });
+  }
+
+  function update() {
+    if (!toggle) return;
+    toggle.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+    toggle.textContent = enabled ? '🔊 Voce attiva' : '🔇 Voce spenta';
+    toggle.setAttribute('aria-label', enabled ? 'Voce attiva. Tocca per spegnere' : 'Voce spenta. Tocca per attivare');
+  }
+
+  if (toggle) toggle.addEventListener('click', function () {
+    enabled = !enabled;
+    update();
+    if (enabled) { unlock(); turnOn(); }
+    else { stop(); say(''); }
+  });
+  if (nativeToggle) nativeToggle.addEventListener('change', function () {
+    native = !!nativeToggle.checked;
+    try { localStorage.setItem('altravia_voice_native', native ? '1' : '0'); } catch (_) {}
+    if (current) current.native = native;
+  });
+  window.addEventListener('pagehide', stop);
+  update();
+
+  var api = {
+    begin: begin,
+    append: function (s, c) { append(resolve(s), c); },
+    finish: function (s, t) { finish(resolve(s), t); },
+    correct: function (s, t) { correct(resolve(s), t); },
+    read: read,
+    stop: stop,
+    fail: function (s) { s = resolve(s); if (s) { s.finished = true; if (current === s) stop(); } },
+    reset: function () { stop(); latest = null; replay.clear(); say(''); clearButtons(); },
+    isEnabled: function () { return enabled; },
+    split: take
+  };
+  window.AltraviaVoice = api;
+})();

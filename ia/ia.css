@@ -114,3 +114,10 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 
 .file-hidden{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .btn-file{display:block;text-align:center;border:1px dashed var(--em);border-radius:14px;padding:12px;color:var(--em-dark);cursor:pointer;margin-top:10px}
+
+.voice-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0 14px}
+.voice-controls button[aria-pressed="true"]{background:var(--em);color:#fff}
+.voice-native{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}
+.voice-native input{width:20px;height:20px;accent-color:var(--em);flex-shrink:0}
+.voice-status{flex-basis:100%;margin:0;font-size:14px;color:var(--em-dark)}
+.azioni{flex-wrap:wrap}
