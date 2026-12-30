@@ -3,7 +3,7 @@
   'use strict';
   var E = window.assistantEngine;
   var $ = function (id) { return document.getElementById(id); };
-  var APP_VERSION = '1.0.15';
+  var APP_VERSION = '1.1.1';
 
   // ---------------- impostazioni (solo sul telefono) ----------------
   var KEY = 'altravi-assistente-impostazioni';
@@ -253,6 +253,17 @@
   }
 
   function speak(text, automatic) {
+    if (!text) return;
+    var cleanForVoice = String(text).trim().replace(/^(?:ti aiuto volentieri[.!…,:;]*\s*)+/i, '').trim();
+    if (!cleanForVoice) return;
+    if (window.__altraviNaturalVoice && window.__altraviNaturalVoice.isActive()) {
+      currentSpeech = cleanForVoice;
+      window.__altraviNaturalVoice.speak(cleanForVoice, function () { speakPhoneOnly(cleanForVoice, automatic); });
+      return;
+    }
+    speakPhoneOnly(cleanForVoice, automatic);
+  }
+  function speakPhoneOnly(text, automatic) {
     if (!synth || !text) return;
     var value = String(text).trim();
     // Mai leggere ad alta voce l'apertura generica «Ti aiuto volentieri».
@@ -278,6 +289,7 @@
   }
 
   function stopSpeak() {
+    if (window.__altraviNaturalVoice) window.__altraviNaturalVoice.stop();
     if (!synth) return;
     var wasActive = speechActive;
     speechGeneration++;
@@ -322,7 +334,7 @@
   });
 
   // ---------------- navigazione ----------------
-  var screens = { home: 'screen-home', parla: 'screen-parla', foto: 'screen-foto', bonus: 'screen-bonus', chiacchiera: 'screen-chiacchiera', email: 'screen-email', inps: 'screen-inps', aiuto: 'screen-aiuto', medicine: 'screen-medicine', scadenze: 'screen-scadenze' };
+  var screens = { home: 'screen-home', parla: 'screen-parla', foto: 'screen-foto', bonus: 'screen-bonus', chiacchiera: 'screen-chiacchiera', email: 'screen-email', inps: 'screen-inps', aiuto: 'screen-aiuto', medicine: 'screen-medicine', scadenze: 'screen-scadenze', truffa: 'screen-truffa', bozze: 'screen-bozze', piani: 'screen-piani', famiglia: 'screen-famiglia' };
   var current = 'home';
   function show(name, push) {
     if (name === 'screenshot') { name = 'foto'; screenshotMode = true; } else if (name === 'foto') { screenshotMode = false; }
@@ -340,8 +352,9 @@
     }
     stopSpeak();
     stopMic();
-    Object.keys(screens).forEach(function (k) { $(screens[k]).hidden = (k !== name); });
+    Object.keys(screens).forEach(function (k) { var el = $(screens[k]); if (el) el.hidden = (k !== name); });
     current = name;
+    try { document.dispatchEvent(new CustomEvent('altravi:screen', { detail: { name: name } })); } catch (e) {}
     if (name === 'foto') updateFotoLead();
     if (name === 'chiacchiera') chatWelcomeSafe();
     if (name === 'email') openEmailScreenSafe();
@@ -634,11 +647,22 @@
 
   // ---------------- SERVIZIO PRIVATO ALTRAVÌ (Central Core) ----------------
   // Qui ci sono solo gli indirizzi pubblici delle funzioni. Nessuna chiave, nessun prompt.
-  var CORE_BASE = 'https://jpunnzgixcghuydstdlt.supabase.co/functions/v1/';
+  var CORE_BASE = (typeof window !== 'undefined' && window.__ALTRAVI_API_BASE) || 'https://jpunnzgixcghuydstdlt.supabase.co/functions/v1/';
+  var DEV_KEY = 'altravi-assistente-device-id';
+  function getDeviceId() {
+    try {
+      var id = localStorage.getItem(DEV_KEY);
+      if (!id) {
+        id = 'dev-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+        localStorage.setItem(DEV_KEY, id);
+      }
+      return id;
+    } catch (e) { return 'dev-anon'; }
+  }
   function coreCall(name, body, timeoutMs) {
     var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var timer = controller ? setTimeout(function () { controller.abort(); }, timeoutMs || 40000) : null;
-    var init = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) };
+    var init = { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Altravi-Device': getDeviceId() }, body: JSON.stringify(body || {}) };
     if (controller) init.signal = controller.signal;
     return fetch(CORE_BASE + name, init).then(function (res) {
       return res.json().catch(function () { return null; }).then(function (data) {
@@ -2247,5 +2271,19 @@
   var initial = (location.hash || '').slice(1);
   try { history.replaceState({ s: 'home' }, '', location.pathname + location.search); } catch (e) {}
   if (initial && (screens[initial] || initial === 'screenshot')) show(initial);
+  window.__altraviBridge = {
+    show: show,
+    speak: speak,
+    stopSpeak: stopSpeak,
+    coreCall: coreCall,
+    contacts: contacts,
+    settings: settings,
+    saveSettings: saveSettings,
+    esc: esc,
+    todayIso: todayIso,
+    compressImage: compressImage,
+    getDeviceId: getDeviceId,
+    showRemoteResult: showRemoteResult
+  };
   window.__altraviAssistente = { version: APP_VERSION };
 })();

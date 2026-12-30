@@ -14,7 +14,7 @@
 <link rel="icon" href="/assistente/icons/favicon-64.png" type="image/png" />
 <link rel="apple-touch-icon" href="/assistente/icons/apple-touch-icon.png" />
 <link rel="manifest" href="/assistente/manifest.webmanifest" />
-<link rel="stylesheet" href="/assistente/app.css?v=1.0.15" />
+<link rel="stylesheet" href="/assistente/app.css?v=1.1.1" />
 </head>
 <body>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
@@ -56,8 +56,52 @@
 
   <!-- HOME -->
   <section id="screen-home" class="screen" aria-labelledby="home-title">
+    <div class="home-mode-bar">
+      <button type="button" class="btn btn-secondary btn-sm" id="btn-easy-toggle" aria-pressed="false">Modalità facile (3 tasti)</button>
+      <button type="button" class="btn btn-sos-mini btn-sm" data-go="aiuto">🆘 Aiuto</button>
+    </div>
+
+    <div id="voice-notice" class="banner banner-upd" role="status" hidden></div>
+
     <h1 id="home-title">Ciao, sono Altravì</h1>
     <p class="lead">Ti aiuto con lettere, bollette, messaggi e bonus. Tocca un tasto:</p>
+
+    <!-- MODALITÀ FACILE: testo grandissimo e solo 3 tasti grandi + SOS -->
+    <section id="easy-mode-panel" class="easy-panel" hidden aria-label="Modalità facile">
+      <button type="button" class="easy-btn easy-btn-1" data-go="foto">
+        <span aria-hidden="true">📄</span>
+        <strong>Leggi una lettera</strong>
+      </button>
+      <button type="button" class="easy-btn easy-btn-2" data-go="truffa">
+        <span aria-hidden="true">🛡️</span>
+        <strong>Truffa?</strong>
+      </button>
+      <button type="button" class="easy-btn easy-btn-3" data-go="parla">
+        <span aria-hidden="true">🎙️</span>
+        <strong>Parla con me</strong>
+      </button>
+      <button type="button" class="easy-btn easy-btn-sos" data-go="aiuto">
+        <span aria-hidden="true">🆘</span>
+        <strong>Aiuto</strong>
+      </button>
+      <button type="button" class="btn btn-secondary btn-block" id="btn-easy-exit">Mostra tutte le funzioni</button>
+    </section>
+
+    <div id="home-normal-content">
+    <!-- BUONGIORNO PROATTIVO -->
+    <section id="buongiorno-card" class="card buongiorno-card" hidden aria-live="polite">
+      <div class="buongiorno-head">
+        <h2 id="buongiorno-title">Buongiorno!</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-buongiorno-speak">🔊 Ascolta</button>
+      </div>
+      <ul id="buongiorno-list" class="steps"></ul>
+    </section>
+
+    <!-- TASTO AIUTO SOS BEN VISIBILE -->
+    <button type="button" class="big big-sos" data-go="aiuto">
+      <span class="big-ico" aria-hidden="true">🆘</span>
+      <span class="big-txt"><strong>Aiuto subito (SOS)</strong><small>Scrivi o chiama subito un familiare su WhatsApp, oppure 112</small></span>
+    </button>
 
     <section class="checkin" id="checkin" aria-labelledby="checkin-title">
       <button type="button" class="big big-check" id="btn-stobene" aria-describedby="checkin-sub">
@@ -118,7 +162,28 @@
       <span class="big-txt"><strong>Bonus, PA e INPS senza perdersi</strong><small>Trova bonus e pagine giuste</small></span>
     </button>
 
-    <p class="privacy">🔒 Le foto, i testi e le chiacchiere che mandi ad Altravì vengono letti dal servizio privato di Altravì solo per risponderti. Altravì non ti chiederà mai la password dello SPID o della banca.</p>
+    <button type="button" class="big big-scam" data-go="truffa">
+      <span class="big-ico" aria-hidden="true">🛡️</span>
+      <span class="big-txt"><strong>È una truffa? (sempre gratis)</strong><small>Semaforo verde, giallo o rosso su SMS, WhatsApp, email e PEC</small></span>
+    </button>
+
+    <button type="button" class="big big-draft" data-go="bozze">
+      <span class="big-ico" aria-hidden="true">✍️</span>
+      <span class="big-txt"><strong>Scrivi risposta, reclamo o PEC</strong><small>In arrivo · prepara il testo pronto da copiare</small></span>
+    </button>
+
+    <button type="button" class="big big-family" data-go="famiglia">
+      <span class="big-ico" aria-hidden="true">👨‍👩‍👧</span>
+      <span class="big-txt"><strong>Vista Famiglia</strong><small>Ultimo «Sto bene», scadenze e avvisi truffa (solo con consenso)</small></span>
+    </button>
+
+    <button type="button" class="big big-plans" data-go="piani">
+      <span class="big-ico" aria-hidden="true">⭐</span>
+      <span class="big-txt"><strong>Piani Altravì</strong><small>Oggi tutto gratis · Base e Completo in arrivo</small></span>
+    </button>
+
+    <p class="privacy">🔒 Le foto, i testi e le chiacchiere che mandi ad Altravì vengono letti dal servizio privato di Altravì solo per risponderti. Altravì non ti chiederà mai la password dello SPID o della banca. Aiuto informativo: non sostituisce CAF, patronato, medico o forze dell'ordine.</p>
+    </div>
   </section>
 
   <!-- PARLA -->
@@ -165,6 +230,13 @@
         <svg class="ico ico-btn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg> Scegli una foto o un PDF
         <input type="file" id="file-pick" accept="image/*,.pdf,application/pdf" hidden />
       </label>
+      <label class="btn btn-secondary btn-block file-btn">
+        📑 Più pagine insieme (fino a 3 foto)
+        <input type="file" id="file-multi" accept="image/*" multiple hidden />
+      </label>
+      <p class="muted" id="multi-photo-hint"></p>
+      <p class="form-msg" id="multi-photo-msg" role="alert" hidden></p>
+      <div id="multi-photo-thumbs" class="multi-thumbs" hidden></div>
     </div>
 
     <div class="card">
@@ -494,6 +566,7 @@
     <div class="card">
       <h2>Chiedi aiuto a un familiare su WhatsApp</h2>
       <p class="muted">Scegli il messaggio pronto: si apre WhatsApp con il testo già scritto.</p>
+      <div id="aiuto-sos-direct" class="next"></div>
       <div id="aiuto-family-box" class="next"></div>
     </div>
 
@@ -586,6 +659,149 @@
     <p class="privacy">🔒 Le scadenze restano salvate solo sul tuo telefono.</p>
   </section>
 
+
+  <!-- CONTROLLO TRUFFE (SEMPRE GRATIS) -->
+  <section id="screen-truffa" class="screen" hidden aria-labelledby="truffa-title">
+    <button type="button" class="back" data-go="home">← Indietro</button>
+    <h1 id="truffa-title">È una truffa?</h1>
+    <p class="lead">Controllo <strong>sempre gratis</strong> su SMS, WhatsApp, email, PEC o screenshot. Ti rispondo con un semaforo chiaro.</p>
+
+    <div class="card">
+      <label class="label" for="truffa-text">Incolla qui il testo del messaggio o dell'email</label>
+      <textarea id="truffa-text" rows="4" placeholder="Esempio: Gentile cliente, la sua carta è bloccata, clicchi qui entro 24 ore..."></textarea>
+      <button type="button" class="btn btn-primary btn-block" id="btn-truffa-check">🛡️ Controlla se è una truffa (gratis)</button>
+      <label class="btn btn-secondary btn-block file-btn">
+        📸 Oppure carica uno screenshot del messaggio
+        <input type="file" id="truffa-file" accept="image/*" hidden />
+      </label>
+      <p class="form-msg" id="truffa-msg" role="alert" hidden></p>
+    </div>
+
+    <div id="truffa-result" class="result" hidden aria-live="polite"></div>
+  </section>
+
+  <!-- SCRIVI RISPOSTA, RECLAMO O PEC (PIANO COMPLETO) -->
+  <section id="screen-bozze" class="screen" hidden aria-labelledby="bozze-title">
+    <button type="button" class="back" data-go="home">← Indietro</button>
+    <h1 id="bozze-title">Scrivi risposta, reclamo o PEC</h1>
+    <p class="lead">Altravì prepara <strong>solo il testo</strong>: poi lo controlli, lo copi o lo apri nella tua email e lo mandi tu.</p>
+
+    <div class="card">
+      <label class="label" for="bozza-kind">Che tipo di messaggio vuoi scrivere?</label>
+      <select id="bozza-kind">
+        <option value="risposta">Risposta chiara e gentile</option>
+        <option value="reclamo">Reclamo o contestazione bolletta/servizio</option>
+        <option value="pec">Testo per PEC formale</option>
+        <option value="disdetta">Disdetta o richiesta rimborso</option>
+      </select>
+
+      <label class="label" for="bozza-recipient">A chi scrivi? (esempio: Enel, Comune, INPS)</label>
+      <input type="text" id="bozza-recipient" maxlength="100" placeholder="Nome azienda o ente" />
+
+      <label class="label" for="bozza-email">Email o PEC del destinatario (facoltativa)</label>
+      <input type="email" id="bozza-email" maxlength="120" placeholder="esempio@pec.it" />
+
+      <label class="label" for="bozza-sender">Il tuo nome e cognome (facoltativo)</label>
+      <input type="text" id="bozza-sender" maxlength="80" placeholder="Mario Rossi" />
+
+      <label class="label" for="bozza-details">Spiega in poche parole cosa è successo</label>
+      <textarea id="bozza-details" rows="4" placeholder="Esempio: mi hanno addebitato due volte la bolletta di dicembre, numero cliente 12345."></textarea>
+
+      <p class="form-msg" id="bozza-msg" role="alert" hidden></p>
+      <p class="plan-soon">In arrivo</p>
+      <button type="button" class="btn btn-primary btn-block" id="btn-bozza-genera" hidden>✍️ Prepara la bozza di testo</button>
+    </div>
+
+    <div id="bozza-result" hidden aria-live="polite"></div>
+    <p class="privacy">ℹ️ Aiuto informativo: non sostituisce CAF, patronato o avvocato. Questa funzione è in arrivo.</p>
+  </section>
+
+  <!-- VISTA FAMIGLIA (SOLO CON CONSENSO) -->
+  <section id="screen-famiglia" class="screen" hidden aria-labelledby="famiglia-title">
+    <button type="button" class="back" data-go="home">← Indietro</button>
+    <h1 id="famiglia-title">Vista Famiglia</h1>
+    <p class="lead">Permette ai figli o a chi ti aiuta di vedere l'ultimo «Sto bene», le prossime scadenze e gli avvisi truffa — <strong>solo se dai tu il consenso</strong>.</p>
+
+    <div class="card">
+      <label class="toggle">
+        <input type="checkbox" id="family-consent-toggle" />
+        <span><strong>Autorizzo i miei familiari a vedere questo riepilogo</strong></span>
+      </label>
+      <p class="muted">Puoi spegnerlo quando vuoi con un solo tocco. Non mostra mai il contenuto privato delle tue chiacchiere o email.</p>
+    </div>
+
+    <div id="family-view-off" class="card">
+      <p class="muted">🔒 La Vista Famiglia è spenta. Nessun familiare può vedere i tuoi dati finché non attivi l'interruttore qui sopra.</p>
+    </div>
+
+    <div id="family-view-content" hidden aria-live="polite"></div>
+  </section>
+
+  <!-- PIANI ALTRAVÌ (GRATIS / BASE / COMPLETO) -->
+  <section id="screen-piani" class="screen" hidden aria-labelledby="piani-title">
+    <button type="button" class="back" data-go="home">← Indietro</button>
+    <h1 id="piani-title">Piani Altravì</h1>
+    <p class="lead">Oggi puoi usare Altravì gratis. I piani Base e Completo sono in arrivo.</p>
+
+    <div id="plan-current-box" class="card" aria-live="polite"></div>
+
+    <div class="plan-grid">
+      <article class="card plan-card">
+        <span class="plan-tag">Per provare</span>
+        <h2>Gratis</h2>
+        <p class="plan-price">0 € <span>/ mese</span></p>
+        <ul class="steps">
+          <li>Controllo truffe con semaforo <strong>sempre gratis</strong></li>
+          <li>5 lettere o domande al mese</li>
+          <li>Voce gratuita del telefono</li>
+          <li>«Sto bene», Buongiorno, medicine, SOS e Modalità facile</li>
+        </ul>
+      </article>
+
+      <article class="card plan-card">
+        <span class="plan-tag">Uso quotidiano</span>
+        <h2>Base</h2>
+        <p class="plan-price">9,90 € <span>/ mese</span></p>
+        <ul class="steps">
+          <li>Fino a 150 lettere o domande al mese</li>
+          <li>Controllo truffe sempre gratis</li>
+          <li>1 foto per documento · 1 persona</li>
+          <li>Voce gratuita del telefono</li>
+        </ul>
+        <p class="plan-soon">In arrivo</p>
+      </article>
+
+      <article class="card plan-card plan-card-featured">
+        <span class="plan-tag plan-tag-best">Consigliato per la famiglia</span>
+        <h2>Completo</h2>
+        <p class="plan-price">19,90 € <span>/ mese</span></p>
+        <ul class="steps">
+          <li><strong>Voce naturale italiana</strong> fino a 180 min/mese (riascolti gratis; poi continua la voce gratuita del telefono)</li>
+          <li>Fino a <strong>600 lettere, domande e bozze al mese</strong></li>
+          <li>Fino a <strong>3 foto per lo stesso documento</strong></li>
+          <li><strong>Bozze pronte</strong> per risposte, reclami e PEC (solo testo)</li>
+          <li><strong>Fino a 2 persone</strong> sullo stesso abbonamento</li>
+          <li>Promemoria e riepilogo settimanale WhatsApp (max 2 familiari, con consenso, tetto 40/mese)</li>
+        </ul>
+        <p class="plan-soon">In arrivo</p>
+      </article>
+    </div>
+
+    <p class="form-msg" id="plan-checkout-msg" role="status" hidden></p>
+    <p class="privacy">Per ora usi Altravì gratis. I piani Base e Completo non si possono ancora comprare: arriveranno più avanti.</p>
+
+    <div class="card">
+      <h2>Promemoria e riepilogo WhatsApp</h2>
+      <p class="muted" id="plan-wa-status"></p>
+      <label class="toggle">
+        <input type="checkbox" id="opt-wa-consent" />
+        <span>Acconsento a preparare i promemoria e il riepilogo settimanale per i miei familiari (max 2)</span>
+      </label>
+      <p class="form-msg" id="plan-wa-msg" role="alert" hidden></p>
+      <button type="button" class="btn btn-wa btn-block" id="btn-plan-wa-weekly">💬 Manda ora il riepilogo settimanale su WhatsApp (gratis)</button>
+    </div>
+  </section>
+
 <section class="lostey-box" id="lostey" aria-labelledby="lostey-title">
     <p class="lostey-kicker">Gruppo Altravì · settore anziani e persone fragili</p>
     <h2 id="lostey-title">L'Assistente fa parte di Lostey</h2>
@@ -648,6 +864,7 @@
     <h3 class="sub">Preferenze</h3>
     <label class="toggle"><input type="checkbox" id="opt-speak" checked /><span>Leggi sempre ad alta voce</span></label>
     <label class="toggle"><input type="checkbox" id="opt-xl" checked /><span>Testo extra-grande</span></label>
+    <label class="toggle"><input type="checkbox" id="opt-easy" /><span>Modalità facile (testo grandissimo e solo 3 tasti)</span></label>
 
     <p class="privacy">🔒 I nomi e i numeri dei familiari restano salvati solo sul tuo telefono. Altravì non ti chiederà mai la password dello SPID o della banca.</p>
     <button type="button" class="btn btn-primary btn-block" id="settings-close">Fatto</button>
@@ -672,7 +889,8 @@
   </div>
 </dialog>
 
-<script src="/assistente/engine.js?v=1.0.15"></script>
-<script src="/assistente/app.js?v=1.0.15"></script>
+<script src="/assistente/engine.js?v=1.1.1"></script>
+<script src="/assistente/app.js?v=1.1.1"></script>
+<script src="/assistente/completo.js?v=1.1.1"></script>
 </body>
 </html>
