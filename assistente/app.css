@@ -365,3 +365,5 @@ html.easy-mode h1{font-size:1.95rem}
 .usage-bar span{display:block;height:100%;background:#0f5c4d;border-radius:999px}
 .invite-code{background:#ecfdf5;border:1px dashed #0f5c4d;padding:.6rem .75rem;border-radius:10px;font-size:1.05rem}
 .draft-subject{font-weight:700;background:#f8fafc;padding:.6rem .75rem;border-radius:10px;border:1px solid #cbd5e1}
+
+.plan-soon{display:inline-block;margin:.4rem 0 0;padding:.45rem .9rem;border-radius:999px;background:#e2e8f0;color:#1e293b;font-weight:800}

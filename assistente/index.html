@@ -14,7 +14,7 @@
 <link rel="icon" href="/assistente/icons/favicon-64.png" type="image/png" />
 <link rel="apple-touch-icon" href="/assistente/icons/apple-touch-icon.png" />
 <link rel="manifest" href="/assistente/manifest.webmanifest" />
-<link rel="stylesheet" href="/assistente/app.css?v=1.1.0" />
+<link rel="stylesheet" href="/assistente/app.css?v=1.1.1" />
 </head>
 <body>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
@@ -169,7 +169,7 @@
 
     <button type="button" class="big big-draft" data-go="bozze">
       <span class="big-ico" aria-hidden="true">✍️</span>
-      <span class="big-txt"><strong>Scrivi risposta, reclamo o PEC</strong><small>Piano Completo · prepara il testo pronto da copiare</small></span>
+      <span class="big-txt"><strong>Scrivi risposta, reclamo o PEC</strong><small>In arrivo · prepara il testo pronto da copiare</small></span>
     </button>
 
     <button type="button" class="big big-family" data-go="famiglia">
@@ -179,7 +179,7 @@
 
     <button type="button" class="big big-plans" data-go="piani">
       <span class="big-ico" aria-hidden="true">⭐</span>
-      <span class="big-txt"><strong>Piani Altravì (Gratis · Base · Completo)</strong><small>Voce naturale, fino a 2 persone, 3 foto e promemoria</small></span>
+      <span class="big-txt"><strong>Piani Altravì</strong><small>Oggi tutto gratis · Base e Completo in arrivo</small></span>
     </button>
 
     <p class="privacy">🔒 Le foto, i testi e le chiacchiere che mandi ad Altravì vengono letti dal servizio privato di Altravì solo per risponderti. Altravì non ti chiederà mai la password dello SPID o della banca. Aiuto informativo: non sostituisce CAF, patronato, medico o forze dell'ordine.</p>
@@ -231,7 +231,7 @@
         <input type="file" id="file-pick" accept="image/*,.pdf,application/pdf" hidden />
       </label>
       <label class="btn btn-secondary btn-block file-btn">
-        📑 Più pagine insieme (fino a 3 foto · Completo)
+        📑 Più pagine insieme (fino a 3 foto)
         <input type="file" id="file-multi" accept="image/*" multiple hidden />
       </label>
       <p class="muted" id="multi-photo-hint"></p>
@@ -708,11 +708,12 @@
       <textarea id="bozza-details" rows="4" placeholder="Esempio: mi hanno addebitato due volte la bolletta di dicembre, numero cliente 12345."></textarea>
 
       <p class="form-msg" id="bozza-msg" role="alert" hidden></p>
-      <button type="button" class="btn btn-primary btn-block" id="btn-bozza-genera">✍️ Prepara la bozza di testo</button>
+      <p class="plan-soon">In arrivo</p>
+      <button type="button" class="btn btn-primary btn-block" id="btn-bozza-genera" hidden>✍️ Prepara la bozza di testo</button>
     </div>
 
     <div id="bozza-result" hidden aria-live="polite"></div>
-    <p class="privacy">ℹ️ Aiuto informativo: non sostituisce CAF, patronato o avvocato. Conta 1 richiesta nel piano Completo (fino a 600 al mese).</p>
+    <p class="privacy">ℹ️ Aiuto informativo: non sostituisce CAF, patronato o avvocato. Questa funzione è in arrivo.</p>
   </section>
 
   <!-- VISTA FAMIGLIA (SOLO CON CONSENSO) -->
@@ -740,7 +741,7 @@
   <section id="screen-piani" class="screen" hidden aria-labelledby="piani-title">
     <button type="button" class="back" data-go="home">← Indietro</button>
     <h1 id="piani-title">Piani Altravì</h1>
-    <p class="lead">Scegli con calma il piano giusto per te o per un genitore. Tutto spiegato in parole semplici.</p>
+    <p class="lead">Oggi puoi usare Altravì gratis. I piani Base e Completo sono in arrivo.</p>
 
     <div id="plan-current-box" class="card" aria-live="polite"></div>
 
@@ -767,7 +768,7 @@
           <li>1 foto per documento · 1 persona</li>
           <li>Voce gratuita del telefono</li>
         </ul>
-        <button type="button" class="btn btn-secondary btn-block" data-test-plan="base">Prova Base (modalità test)</button>
+        <p class="plan-soon">In arrivo</p>
       </article>
 
       <article class="card plan-card plan-card-featured">
@@ -782,31 +783,12 @@
           <li><strong>Fino a 2 persone</strong> sullo stesso abbonamento</li>
           <li>Promemoria e riepilogo settimanale WhatsApp (max 2 familiari, con consenso, tetto 40/mese)</li>
         </ul>
-        <button type="button" class="btn btn-primary btn-block" data-test-plan="completo">Prova Completo (modalità test)</button>
+        <p class="plan-soon">In arrivo</p>
       </article>
     </div>
 
     <p class="form-msg" id="plan-checkout-msg" role="status" hidden></p>
-    <p class="privacy">🧪 I pagamenti sono in <strong>modalità prova</strong>: nessun addebito reale finché i piani non saranno pubblicati.</p>
-
-    <div class="card">
-      <h2>Voce naturale (Piano Completo)</h2>
-      <label class="toggle">
-        <input type="checkbox" id="opt-natural-voice" checked />
-        <span>Usa la voce naturale italiana (180 min/mese, riascolti gratis)</span>
-      </label>
-      <p class="muted">Quando finiscono i 180 minuti del mese, l'app non si ferma mai: continua da sola con la voce gratuita del telefono.</p>
-    </div>
-
-    <div class="card">
-      <h2>Condividi con una 2ª persona (Piano Completo)</h2>
-      <p class="muted">Un solo abbonamento Completo vale per 2 persone (esempio: marito e moglie, oppure genitore e figlio).</p>
-      <button type="button" class="btn btn-secondary btn-block" id="btn-invite-create">🔗 Crea codice invito per la 2ª persona</button>
-      <label class="label" for="invite-code-input">Hai ricevuto un codice invito?</label>
-      <input type="text" id="invite-code-input" maxlength="20" placeholder="Esempio: ALTRA-123456" />
-      <button type="button" class="btn btn-secondary btn-block" id="btn-invite-join">Collega questo telefono</button>
-      <p class="form-msg" id="invite-msg" role="status" hidden></p>
-    </div>
+    <p class="privacy">Per ora usi Altravì gratis. I piani Base e Completo non si possono ancora comprare: arriveranno più avanti.</p>
 
     <div class="card">
       <h2>Promemoria e riepilogo WhatsApp</h2>
@@ -907,8 +889,8 @@
   </div>
 </dialog>
 
-<script src="/assistente/engine.js?v=1.1.0"></script>
-<script src="/assistente/app.js?v=1.1.0"></script>
-<script src="/assistente/completo.js?v=1.1.0"></script>
+<script src="/assistente/engine.js?v=1.1.1"></script>
+<script src="/assistente/app.js?v=1.1.1"></script>
+<script src="/assistente/completo.js?v=1.1.1"></script>
 </body>
 </html>

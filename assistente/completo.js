@@ -1,4 +1,4 @@
-/* Altravì Assistente 1.1.0 — Piano Completo, Gratis/Base, Controllo truffe, Buongiorno, Modalità facile, Vista Famiglia */
+/* Altravì Assistente 1.1.1 — Piano Completo, Gratis/Base, Controllo truffe, Buongiorno, Modalità facile, Vista Famiglia */
 (function () {
   'use strict';
 
@@ -108,7 +108,7 @@
   }
 
   window.__altraviNaturalVoice = {
-    isActive: function () { return isCompleto() && naturalVoiceWanted(); },
+    isActive: function () { return false; }, // voce naturale ElevenLabs spenta finché i piani a pagamento non sono pronti
     stop: stopNaturalVoice,
     speak: function (text, fallbackFn) {
       var clean = String(text || '').trim();
@@ -379,7 +379,7 @@
       if (msg) msg.hidden = true;
       btnCheckScam.disabled = true;
       btnCheckScam.textContent = 'Sto controllando…';
-      B.coreCall('assistente-ai', { action: 'scam', text: text, source: 'sms' }, 30000).then(function (data) {
+      B.coreCall('assistente-analyze-document', { action: 'scam', scamCheck: true, text: text, source: 'sms' }, 30000).then(function (data) {
         renderScamResult({
           level: data.level,
           title: data.title,
@@ -405,7 +405,7 @@
       var msg = $('truffa-msg');
       if (msg) { msg.textContent = 'Sto controllando lo screenshot…'; msg.hidden = false; }
       B.compressImage(f, 1280, 0.82).then(function (img) {
-        return B.coreCall('assistente-ai', { action: 'scam', imageBase64: img.base64, mimeType: img.mimeType, source: 'screenshot' }, 35000);
+        return B.coreCall('assistente-analyze-document', { action: 'scam', scamCheck: true, imageBase64: img.base64, mimeType: img.mimeType, source: 'screenshot' }, 35000);
       }).then(function (data) {
         if (msg) msg.hidden = true;
         renderScamResult({
@@ -426,9 +426,7 @@
   function updateMultiPhotoHint() {
     var hint = $('multi-photo-hint');
     if (!hint) return;
-    hint.textContent = isCompleto()
-      ? 'Piano Completo attivo: puoi caricare fino a 3 foto insieme per lo stesso documento.'
-      : 'Nel piano Completo puoi caricare fino a 3 foto dello stesso documento (su Gratis/Base 1 foto alla volta).';
+    hint.textContent = 'Puoi caricare fino a 3 foto insieme per lo stesso documento.';
   }
   updateMultiPhotoHint();
 
@@ -437,7 +435,7 @@
     multiInput.addEventListener('change', function () {
       var files = Array.prototype.slice.call(multiInput.files || []);
       if (!files.length) return;
-      var maxPhotos = isCompleto() ? 3 : 1;
+      var maxPhotos = 3;
       var notice = $('multi-photo-msg');
       if (files.length > 3) {
         if (notice) { notice.textContent = 'Puoi caricare al massimo 3 foto per documento.'; notice.hidden = false; }
@@ -458,7 +456,7 @@
           }).join('');
           thumbs.hidden = false;
         }
-        return B.coreCall('assistente-ai', {
+        return B.coreCall('assistente-analyze-document', {
           action: 'document',
           images: imgs.map(function (im) { return { imageBase64: im.base64, mimeType: im.mimeType }; })
         }, 45000);
@@ -473,7 +471,8 @@
 
   // ---------------- 5. BOZZE RISPOSTE, RECLAMI E PEC (Piano Completo — solo testo) ----------------
   var btnDraft = $('btn-bozza-genera');
-  if (btnDraft) {
+  if (btnDraft) btnDraft.hidden = true;
+  if (false && btnDraft) {
     btnDraft.addEventListener('click', function () {
       var kind = ($('bozza-kind') ? $('bozza-kind').value : 'risposta');
       var recipient = ($('bozza-recipient') ? $('bozza-recipient').value : '').trim();
