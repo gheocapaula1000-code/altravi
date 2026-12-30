@@ -53,6 +53,7 @@
   }
 
   // ---------------- Stato piano (sincronizzato con assistente-plan) ----------------
+  var salesLiveNow = false;
   var planState = loadJson(PLAN_KEY, {
     plan: 'free',
     planLabel: 'Gratis',
@@ -83,8 +84,10 @@
           whatsappCloudEnabled: !!data.whatsappCloudEnabled,
           stripeTestModeOnly: true,
           warnings: data.warnings || [],
-          chat: data.chat || null
+          chat: data.chat || null,
+          isOwner: data.isOwner !== false
         };
+        salesLiveNow = data.salesLive === true;
         saveJson(PLAN_KEY, planState);
         renderPlanScreen();
         updateMultiPhotoHint();
@@ -657,6 +660,95 @@
   renderFamilyScreen();
 
   // ---------------- 8. PIANI (Gratis 0 € / Base 9,90 € / Completo 19,90 €) + WhatsApp + Condivisione 2 persone ----------------
+  function renderSalesControls() {
+    var live = salesLiveNow;
+    var paid = planState.plan === 'base' || planState.plan === 'completo';
+    var cards = document.querySelectorAll('#screen-piani .plan-grid .plan-card');
+    function control(container, marker, label, action, body, disabled) {
+      if (!container) return;
+      var existing = container.querySelector('[data-live-sale="' + action + body + '"]');
+      var btn = existing || document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-primary btn-block';
+      btn.setAttribute('data-live-sale', action + body);
+      btn.textContent = label;
+      btn.disabled = !!disabled;
+      btn.onclick = function () {
+        if (!salesLiveNow || btn.disabled) return;
+        var payload = JSON.parse(body);
+        payload.action = action;
+        btn.disabled = true;
+        B.coreCall('assistente-plan', payload, 20000).then(function (d) {
+          if (d && d.checkoutUrl && /^https:\/\/checkout\.stripe\.com\//.test(d.checkoutUrl)) {
+            window.location.href = d.checkoutUrl;
+            return;
+          }
+          var msg = (d && d.message) || (d && d.pending ? 'Richiesta ricevuta. Tra poco vedrai il cambiamento.' : 'Non è stato possibile aprire il pagamento. Nessun addebito.');
+          var out = $('plan-checkout-msg');
+          if (out) { out.textContent = msg; out.hidden = false; }
+          if (d && d.pending && container.id !== 'screen-piani') window.alert(msg);
+          btn.disabled = false;
+          setTimeout(refreshPlanFromServer, 2000);
+        }).catch(function (err) {
+          btn.disabled = false;
+          window.alert((err && err.userMessage) || 'Non riesco ad aprire il pagamento adesso. Riprova tra poco.');
+        });
+      };
+      if (marker && marker.parentNode) marker.replaceWith(btn);
+      else if (!existing) container.appendChild(btn);
+    }
+    if (!live) return;
+    for (var i = 0; i < cards.length; i++) {
+      var title = cards[i].querySelector('h2');
+      var name = title ? title.textContent.trim() : '';
+      var plan = name === 'Base' ? 'base' : name === 'Completo' ? 'completo' : '';
+      if (!plan) continue;
+      var current = planState.plan === plan;
+      control(cards[i], cards[i].querySelector('.plan-soon'),
+        current ? 'Piano attivo' : paid ? 'Hai già un abbonamento' : (plan === 'base' ? 'Attiva Base — 7,90 € al mese' : 'Attiva Completo — 11,90 € al mese'),
+        'create_checkout', JSON.stringify({ plan: plan }), paid);
+    }
+    var pack = $('plan-compagnia');
+    var packMark = $('plan-compagnia-status');
+    var hasPack = !!(planState.chat && planState.chat.addon);
+    if (pack) {
+      pack.querySelectorAll('[data-live-sale]').forEach(function (el) { el.remove(); });
+      var packBtnMark = document.createElement('p');
+      packBtnMark.className = 'plan-soon';
+      // Usa un solo pulsante coerente con lo stato attuale.
+      pack.appendChild(packBtnMark);
+      if (planState.plan === 'base' || planState.plan === 'completo') {
+        control(pack, packBtnMark, hasPack ? 'Togli il Pacchetto Compagnia' : 'Aggiungi il Pacchetto Compagnia — 4,90 € al mese',
+          hasPack ? 'remove_compagnia' : 'add_compagnia', '{}', planState.isOwner === false);
+        if (packMark) packMark.hidden = !hasPack;
+      } else {
+        packBtnMark.remove();
+        if (packMark) packMark.textContent = 'Si aggiunge dopo aver attivato Base o Completo';
+      }
+    }
+    ['btn-ricarica', 'chat-limit-topup'].forEach(function (id) {
+      var b = $(id);
+      if (!b) return;
+      b.disabled = false;
+      b.textContent = 'Ricarica 2,50 €';
+      b.onclick = function () {
+        if (!salesLiveNow || b.disabled) return;
+        b.disabled = true;
+        B.coreCall('assistente-plan', { action: 'create_topup_checkout' }, 20000).then(function (d) {
+          b.disabled = false;
+          if (d && d.checkoutUrl && /^https:\/\/checkout\.stripe\.com\//.test(d.checkoutUrl)) window.location.href = d.checkoutUrl;
+          else window.alert((d && d.message) || 'Non riesco ad aprire il pagamento adesso. Nessun addebito.');
+        }).catch(function () {
+          b.disabled = false;
+          window.alert('Non riesco ad aprire il pagamento adesso. Riprova tra poco.');
+        });
+      };
+    });
+    var lead = document.querySelector('#screen-piani > .lead');
+    if (lead) lead.textContent = 'Scegli il piano che preferisci. Puoi continuare a usare Altravì gratis.';
+    document.querySelectorAll('#screen-piani > .privacy').forEach(function (el) { el.hidden = true; });
+  }
+
   function renderPlanScreen() {
     var statusEl = $('plan-current-box');
     if (statusEl) {
@@ -693,6 +785,7 @@
     }
     var compagniaBadge = $('plan-compagnia-status');
     if (compagniaBadge) compagniaBadge.textContent = planState.chat && planState.chat.addon ? 'Attivo' : 'In arrivo';
+    renderSalesControls();
 
     var voiceChk = $('opt-natural-voice');
     if (voiceChk) {
