@@ -3,7 +3,7 @@
   'use strict';
   var E = window.assistantEngine;
   var $ = function (id) { return document.getElementById(id); };
-  var APP_VERSION = '1.1.6';
+  var APP_VERSION = '1.1.7';
 
   // ---------------- impostazioni (solo sul telefono) ----------------
   var KEY = 'altravi-assistente-impostazioni';
@@ -266,6 +266,7 @@
 
   function speak(text, automatic) {
     if (!text) return;
+    if (window.altraviLingua) text = window.altraviLingua.clean(String(text), 'chat');
     var cleanForVoice = pronounceBrand(String(text).trim().replace(/^(?:ti aiuto volentieri[.!…,:;]*\s*)+/i, '').trim(), false);
     if (!cleanForVoice) return;
     if (window.__altraviNaturalVoice && window.__altraviNaturalVoice.isActive()) {
@@ -687,7 +688,7 @@
           err.chat = data && data.chat ? data.chat : null;
           throw err;
         }
-        return data;
+        return window.altraviLingua ? window.altraviLingua.sanitizeResponse(name, data) : data;
       });
     }).finally(function () { if (timer) clearTimeout(timer); });
   }
