@@ -10,7 +10,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var VERSION = '1.0.14';
+  var VERSION = '1.0.15';
   var remoteAnalyzer = null;
 
   function setRemoteAnalyzer(fn) { remoteAnalyzer = (typeof fn === 'function') ? fn : null; }

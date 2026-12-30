@@ -3,7 +3,7 @@
   'use strict';
   var E = window.assistantEngine;
   var $ = function (id) { return document.getElementById(id); };
-  var APP_VERSION = '1.0.14';
+  var APP_VERSION = '1.0.15';
 
   // ---------------- impostazioni (solo sul telefono) ----------------
   var KEY = 'altravi-assistente-impostazioni';
@@ -206,7 +206,7 @@
 
     var generation = speechGeneration;
     var sentence = speechQueue.shift();
-    var began = Date.now(), lastActivity = began, idleChecks = 0;
+    var began = Date.now(), lastActivity = began, idleChecks = 0, started = false;
     try {
       var u = new SpeechSynthesisUtterance(sentence);
       u.lang = 'it-IT';
@@ -225,13 +225,14 @@
         } else speechRetries = 0;
         speechTimer = setTimeout(function () { speechTimer = null; pumpSpeech(); }, 80);
       }
-      u.onstart = function () { lastActivity = Date.now(); };
-      u.onboundary = function () { lastActivity = Date.now(); idleChecks = 0; };
+      u.onstart = function () { started = true; lastActivity = Date.now(); };
+      u.onboundary = function () { started = true; lastActivity = Date.now(); idleChecks = 0; };
       u.onend = function () { complete(false); };
       u.onerror = function (ev) {
         if (generation !== speechGeneration || speechUtterance !== u) return;
         var err = ev && ev.error;
-        complete(err !== 'not-allowed');
+        // Riprova solo se la frase non era ancora iniziata: una frase già letta non si ripete.
+        complete(!started && err !== 'not-allowed' && err !== 'canceled' && err !== 'interrupted');
       };
       // Recupera se il browser dimentica di segnalare la fine della frase.
       var watchdog = setInterval(function () {
@@ -260,6 +261,7 @@
     if (automatic && /^(sto pensando|ti ascolto(…|\.\.\.)?[ ,]*parla pure|sto leggendo e spiegando questa email|sto aprendo il documento|leggo il documento sul telefono|mando il documento al servizio intelligente di altravì|ho sentito\. ecco la risposta)[. …]*$/i.test(value)) return;
     var chunks = splitSpeech(value);
     if (!chunks.length) return;
+    if (automatic && speechActive && currentSpeech === value) return;
     currentSpeech = value;
     speechQueue.push.apply(speechQueue, chunks);
     if (!speechActive) {
@@ -325,6 +327,17 @@
   function show(name, push) {
     if (name === 'screenshot') { name = 'foto'; screenshotMode = true; } else if (name === 'foto') { screenshotMode = false; }
     if (!screens[name]) name = 'home';
+    if (current === 'parla' && typeof answerRequest !== 'undefined') {
+      answerRequest++;
+      parlaPending = null;
+      var pendingBox = $('answer');
+      if (pendingBox && pendingBox.getAttribute('data-loading') === '1') {
+        pendingBox.hidden = true;
+        pendingBox.innerHTML = '';
+        pendingBox.removeAttribute('data-loading');
+      }
+      if (rec) rec.onend = null;
+    }
     stopSpeak();
     stopMic();
     Object.keys(screens).forEach(function (k) { $(screens[k]).hidden = (k !== name); });
@@ -425,6 +438,7 @@
     }
     if (listening) { stopMic(); setMicStatus('Tocca il microfono e parla'); return; }
     stopSpeak();
+    cancelParlaPending();
     try {
       rec = new SR();
       rec.lang = 'it-IT';
@@ -447,7 +461,9 @@
       };
       rec.onend = function () {
         listening = false; $('mic').classList.remove('listening');
-        if (finalText.trim()) { setMicStatus('Ho sentito. Ecco la risposta:'); answer(finalText.trim()); }
+        var detto = finalText.trim();
+        finalText = '';
+        if (detto) { setMicStatus('Ho sentito. Cerco la risposta…'); answer(detto); }
         else if (/Ti ascolto/.test($('mic-status').textContent)) setMicStatus('Tocca il microfono e parla');
       };
       rec.start();
@@ -471,20 +487,121 @@
   });
 
   var answerRequest = 0;
+  var parlaPending = null;
+  var parlaHistory = [];
+
+  function stripPreamble(text) {
+    return String(text || '').replace(/^(?:ti aiuto volentieri[.!…,:;]*\s*)+/i, '').trim();
+  }
+  function cancelParlaPending() {
+    if (!parlaPending) return;
+    answerRequest++;
+    parlaPending = null;
+    var box = $('answer');
+    if (box && box.getAttribute('data-loading') === '1') {
+      box.hidden = true;
+      box.innerHTML = '';
+      box.removeAttribute('data-loading');
+    }
+  }
+
   function answer(q) {
+    q = String(q || '').trim();
+    if (!q) return;
+    if (parlaPending && parlaPending.q === q) return;
     stopSpeak();
     var request = ++answerRequest;
-    E.answerQuestion(q, { familyName: famName(), today: todayIso() }).then(function (a) {
+    var pending = { q: q };
+    parlaPending = pending;
+    var options = { familyName: famName(), today: todayIso() };
+    var waiting = $('answer');
+    currentSpeech = '';
+    waiting.setAttribute('data-loading', '1');
+    waiting.innerHTML = '<div class="rcard" role="status"><p>Sto pensando…</p></div>';
+    waiting.hidden = false;
+
+    var fallback = function (err) {
+      return E.answerQuestion(q, options).then(function (local) {
+        var a = Object.assign({}, local);
+        if (!a.document) {
+          var sos = E.localChatReply ? E.localChatReply(q, 'aiuto') : null;
+          if (sos && sos.emergency) {
+            a.title = 'Se è un\'emergenza';
+            a.text = [sos.reply];
+            a.steps = [];
+            a.actions = ['aiuto', 'whatsapp'];
+            a.links = [];
+            a.speech = sos.speech || sos.reply;
+          } else if (a.title === 'Ti aiuto volentieri') {
+            a.title = 'Risposta salvata sul telefono';
+            a.speech = [a.text.join(' '), a.steps.map(function (t, i) { return (i + 1) + '. ' + t; }).join(' ')].join(' ');
+          }
+        }
+        if (err && err.status === 413) {
+          a.fallbackNote = 'Il messaggio è troppo lungo. Prova a dirlo in poche parole. Qui sotto trovi una risposta salvata sul telefono.';
+        } else if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          a.fallbackNote = 'Non c\'è connessione internet. Qui sotto trovi una risposta salvata sul telefono.';
+        } else {
+          a.fallbackNote = 'Il servizio intelligente di Altravì non è disponibile in questo momento. Qui sotto trovi una risposta salvata sul telefono.';
+        }
+        return a;
+      });
+    };
+
+    var query;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      query = Promise.reject(new Error('offline'));
+    } else {
+      query = Promise.resolve().then(function () {
+        return coreCall('assistente-chat', { message: q, history: parlaHistory.slice(-10), mode: 'aiuto' }, 40000);
+      }).then(function (d) {
+        var reply = stripPreamble(d && d.reply);
+        if (!reply) throw new Error('risposta vuota');
+        var local = E.answerQuestionSync ? E.answerQuestionSync(q, options) : { links: [], actions: [] };
+        var actions = [];
+        if (d.emergency) {
+          actions.push('aiuto');
+        } else {
+          (local.actions || []).forEach(function (act) {
+            if (act !== 'whatsapp' && actions.indexOf(act) < 0) actions.push(act);
+          });
+          if (d.suggestFamilyAlert) actions.push('whatsapp');
+        }
+        if (d.emergency && actions.indexOf('whatsapp') < 0) actions.push('whatsapp');
+        if (request === answerRequest) {
+          parlaHistory.push({ role: 'user', text: q });
+          parlaHistory.push({ role: 'assistant', text: reply });
+          if (parlaHistory.length > 20) parlaHistory = parlaHistory.slice(-20);
+        }
+        return {
+          source: 'ai',
+          title: d.emergency ? 'Se è un\'emergenza' : 'Risposta di Altravì',
+          text: [reply],
+          steps: [],
+          links: d.emergency ? [] : (local.links || []),
+          actions: actions,
+          speech: stripPreamble(d.speech || reply) || reply,
+          aiNotice: d.aiNotice || ''
+        };
+      });
+    }
+
+    query.catch(fallback).then(function (a) {
       if (request !== answerRequest) return;
+      parlaPending = null;
+      $('answer').removeAttribute('data-loading');
+      if (/^Ho sentito/.test($('mic-status').textContent || '')) setMicStatus('Ecco la risposta:');
       var box = $('answer');
       var html = '';
-      if (a.document) { box.innerHTML = renderDocument(a.document, 'parla'); box.hidden = false; afterResult(box, a.document.speech); return; }
-      html += '<div class="rcard"><h2>' + esc(a.title) + '</h2>' + a.text.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>';
-      html += '<div class="rcard"><h2>👣 Cosa fare adesso</h2><ol class="steps">' + a.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></div>';
+      if (a.document) { box.innerHTML = (a.fallbackNote ? '<div class="rcard source-note source-local" role="status"><strong>Risposta dal telefono</strong><p>' + esc(a.fallbackNote) + '</p></div>' : '') + renderDocument(a.document, 'parla'); box.hidden = false; afterResult(box, a.document.speech); return; }
+      if (a.fallbackNote) html += '<div class="rcard source-note source-local" role="status"><strong>Risposta dal telefono</strong><p>' + esc(a.fallbackNote) + '</p></div>';
+      html += '<div class="rcard"><h2>' + esc(a.title) + '</h2>' + a.text.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + (a.source === 'ai' ? '<p class="source-note">✨ ' + esc(a.aiNotice || 'Risposte create con intelligenza artificiale.') + '</p>' : '') + '</div>';
+      if (a.steps && a.steps.length) html += '<div class="rcard"><h2>👣 Cosa fare adesso</h2><ol class="steps">' + a.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></div>';
       html += speakControls();
       html += '<div class="next">';
       (a.links || []).forEach(function (l) { html += '<a class="btn btn-primary btn-block" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + ' ↗</a>'; });
       (a.actions || []).forEach(function (act) {
+        if (act === 'aiuto') html += '<button type="button" class="btn btn-primary btn-block" data-go="aiuto">🆘 Chiama aiuto</button>';
         if (act === 'foto') html += '<button type="button" class="btn btn-primary btn-block" data-go="foto">📷 Fotografa il documento o l\'SMS</button>';
         if (act === 'screenshot') html += '<button type="button" class="btn btn-secondary btn-block" data-go="screenshot">📸 Carica lo screenshot della schermata</button>';
         if (act === 'bonus') html += '<button type="button" class="btn btn-primary btn-block" data-go="bonus-start">🏛️ Controlla i tuoi bonus</button>';
@@ -494,7 +611,7 @@
       html += '</div>';
       box.innerHTML = html;
       box.hidden = false;
-      afterResult(box, a.speech);
+      afterResult(box, stripPreamble(a.speech));
     });
   }
 
@@ -509,7 +626,7 @@
     if (!b) return;
     var w = b.getAttribute('data-again');
     stopSpeak();
-    if (w === 'parla') { $('answer').hidden = true; $('q').value = ''; $('heard').hidden = true; setMicStatus(SR ? 'Tocca il microfono e parla' : 'Scrivi la tua domanda qui sotto'); window.scrollTo(0, 0); }
+    if (w === 'parla') { answerRequest++; parlaPending = null; parlaHistory = []; $('answer').removeAttribute('data-loading'); $('answer').hidden = true; $('q').value = ''; $('heard').hidden = true; setMicStatus(SR ? 'Tocca il microfono e parla' : 'Scrivi la tua domanda qui sotto'); window.scrollTo(0, 0); }
     if (w === 'foto') { $('doc-result').hidden = true; $('progress').hidden = true; window.scrollTo(0, 0); }
     if (w === 'bonus') { resetWizard(); window.scrollTo(0, 0); }
   });
