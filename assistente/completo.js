@@ -1,4 +1,4 @@
-/* Altravì Assistente 1.1.1 — Piano Completo, Gratis/Base, Controllo truffe, Buongiorno, Modalità facile, Vista Famiglia */
+/* Altravì Assistente 1.1.2 — Piano Completo, Gratis/Base, Controllo truffe, Buongiorno, Modalità facile, Vista Famiglia */
 (function () {
   'use strict';
 
@@ -135,7 +135,7 @@
           saveJson(PLAN_KEY, planState);
         }
         if (res && res.fallbackToPhoneVoice) {
-          showVoiceBanner(res.notice || 'Hai usato i 180 minuti di voce naturale di questo mese: continuo con la voce gratuita del telefono.');
+          showVoiceBanner(res.notice || 'Hai usato i 15 minuti di voce naturale di questo mese: continuo con la voce gratuita del telefono.');
           if (fallbackFn) fallbackFn();
           return;
         }
@@ -500,7 +500,7 @@
         renderDraftOutput(data.draft, data.mailtoUrl, data.disclaimer);
       }).catch(function (err) {
         if (err && err.status === 403) {
-          if (msg) { msg.textContent = err.userMessage || 'Le bozze di risposte, reclami e PEC sono incluse nel piano Completo (19,90 € al mese).'; msg.hidden = false; }
+          if (msg) { msg.textContent = err.userMessage || 'Le bozze di risposte, reclami e PEC sono incluse nel piano Completo (11,90 € al mese).'; msg.hidden = false; }
           return;
         }
         // Fallback locale chiaro se offline
