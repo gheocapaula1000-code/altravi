@@ -666,7 +666,7 @@
     var cards = document.querySelectorAll('#screen-piani .plan-grid .plan-card');
     function control(container, marker, label, action, body, disabled) {
       if (!container) return;
-      var existing = container.querySelector('[data-live-sale="' + action + body + '"]');
+      var existing = Array.prototype.find.call(container.querySelectorAll('[data-live-sale]'), function (el) { return el.getAttribute('data-live-sale') === action + body; });
       var btn = existing || document.createElement('button');
       btn.type = 'button';
       btn.className = 'btn btn-primary btn-block';
@@ -893,6 +893,9 @@
     if (name === 'piani') refreshPlanFromServer();
     if (name === 'home') renderBuongiorno();
   });
+
+  // Se la pagina si apre direttamente sui piani (anche tornando dal pagamento), aggiorna lo stato.
+  if ($('screen-piani') && !$('screen-piani').hidden) refreshPlanFromServer();
 
   // Esponi helper per test automatizzati
   window.__altraviCompleto = {
