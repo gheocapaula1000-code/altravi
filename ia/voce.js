@@ -334,9 +334,27 @@
     return out;
   }
 
+  // La voce non racconta il lavoro interno né nomina altre intelligenze artificiali.
+  function spokenOnly(sentence) {
+    var t = clean(sentence);
+    t = t.replace(/^(?:correggo|mi correggo|correzione|correction|corrección|rectifico)\s*[:,–—-]\s*/i, '');
+    t = t.replace(/^(?:dopo\s+(?:aver|avere)\s+(?:ricontrollato|controllato|verificato)(?:\s+la\s+(?:mia\s+)?risposta)?|dopo\s+un\s+(?:ulteriore\s+)?(?:ricontrollo|controllo)|after\s+(?:double[- ])?checking(?:\s+(?:my|the)\s+answer)?|después\s+de\s+(?:revisar|comprobar))\s*[,:-]\s*/i, '');
+    var meta = [
+      /^(?:(?:ho|abbiamo)\s+(?:appena\s+)?(?:ricontrollato|controllato|verificato|corretto)\s+(?:di nuovo\s+)?(?:la\s+)?(?:mia\s+)?risposta|(?:ricontrollando|controllando|verificando)\s+(?:la\s+)?(?:mia\s+)?risposta)[.!…]*$/i,
+      /^(?:ho|abbiamo)\s+(?:appena\s+)?ricontrollato(?:\s+tutto)?[.!…]*$/i,
+      /^(?:correggo|mi correggo|correzione|correction|corrección)[.!…]*$/i,
+      /^(?:aspett[ai](?:\s+un\s+(?:attimo|momento))?[, ]+)?(?:sto|stiamo)\s+(?:ricontrollando|controllando\s+la\s+risposta|verificando\s+la\s+risposta)[.!…]*$/i,
+      /\b(?:(?:ho|abbiamo)\s+(?:consultato|interpellato|interrogato|confrontato)|secondo\s+le?|in\s+base\s+alle?)\b[^.!?]{0,80}\b(?:altre\s+|altri\s+)?(?:AI|IA|intelligenze|modelli|bozze)\b/i,
+      /\b(?:altre|altri)\s+(?:AI|IA|intelligenze\s+artificiali|modelli\s+di\s+intelligenza\s+artificiale)\b/i
+    ];
+    if (meta.some(function (re) { return re.test(t); })) return '';
+    t = t.replace(/\b(?:ChatGPT|OpenAI|Gemini|Claude|Anthropic|Grok|xAI|Mistral|DeepSeek|ElevenLabs)\b/gi, 'Altravì');
+    return t;
+  }
+
   function enqueue(s, sentence) {
     if (!s || !s.active || s.stopped || current !== s || s.limited) return;
-    var t = clean(sentence);
+    var t = spokenOnly(sentence);
     if (!t || !/[\p{L}\p{N}]/u.test(t)) return;
     var list = pieces(t);
     for (var i = 0; i < list.length; i++) {
@@ -362,7 +380,12 @@
     r.parts.forEach(function (p) { enqueue(s, p); });
   }
 
-  function sameSpeech(a, b) { return clean(a) === clean(b); }
+  function comparable(s) {
+    return String(s || '').normalize('NFC').toLowerCase().replace(/[\p{P}\s]/gu, '');
+  }
+  function sameSpeech(a, b) {
+    return comparable(a) === comparable(b) || comparable(clean(a)) === comparable(clean(b));
+  }
 
   function finish(s, full) {
     if (!s) return;
@@ -371,9 +394,11 @@
     s.finalText = text;
     if (same) {
       if (s.pending.trim()) {
-        var rest = s.pending; s.pending = '';
+        var rest = s.budget.chars === 0 && !s.corrected ? text : s.pending;
+        s.pending = '';
         enqueue(s, rest);
       }
+      s.text = text;
       s.finished = true;
       return;
     }
@@ -383,32 +408,40 @@
 
   function correct(s, text) {
     if (!s) return;
-    if (sameSpeech(text, s.text)) return;
+    text = String(text || '');
+    if (sameSpeech(text, s.text)) {
+      // Solo maiuscole, punteggiatura o spazi: la lettura continua senza ripetere.
+      if (s.budget.chars === 0 && s.pending.trim()) s.pending = text;
+      s.text = text;
+      s.finalText = text;
+      return;
+    }
     var started = s.budget.chars > 0;
+    var playbackDone = started && !s.playing && s.queue.length === 0 && !clean(s.pending);
     s.text = text;
+    s.finalText = text;
     s.pending = '';
     s.corrected = true;
+    s.finished = true;
     if (!s.active || s.stopped || current !== s) return;
+    if (playbackDone) {
+      // La persona ha già ascoltato: resta silenziosa, con «Ascolta» sotto il nuovo testo.
+      clearButtonState();
+      return;
+    }
     var budget = s.budget;
-    // Fermare la lettura precedente e leggere la correzione, restando nello stesso limite.
+    // Fermare la lettura precedente e leggere solo la risposta corretta, nello stesso limite.
     stopPlayback(s);
+    hideBlocked();
     var n = {
       id: s.id, question: s.question, pending: '', text: text, finalText: text, queue: [], chars: 0,
       playing: false, stopped: false, ctrl: new AbortController(), limited: false,
-      manual: s.manual, active: true, native: s.native, budget: budget, finished: true
+      manual: s.manual, active: true, native: s.native, budget: budget, finished: true, corrected: true
     };
     current = n;
     if (latest === s) latest = n;
     s.next = n;
-    var parts = take(text, true).parts;
-    if (started && parts.length) {
-        var prefix = 'Correggo: ';
-        var low = text.toLowerCase();
-        if (/\b(the|you|this|and)\b/.test(low)) prefix = 'Correction: ';
-        else if (/\b(el|los|las|puedes)\b/.test(low)) prefix = 'Corrección: ';
-        parts[0] = prefix + parts[0];
-      }
-    parts.forEach(function (p) { enqueue(n, p); });
+    take(text, true).parts.forEach(function (p) { enqueue(n, p); });
   }
 
   function resolve(s) { while (s && s.next) s = s.next; return s; }
