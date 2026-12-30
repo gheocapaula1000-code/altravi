@@ -1,4 +1,4 @@
-/* Altravì Assistente 1.1.3 — Piano Completo, Gratis/Base, Controllo truffe, Buongiorno, Modalità facile, Vista Famiglia */
+/* Altravì Assistente 1.1.4 — Piano Completo, Gratis/Base, Controllo truffe, Buongiorno, Modalità facile, Vista Famiglia */
 (function () {
   'use strict';
 
@@ -686,6 +686,11 @@
         (planState.inviteCode ? '<p class="invite-code">Codice invito 2ª persona: <strong>' + esc(planState.inviteCode) + '</strong></p>' : '');
     }
 
+    var ricaricaBalance = $('plan-ricarica-balance');
+    if (ricaricaBalance) {
+      var ricaricaCredits = Math.max(0, Number(planState.chat && planState.chat.credits) || 0);
+      ricaricaBalance.querySelector('strong').textContent = 'Messaggi della Ricarica rimasti: ' + ricaricaCredits.toLocaleString('it-IT');
+    }
     var compagniaBadge = $('plan-compagnia-status');
     if (compagniaBadge) compagniaBadge.textContent = planState.chat && planState.chat.addon ? 'Attivo' : 'In arrivo';
 

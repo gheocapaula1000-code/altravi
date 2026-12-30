@@ -14,7 +14,7 @@
 <link rel="icon" href="/assistente/icons/favicon-64.png" type="image/png" />
 <link rel="apple-touch-icon" href="/assistente/icons/apple-touch-icon.png" />
 <link rel="manifest" href="/assistente/manifest.webmanifest" />
-<link rel="stylesheet" href="/assistente/app.css?v=1.1.3" />
+<link rel="stylesheet" href="/assistente/app.css?v=1.1.4" />
 </head>
 <body>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
@@ -281,6 +281,7 @@
     <div id="chat-log" class="chat-log" aria-live="polite"></div>
     <div id="chat-limit" class="card" role="status" aria-live="polite" hidden>
       <p id="chat-limit-text"></p>
+      <button type="button" class="btn btn-primary btn-block" id="chat-limit-topup" disabled>Ricarica 2,50 € — In arrivo</button>
       <button type="button" class="btn btn-secondary btn-block" id="chat-limit-plans" data-go="piani">Vedi il Pacchetto Compagnia</button>
     </div>
     <div id="chat-help-mode" class="muted" hidden>
@@ -814,6 +815,15 @@
       <p class="plan-soon" id="plan-compagnia-status">In arrivo</p>
     </article>
 
+    <article class="card plan-card" id="plan-ricarica">
+      <span class="plan-tag">Per tutti, anche con Gratis</span>
+      <h2>Ricarica Chiacchierata</h2>
+      <p class="plan-price">2,50 € <span>una sola volta</span></p>
+      <p>1.000 messaggi in più per la Chiacchierata. Non c'è nessun rinnovo e i messaggi non scadono a fine mese. Si usano solo dopo quelli inclusi ogni giorno.</p>
+      <p id="plan-ricarica-balance"><strong>Messaggi della Ricarica rimasti: 0</strong></p>
+      <button type="button" class="btn btn-primary btn-block" id="btn-ricarica" disabled>Ricarica 2,50 € — In arrivo</button>
+    </article>
+
     <p class="form-msg" id="plan-checkout-msg" role="status" hidden></p>
     <p class="privacy">Per ora usi Altravì gratis. I piani Base e Completo non si possono ancora comprare: arriveranno più avanti.</p>
 
@@ -916,8 +926,8 @@
   </div>
 </dialog>
 
-<script src="/assistente/engine.js?v=1.1.3"></script>
-<script src="/assistente/app.js?v=1.1.3"></script>
-<script src="/assistente/completo.js?v=1.1.3"></script>
+<script src="/assistente/engine.js?v=1.1.4"></script>
+<script src="/assistente/app.js?v=1.1.4"></script>
+<script src="/assistente/completo.js?v=1.1.4"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
   'use strict';
   var E = window.assistantEngine;
   var $ = function (id) { return document.getElementById(id); };
-  var APP_VERSION = '1.1.3';
+  var APP_VERSION = '1.1.4';
 
   // ---------------- impostazioni (solo sul telefono) ----------------
   var KEY = 'altravi-assistente-impostazioni';
@@ -1331,20 +1331,25 @@
     if (!chatDaily) return;
     c = chatDaily;
     if (c.day && chatToday() && c.day !== chatToday()) {
-      c = chatDaily = { day: chatToday(), used: 0, limit: c.limit, remaining: c.limit, addon: c.addon };
+      c = chatDaily = { day: chatToday(), used: 0, limit: c.limit, remaining: c.limit, addon: c.addon, credits: c.credits || 0 };
     }
     var left = Math.max(0, Number(c.remaining) || 0);
     $('chat-counter').textContent = 'Chiacchierata: ti ' + (left === 1 ? 'resta 1 messaggio' : 'restano ' + left + ' messaggi') +
       ' oggi su ' + Number(c.limit) + '. Le lettere e le domande si contano a parte.';
-    if (left > 0) $('chat-limit').hidden = true;
+    var credits = Math.max(0, Number(c.credits) || 0);
+    $('chat-counter').textContent += ' Ricarica: ' + credits.toLocaleString('it-IT') + (credits === 1 ? ' messaggio rimasto.' : ' messaggi rimasti.');
+    var topupBalance = $('plan-ricarica-balance');
+    if (topupBalance) topupBalance.querySelector('strong').textContent = 'Messaggi della Ricarica rimasti: ' + credits.toLocaleString('it-IT');
+    if (left > 0 || credits > 0) $('chat-limit').hidden = true;
     var addon = $('plan-compagnia-status');
     if (addon && c.addon) addon.textContent = 'Attivo';
   }
   function showChatLimit(msg, c) {
     if (c) renderChatDaily(c);
-    $('chat-limit-text').textContent = msg || 'Per oggi abbiamo finito i messaggi della Chiacchierata. Domani possiamo ricominciare insieme. Se ti va di chiacchierare di più, il Pacchetto Compagnia aggiunge 100 messaggi al giorno.';
+    $('chat-limit-text').textContent = msg || 'Per oggi abbiamo finito i messaggi della Chiacchierata. Domani possiamo ricominciare insieme. Se vuoi continuare adesso, la Ricarica Chiacchierata dà 1.000 messaggi con un solo pagamento di 2,50 €: non scadono a fine mese.';
     $('chat-limit').hidden = false;
     $('chat-limit-plans').hidden = !!(c && c.addon);
+    if (c && c.credits > 0) $('chat-limit').hidden = true;
   }
   function renderChatMode() {
     $('chat-help-mode').hidden = chatMode !== 'aiuto';
