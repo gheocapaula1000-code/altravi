@@ -3,7 +3,7 @@
   'use strict';
   var E = window.assistantEngine;
   var $ = function (id) { return document.getElementById(id); };
-  var APP_VERSION = '1.1.8';
+  var APP_VERSION = '1.1.9';
 
   // ---------------- impostazioni (solo sul telefono) ----------------
   var KEY = 'altravi-assistente-impostazioni';
@@ -347,7 +347,7 @@
   });
 
   // ---------------- navigazione ----------------
-  var screens = { home: 'screen-home', parla: 'screen-parla', foto: 'screen-foto', bonus: 'screen-bonus', chiacchiera: 'screen-chiacchiera', email: 'screen-email', inps: 'screen-inps', aiuto: 'screen-aiuto', medicine: 'screen-medicine', scadenze: 'screen-scadenze', truffa: 'screen-truffa', bozze: 'screen-bozze', piani: 'screen-piani', famiglia: 'screen-famiglia' };
+  var screens = { home: 'screen-home', parla: 'screen-parla', foto: 'screen-foto', bonus: 'screen-bonus', chiacchiera: 'screen-chiacchiera', email: 'screen-email', inps: 'screen-inps', aiuto: 'screen-aiuto', medicine: 'screen-medicine', scadenze: 'screen-scadenze', truffa: 'screen-truffa', bozze: 'screen-bozze', disdire: 'screen-disdire', piani: 'screen-piani', famiglia: 'screen-famiglia' };
   var current = 'home';
   function show(name, push) {
     if (name === 'screenshot') { name = 'foto'; screenshotMode = true; } else if (name === 'foto') { screenshotMode = false; }
@@ -2376,7 +2376,16 @@
     todayIso: todayIso,
     compressImage: compressImage,
     getDeviceId: getDeviceId,
-    showRemoteResult: showRemoteResult
+    showRemoteResult: showRemoteResult,
+    addDeadlineItem: addDeadlineItem,
+    refreshDeadlines: function () {
+      try {
+        var raw = JSON.parse(localStorage.getItem(DUE_KEY) || '[]');
+        if (Array.isArray(raw)) dueList = raw;
+      } catch (e) {}
+      renderScadenzeSafe();
+      renderHomeRemindersSafe();
+    }
   };
   window.__altraviAssistente = { version: APP_VERSION };
 })();

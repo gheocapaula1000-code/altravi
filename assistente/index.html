@@ -14,7 +14,7 @@
 <link rel="icon" href="/assistente/icons/favicon-64.png" type="image/png" />
 <link rel="apple-touch-icon" href="/assistente/icons/apple-touch-icon.png" />
 <link rel="manifest" href="/assistente/manifest.webmanifest" />
-<link rel="stylesheet" href="/assistente/app.css?v=1.1.8" />
+<link rel="stylesheet" href="/assistente/app.css?v=1.1.9" />
 </head>
 <body>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
@@ -159,7 +159,7 @@
 
     <button type="button" class="big big-3" data-go="bonus">
       <span class="big-ico" aria-hidden="true"><svg class="ico ico-big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg></span>
-      <span class="big-txt"><strong>Bonus, PA e INPS senza perdersi</strong><small>Trova bonus e pagine giuste</small></span>
+      <span class="big-txt"><strong>Bonus che potrebbero spettarti</strong><small>Aiuti e sconti per pensionati, anziani e famiglie</small></span>
     </button>
 
     <button type="button" class="big big-scam" data-go="truffa">
@@ -170,6 +170,11 @@
     <button type="button" class="big big-draft" data-go="bozze">
       <span class="big-ico" aria-hidden="true">✍️</span>
       <span class="big-txt"><strong>Scrivi risposta, reclamo o PEC</strong><small>Con il piano Completo · prepara il testo pronto da copiare</small></span>
+    </button>
+
+    <button type="button" class="big big-disdire" data-go="disdire">
+      <span class="big-ico" aria-hidden="true">📴</span>
+      <span class="big-txt"><strong>Voglio disdire</strong><small>Come chiudere telefono, internet e abbonamenti, un passo alla volta</small></span>
     </button>
 
     <button type="button" class="big big-family" data-go="famiglia">
@@ -312,10 +317,10 @@
   <!-- BONUS -->
   <section id="screen-bonus" class="screen" hidden aria-labelledby="bonus-title">
     <button type="button" class="back" data-go="home">← Indietro</button>
-    <h1 id="bonus-title">Bonus, pensione e diritti</h1>
+    <h1 id="bonus-title">Bonus che potrebbero spettarti</h1>
 
     <div class="card" id="bonus-wizard">
-      <h2>Controlla i tuoi bonus</h2>
+      <h2>Controllo veloce con 4 domande</h2>
       <p class="muted" id="wiz-step-label">Domanda 1 di 4</p>
       <div class="bar thin"><span id="wiz-bar" style="width:25%"></span></div>
 
@@ -361,6 +366,21 @@
     </div>
 
     <div id="bonus-result" class="result" hidden aria-live="polite"></div>
+
+        <div class="card" id="bonus-lista-card">
+      <h2>🎁 Bonus che potrebbero spettarti</h2>
+      <p class="lead">Aiuti e sconti per pensionati, anziani e famiglie. Tocca quello che ti riguarda.</p>
+      <div class="choices" id="bonus-filtri" role="group" aria-label="Scegli cosa ti riguarda">
+        <button type="button" class="choice" data-filtro="tutti" aria-pressed="true">Mostra tutti</button>
+        <button type="button" class="choice" data-filtro="pensione" aria-pressed="false">Prendo la pensione</button>
+        <button type="button" class="choice" data-filtro="over65" aria-pressed="false">Ho 65 anni o più</button>
+        <button type="button" class="choice" data-filtro="over75" aria-pressed="false">Ho 75 anni o più</button>
+        <button type="button" class="choice" data-filtro="famiglia" aria-pressed="false">Cerco aiuti per la mia famiglia</button>
+        <button type="button" class="choice" data-filtro="figli" aria-pressed="false">Ho figli o nipoti a carico</button>
+      </div>
+      <div id="bonus-lista" aria-live="polite"></div>
+      <p class="privacy">ℹ️ Altravì non presenta domande al posto tuo e non ti chiede mai password. Per sapere se hai diritto a un aiuto, chiedi al CAF o al patronato.</p>
+    </div>
 
     <div class="card">
       <h2>Scorciatoie dirette PA e INPS</h2>
@@ -666,6 +686,12 @@
       </form>
     </div>
 
+    <div class="card" id="anno-card">
+      <h2>📆 Le mie scadenze dell'anno</h2>
+      <p class="muted">Date che tornano ogni anno. Tocca «Ricordamelo» per salvarle nelle tue scadenze.</p>
+      <div id="anno-lista"></div>
+    </div>
+
     <div class="card" id="due-wa-card">
       <h2>Condividi con un familiare</h2>
       <p class="muted">Manda le prossime scadenze su WhatsApp a chi ti dà una mano.</p>
@@ -694,6 +720,22 @@
     </div>
 
     <div id="truffa-result" class="result" hidden aria-live="polite"></div>
+  </section>
+
+  <!-- VOGLIO DISDIRE -->
+  <section id="screen-disdire" class="screen" hidden aria-labelledby="disdire-title">
+    <button type="button" class="back" data-go="home">← Indietro</button>
+    <h1 id="disdire-title">Voglio disdire</h1>
+    <p class="lead">Scegli il servizio. Ti spiego, un passo alla volta, come chiuderlo.</p>
+    <div id="disdire-lista"></div>
+    <div id="disdire-dettaglio" hidden aria-live="polite"></div>
+
+    <div class="card" id="lettere-card">
+      <h2>✍️ Lettere pronte per disdire o reclamare</h2>
+      <p class="muted">Scegli la lettera, aggiungi il tuo nome e copiala o stampala. Poi la mandi tu.</p>
+      <div id="lettere-box"></div>
+    </div>
+    <p class="privacy">ℹ️ Aiuto informativo: non sostituisce un'associazione di consumatori o un avvocato.</p>
   </section>
 
   <!-- SCRIVI RISPOSTA, RECLAMO O PEC (PIANO COMPLETO) -->
@@ -926,9 +968,10 @@
   </div>
 </dialog>
 
-<script src="/assistente/engine.js?v=1.1.8"></script>
-<script src="/assistente/lingua.js?v=1.1.8"></script>
-<script src="/assistente/app.js?v=1.1.8"></script>
-<script src="/assistente/completo.js?v=1.1.8"></script>
+<script src="/assistente/engine.js?v=1.1.9"></script>
+<script src="/assistente/lingua.js?v=1.1.9"></script>
+<script src="/assistente/app.js?v=1.1.9"></script>
+<script src="/assistente/completo.js?v=1.1.9"></script>
+<script src="/assistente/aiuti.js?v=1.1.9"></script>
 </body>
 </html>
