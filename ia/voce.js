@@ -201,6 +201,8 @@
         var audio = await p;
         if (s.stopped || current !== s) break;
         s.speaking = true;
+        // Prepara la frase successiva se è arrivata mentre si generava la prima.
+        if (s.queue.length) fetchItem(s, s.queue[0]);
         playing = true;
         await play(s, audio);
         s.speaking = false;
