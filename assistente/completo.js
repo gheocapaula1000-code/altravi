@@ -475,8 +475,36 @@
 
   // ---------------- 5. BOZZE RISPOSTE, RECLAMI E PEC (Piano Completo — solo testo) ----------------
   var btnDraft = $('btn-bozza-genera');
-  if (btnDraft) btnDraft.hidden = true;
-  if (false && btnDraft) {
+  function renderDraftAccess() {
+    if (!btnDraft) return;
+    var allowed = isCompleto();
+    btnDraft.hidden = !allowed;
+    var note = $('bozza-plan-note');
+    if (note) {
+      note.hidden = allowed;
+      note.textContent = 'Le bozze di risposte, reclami e PEC sono incluse nel piano Completo (11,90 € al mese).';
+    }
+  }
+
+  function draftFromResponse(data, recipientEmail) {
+    if (!data || typeof data !== 'object') return null;
+    var d = data.draft && typeof data.draft === 'object' ? data.draft : data;
+    var body = typeof d.body === 'string' ? d.body.trim() : '';
+    if (!body) return null;
+    var subject = typeof d.subject === 'string' && d.subject.trim() ? d.subject.trim() : 'Richiesta di chiarimenti';
+    var tips = Array.isArray(d.tips) ? d.tips : (Array.isArray(d.checklist) ? d.checklist : data.checklist);
+    var mailto = '';
+    // Ricostruisce il collegamento dal testo mostrato, che può essere stato corretto.
+    if (recipientEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientEmail)) {
+      mailto = 'mailto:' + encodeURIComponent(recipientEmail) + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    }
+    var disclaimer = data.disclaimer || '';
+    if (data.source === 'template') disclaimer = 'Non è stato possibile preparare il testo con il servizio intelligente: ecco una bozza semplice da controllare.';
+    else if (!disclaimer) disclaimer = data.aiDisclaimer || '';
+    return { draft: { subject: subject, body: body, tips: Array.isArray(tips) ? tips : [] }, mailto: mailto, disclaimer: disclaimer };
+  }
+
+  if (btnDraft) {
     btnDraft.addEventListener('click', function () {
       var kind = ($('bozza-kind') ? $('bozza-kind').value : 'risposta');
       var recipient = ($('bozza-recipient') ? $('bozza-recipient').value : '').trim();
@@ -494,17 +522,26 @@
       btnDraft.disabled = true;
       btnDraft.textContent = 'Sto preparando la bozza…';
 
+      if (out) { out.hidden = true; out.innerHTML = ''; }
+      var requestFacts = kind === 'disdetta' ? ('Richiesta di disdetta o rimborso. ' + details) : details;
       B.coreCall('assistente-draft', {
-        kind: kind,
+        kind: kind === 'disdetta' ? 'reclamo' : kind,
         recipient: recipient,
         recipientEmail: recipientEmail,
         senderName: senderName,
+        facts: requestFacts,
         details: details
-      }, 30000).then(function (data) {
-        renderDraftOutput(data.draft, data.mailtoUrl, data.disclaimer);
+      }, 45000).then(function (data) {
+        var parsed = draftFromResponse(data, recipientEmail);
+        if (!parsed) {
+          if (msg) { msg.textContent = 'Non è arrivata una bozza completa. Riprova tra poco.'; msg.hidden = false; }
+          return;
+        }
+        renderDraftOutput(parsed.draft, parsed.mailto, parsed.disclaimer);
+        if ($('bozza-result')) $('bozza-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
       }).catch(function (err) {
-        if (err && err.status === 403) {
-          if (msg) { msg.textContent = err.userMessage || 'Le bozze di risposte, reclami e PEC sono incluse nel piano Completo (11,90 € al mese).'; msg.hidden = false; }
+        if (err && (err.status === 403 || err.status === 429)) {
+          if (msg) { msg.textContent = err.userMessage || (err.status === 403 ? 'Le bozze di risposte, reclami e PEC sono incluse nel piano Completo (11,90 € al mese).' : 'Aspetta un momento e riprova.'); msg.hidden = false; }
           return;
         }
         // Fallback locale chiaro se offline
@@ -786,6 +823,7 @@
     var compagniaBadge = $('plan-compagnia-status');
     if (compagniaBadge) compagniaBadge.textContent = planState.chat && planState.chat.addon ? 'Attivo' : 'Acquisto sospeso per ora';
     renderSalesControls();
+    renderDraftAccess();
 
     var voiceChk = $('opt-natural-voice');
     if (voiceChk) {
@@ -890,7 +928,7 @@
     var name = ev && ev.detail && ev.detail.name;
     if (name === 'aiuto') enhanceAiutoScreen();
     if (name === 'famiglia') renderFamilyScreen();
-    if (name === 'piani') refreshPlanFromServer();
+    if (name === 'piani' || name === 'bozze') refreshPlanFromServer();
     if (name === 'home') renderBuongiorno();
   });
 
@@ -903,6 +941,7 @@
     buildBuongiorno: buildBuongiorno,
     localScamFallback: localScamFallback,
     refreshPlan: refreshPlanFromServer,
+    draftFromResponse: draftFromResponse,
     getPlanState: function () { return planState; }
   };
 })();

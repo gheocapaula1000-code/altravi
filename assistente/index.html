@@ -14,7 +14,7 @@
 <link rel="icon" href="/assistente/icons/favicon-64.png" type="image/png" />
 <link rel="apple-touch-icon" href="/assistente/icons/apple-touch-icon.png" />
 <link rel="manifest" href="/assistente/manifest.webmanifest" />
-<link rel="stylesheet" href="/assistente/app.css?v=1.1.7" />
+<link rel="stylesheet" href="/assistente/app.css?v=1.1.8" />
 </head>
 <body>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
@@ -169,7 +169,7 @@
 
     <button type="button" class="big big-draft" data-go="bozze">
       <span class="big-ico" aria-hidden="true">✍️</span>
-      <span class="big-txt"><strong>Scrivi risposta, reclamo o PEC</strong><small>In arrivo · prepara il testo pronto da copiare</small></span>
+      <span class="big-txt"><strong>Scrivi risposta, reclamo o PEC</strong><small>Con il piano Completo · prepara il testo pronto da copiare</small></span>
     </button>
 
     <button type="button" class="big big-family" data-go="famiglia">
@@ -724,12 +724,12 @@
       <textarea id="bozza-details" rows="4" placeholder="Esempio: mi hanno addebitato due volte la bolletta di dicembre, numero cliente 12345."></textarea>
 
       <p class="form-msg" id="bozza-msg" role="alert" hidden></p>
-      <p class="plan-soon">In arrivo</p>
+      <p class="plan-soon" id="bozza-plan-note">Le bozze di risposte, reclami e PEC sono incluse nel piano Completo (11,90 € al mese).</p>
       <button type="button" class="btn btn-primary btn-block" id="btn-bozza-genera" hidden>✍️ Prepara la bozza di testo</button>
     </div>
 
     <div id="bozza-result" hidden aria-live="polite"></div>
-    <p class="privacy">ℹ️ Aiuto informativo: non sostituisce CAF, patronato o avvocato. Questa funzione è in arrivo.</p>
+    <p class="privacy">ℹ️ Aiuto informativo: non sostituisce CAF, patronato o avvocato.</p>
   </section>
 
   <!-- VISTA FAMIGLIA (SOLO CON CONSENSO) -->
@@ -926,9 +926,9 @@
   </div>
 </dialog>
 
-<script src="/assistente/engine.js?v=1.1.7"></script>
-<script src="/assistente/lingua.js?v=1.1.7"></script>
-<script src="/assistente/app.js?v=1.1.7"></script>
-<script src="/assistente/completo.js?v=1.1.7"></script>
+<script src="/assistente/engine.js?v=1.1.8"></script>
+<script src="/assistente/lingua.js?v=1.1.8"></script>
+<script src="/assistente/app.js?v=1.1.8"></script>
+<script src="/assistente/completo.js?v=1.1.8"></script>
 </body>
 </html>
