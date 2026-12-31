@@ -27,6 +27,12 @@
 
 
   var waitingWorker = null;
+  var updateBanner = $('upd');
+  if (updateBanner && window.ResizeObserver) {
+    new ResizeObserver(function () {
+      if (!updateBanner.hidden) document.documentElement.style.setProperty('--upd-height', updateBanner.getBoundingClientRect().height + 'px');
+    }).observe(updateBanner);
+  }
   if ('serviceWorker' in navigator) {
     function ownController() {
       var c = navigator.serviceWorker.controller;

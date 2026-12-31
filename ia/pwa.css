@@ -6,6 +6,9 @@
 html{overscroll-behavior-y:contain}
 .banner{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;font-weight:700}
 .banner[hidden]{display:none}
+#upd.banner{padding:calc(10px + env(safe-area-inset-top,0px)) calc(14px + env(safe-area-inset-right,0px)) 10px calc(14px + env(safe-area-inset-left,0px))}
+/* Il banner occupa già lo spazio della barra di stato: l'intestazione sotto non lo ripete. */
+#upd:not([hidden]) + .top{padding-top:8px;top:var(--upd-height,calc(65px + env(safe-area-inset-top,0px)))}
 .banner-upd{background:var(--em-dark);color:#fff}
 .install-title{font-weight:800;margin:0 0 4px;color:var(--em-dark)}
 .steps-mini{margin:6px 0;padding-left:24px}
