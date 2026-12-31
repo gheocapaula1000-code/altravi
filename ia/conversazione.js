@@ -38,7 +38,7 @@
     '<div class="talk-stage">' +
       '<div class="talk-avatar" id="talk-avatar" aria-hidden="true">' +
         '<span class="talk-ring"></span><span class="talk-ring talk-ring2"></span>' +
-        '<span class="talk-face"><img src="/ia/icons/avatar-sfera-320.webp?v=0.1.19" alt="" /></span>' +
+        '<span class="talk-face"><img src="/ia/icons/avatar-sfera-320.webp?v=0.1.20" alt="" /></span>' +
       '</div>' +
       '<p class="talk-state" id="talk-state" role="status" aria-live="polite"></p>' +
       '<p class="talk-heard" id="talk-heard"></p>' +
@@ -294,10 +294,59 @@
     var words = t.split(/\s+/).length;
     silenceTimer = setTimeout(function () { endOfSentence(); }, words < 2 ? SILENCE_LONG_MS : SILENCE_MS);
   }
+  /* Registrazione + trascrizione: app dalla schermata Home dell'iPhone, ascolto del browser assente o muto. */
+  var reserveMode = false;
+  var reserveControl = null;
+  var reserveCancel = false;
+  function recorder() { return window.AltraviaRecorder && window.AltraviaRecorder.supported() ? window.AltraviaRecorder : null; }
+  function preferRecording() { return !!recorder() && ((isIOS() && isStandalone()) || !SR); }
+  function stopReserve() { reserveCancel = true; if (reserveControl && reserveControl.stop) reserveControl.stop(); reserveControl = null; }
+  function keyboardOnly(text) { reserveMode = false; problem(text || MSG_TASTIERA); }
+  function startReserve() {
+    var R = recorder();
+    if (!open || muted) return;
+    if (!R) { keyboardOnly(); return; }
+    reserveMode = true;
+    reserveCancel = false;
+    stopRecognition();
+    setPhase('listening', 'Accendo il microfono…');
+    var ready = stream ? Promise.resolve(stream) : openMic();
+    ready.then(function (s) {
+      if (!open || reserveCancel || muted) return;
+      if (!s) { keyboardOnly(); return; }
+      setTracksEnabled(true);
+      setPhase('listening', 'Ti ascolto… parla pure.');
+      heardEl.textContent = '';
+      reserveControl = {};
+      var ctl = reserveControl;
+      return R.record(s, { control: ctl, cancel: function () { return reserveCancel || !open; } }).then(function (out) {
+        if (reserveControl === ctl) reserveControl = null;
+        if (!open || reserveCancel || out.cancelled) return;
+        // Chiude il microfono mentre Altravì risponde: sul telefono la voce registrata e la risposta si disturbano.
+        closeMic();
+        if (!out.spoke || !out.blob || out.blob.size < 200) { if (!muted) startReserve(); return; }
+        setPhase('thinking', 'Sto capendo quello che hai detto…');
+        return R.transcribe(out.blob, 'it').then(function (text) {
+          if (!open) return;
+          if (!text) { if (!muted) startReserve(); return; }
+          submitSpoken(text.slice(0, 2000));
+        }, function (err) {
+          if (!open) return;
+          keyboardOnly((err && err.message) || MSG_TASTIERA);
+        });
+      }, function () { if (open) keyboardOnly(); });
+    }, function (err) {
+      if (!open) return;
+      var name = err && err.name;
+      if (name === 'NotAllowedError' || name === 'SecurityError') { micDenied = true; reserveMode = false; problem(deniedMessage()); }
+      else keyboardOnly();
+    });
+  }
   function startListening() {
     if (!open || muted) return;
+    if (reserveMode) { startReserve(); return; }
     if (rec || recStarting) return;
-    if (!SR) { problem(MSG_TASTIERA); return; }
+    if (!SR) { startReserve(); return; }
     finalText = ''; interimText = '';
     heardSomething = false;
     speechStarted = false;
@@ -320,6 +369,7 @@
       clearTimeout(deadTimer);
       deadTimer = setTimeout(function () {
         if (rec !== r || phase !== 'listening' || heardSomething || speechStarted) return;
+        if (recorder()) { stopRecognition(); startReserve(); return; }
         // Non fermo l'ascolto: se la persona parla più tardi, la frase viene presa lo stesso.
         stateEl.dataset.hint = '1';
         stateEl.textContent = 'Ti ascolto… Se parli e non ti sento, tocca «Torna a scrivere» e detta con il microfono della tastiera.';
@@ -344,7 +394,7 @@
       if (e.error === 'service-not-allowed' && !(isIOS() && micDenied)) {
         // Il telefono non offre l'ascolto automatico qui (per esempio nell'app dalla schermata Home).
         stopRecognition();
-        problem(MSG_TASTIERA);
+        startReserve();
       } else if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
         stopRecognition();
         problem(deniedMessage());
@@ -447,6 +497,8 @@
       if (!open || myTurn !== turn) { clearInterval(watchTimer); return; }
       if (send.disabled) sawBusy = true;
       var bots = botMessages();
+      // Risposta arrivata così in fretta da non vedere il pulsante occupato: conta comunque come finita.
+      if (!sawBusy && bots.length > chatCountAtSend) sawBusy = true;
       if (!logged && bots.length > chatCountAtSend) {
         var t = lastBotText();
         if (t) heardEl.textContent = t.length > 220 ? '…' + t.slice(-220) : t;
@@ -532,7 +584,8 @@
   function beginAfterMic() {
     if (!open) return;
     if (muted) { setPhase('muted', 'Microfono spento.'); return; }
-    if (!SR) { problem(MSG_TASTIERA); return; }
+    if (preferRecording() || reserveMode) { startReserve(); return; }
+    if (!SR) { keyboardOnly(); return; }
     releaseMeterOnIOS();
     startListening();
   }
@@ -574,8 +627,11 @@
     keepAwake();
     view.querySelector('#talk-exit').focus();
 
+    reserveMode = false;
+    reserveCancel = false;
     if (!asked) {
-      if (!SR) { problem(MSG_TASTIERA); return; }
+      if (preferRecording()) { startReserve(); return; }
+      if (!SR) { keyboardOnly(); return; }
       startListening();
       return;
     }
@@ -591,6 +647,8 @@
     open = false;
     turn++;
     stopRecognition();
+    stopReserve();
+    reserveMode = false;
     stopBargeWatch();
     clearInterval(watchTimer);
     closeMic();
@@ -612,6 +670,7 @@
     setTracksEnabled(!muted);
     if (muted) {
       stopRecognition();
+      if (reserveMode) stopReserve();
       stopBargeWatch();
       heardEl.textContent = '';
       if (phase === 'listening' || phase === 'problem') setPhase('muted', 'Microfono spento.');
