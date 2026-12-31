@@ -1,422 +1,352 @@
 <!doctype html>
 <html lang="it">
 <head>
-<meta charset="UTF-8" />
-<link rel="preconnect" href="https://jpunnzgixcghuydstdlt.supabase.co" crossorigin />
-<link rel="dns-prefetch" href="https://jpunnzgixcghuydstdlt.supabase.co" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="robots" content="noindex, nofollow" />
-<title>Altravì — l'intelligenza artificiale per tutto, e in più per l'Italia</title>
-<meta name="description" content="L'intelligenza artificiale specializzata in tutto ciò che riguarda l'Italia, oltre a tutto quello che fanno le altre." />
-<link rel="canonical" href="https://altravi.com/app/" />
-<meta property="og:type" content="website" />
-<meta property="og:site_name" content="Altravì" />
-<meta property="og:url" content="https://altravi.com/app/" />
-<meta property="og:title" content="Altravì — l'intelligenza artificiale per tutto, e in più per l'Italia" />
-<meta property="og:description" content="L'intelligenza artificiale specializzata in tutto ciò che riguarda l'Italia, oltre a tutto quello che fanno le altre." />
-<meta property="og:image" content="https://altravi.com/app/icons/AltraV_AI_icona-512.png" />
-<meta name="twitter:card" content="summary" />
-<meta name="twitter:title" content="Altravì — l'intelligenza artificiale per tutto, e in più per l'Italia" />
-<meta name="twitter:description" content="L'intelligenza artificiale specializzata in tutto ciò che riguarda l'Italia, oltre a tutto quello che fanno le altre." />
-<meta name="theme-color" content="#fff8ef" />
-<meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-title" content="Altravì" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<link rel="manifest" href="/app/manifest.webmanifest" />
-<script>
-  window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault();
-    window.__altraviIaEarlyInstall = e;
-  });
-</script>
-<link rel="icon" href="/app/icons/favicon.ico?v=0.1.30" sizes="any" />
-<link rel="icon" href="/app/icons/AltraV_AI_icona-32.png?v=0.1.30" type="image/png" sizes="32x32" />
-<link rel="icon" href="/app/icons/AltraV_AI_icona-16.png?v=0.1.30" type="image/png" sizes="16x16" />
-<link rel="apple-touch-icon" href="/app/icons/AltraV_AI_icona-180.png?v=0.1.30" sizes="180x180" />
-<link rel="stylesheet" href="/app/ia.css?v=0.1.30" />
-<link rel="stylesheet" href="/app/pwa.css?v=0.1.30" />
-<link rel="stylesheet" href="/app/nuovo.css?v=0.1.30" />
-<link rel="stylesheet" href="/app/conversazione.css?v=0.1.30" />
-<link rel="stylesheet" href="/app/allegati.css?v=0.1.30" />
-<link rel="stylesheet" href="/app/piani.css?v=0.1.30" />
-<link rel="stylesheet" href="/app/strumenti.css?v=0.1.30" />
-<script>
-try { var temaSalvato=localStorage.getItem("altravia_tema"); if(temaSalvato==="chiaro"||temaSalvato==="scuro") document.documentElement.setAttribute("data-tema",temaSalvato); } catch (_) {}
-</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <script>
+    /* Migrazione automatica senza installazioni rotte:
+       - Chi aveva installato l'app Altravì da /app/ sulla schermata Home (modalità standalone)
+         viene portato subito ad Altravì su altravi.com (root /).
+       - Chi arriva da un vecchio link email di accesso (/app/#access_token=... o ?code=...)
+         viene portato su / mantenendo tutti i parametri di accesso. */
+    (function () {
+      try {
+        var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+        var sh = (location.search || '') + (location.hash || '');
+        var isAuth = /(access_token|refresh_token|token_hash|type=magiclink|type=recovery|type=signup|[?&]code=)/i.test(sh);
+        if (standalone) {
+          if (localStorage.getItem('altravia_da_vecchio_ia') !== 'visto') {
+            localStorage.setItem('altravia_da_vecchio_ia', '1');
+          }
+          location.replace('/' + (location.search || '') + (location.hash || ''));
+          return;
+        }
+        if (isAuth) {
+          location.replace('/' + (location.search || '') + (location.hash || ''));
+          return;
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <title>Archivio app — Altravì e Pi.Gi Service</title>
+  <meta name="description" content="Tutte le app semplici create da Pi.Gi Service per la famiglia, i diritti, le pratiche e il lavoro: Lostey, Wyloni, DirittiOk, Ricongiungimenti, BastaUno, UEradar, Filogik e le altre." />
+  <link rel="canonical" href="https://altravi.com/app/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Altravì" />
+  <meta property="og:locale" content="it_IT" />
+  <meta property="og:url" content="https://altravi.com/app/" />
+  <meta property="og:title" content="Archivio app — Altravì e Pi.Gi Service" />
+  <meta property="og:description" content="Tutte le app semplici per la casa, i diritti, le pratiche e il lavoro. Si aprono subito dal telefono o dal computer." />
+  <meta property="og:image" content="https://altravi.com/home/og-altravi-ai.png" />
+  <meta name="theme-color" content="#0c0a24" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" href="/app/icons/AltraV_AI_icona-32.png?v=0.1.32" type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="/app/icons/AltraV_AI_icona-180.png?v=0.1.32" sizes="180x180" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Archivio delle app Pi.Gi Service","url":"https://altravi.com/app/","itemListElement":[{"@type":"ListItem","position":1,"name":"Lostey, sempre con me!","url":"https://lostey.app/"},{"@type":"ListItem","position":2,"name":"Wyloni","url":"https://wyloni.com/"},{"@type":"ListItem","position":3,"name":"Filogik","url":"https://filogik.com/"},{"@type":"ListItem","position":4,"name":"Sqoober Pets","url":"https://sqoober.com/"},{"@type":"ListItem","position":5,"name":"DirittiOk","url":"https://dirittiok.com/"},{"@type":"ListItem","position":6,"name":"Ricongiungimenti","url":"https://ricongiungimenti.it/"},{"@type":"ListItem","position":7,"name":"BastaUno","url":"https://bastauno.com/"},{"@type":"ListItem","position":8,"name":"UEradar","url":"https://ueradar.com/"},{"@type":"ListItem","position":9,"name":"Altravì OS","url":"https://altravi.com/os/"},{"@type":"ListItem","position":10,"name":"B2B Finder","url":"https://b2bfinder.eu/"},{"@type":"ListItem","position":11,"name":"KeyDraft","url":"https://keydraft.app/"},{"@type":"ListItem","position":12,"name":"NewFill Estetica","url":"https://newfill.app/"},{"@type":"ListItem","position":13,"name":"OneQuix","url":"https://onequix.com/"},{"@type":"ListItem","position":14,"name":"Altravì Blog","url":"https://blog.altravi.com/"}]}</script>
+  <style>
+    :root {
+      --bg0: #050614;
+      --bg1: #0d0a26;
+      --bg2: #170e38;
+      --bg3: #0a1430;
+      --glass: rgba(16, 17, 42, 0.78);
+      --glass-h: rgba(28, 26, 68, 0.88);
+      --border: rgba(167, 139, 250, 0.25);
+      --border-h: rgba(125, 211, 252, 0.55);
+      --ink: #f8fafc;
+      --soft: #cbd5e1;
+      --muted: #94a3b8;
+      --accent: linear-gradient(135deg, #6d28d9 0%, #4f46e5 52%, #0284c7 100%);
+      --max: 1080px;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg0); color-scheme: dark; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--ink);
+      background:
+        radial-gradient(820px 460px at 14% -6%, rgba(124, 58, 237, 0.30), transparent 62%),
+        radial-gradient(700px 440px at 88% 8%, rgba(56, 189, 248, 0.20), transparent 60%),
+        linear-gradient(165deg, var(--bg0) 0%, var(--bg1) 40%, var(--bg2) 72%, var(--bg3) 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+    a { color: #c4b5fd; text-decoration: none; }
+    a:hover { color: #7dd3fc; }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 16px; }
+    header.top {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(8, 9, 28, 0.82);
+      backdrop-filter: saturate(1.4) blur(14px);
+      -webkit-backdrop-filter: saturate(1.4) blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .top-in {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; min-height: 64px; flex-wrap: wrap; padding: 8px 0;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 10px;
+      color: #fff; font-weight: 800; font-size: 1.15rem;
+    }
+    .brand img {
+      width: 36px; height: 36px; border-radius: 50%;
+      box-shadow: 0 0 14px rgba(139, 92, 246, 0.65);
+    }
+    .btn-ai {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 16px; border-radius: 999px;
+      background: var(--accent); color: #fff; font-weight: 700; font-size: 0.95rem;
+      border: 1px solid rgba(196, 181, 253, 0.4);
+      box-shadow: 0 6px 20px rgba(79, 70, 229, 0.35);
+    }
+    .btn-ai:hover { color: #fff; filter: brightness(1.08); }
+    .hero {
+      margin: 22px 0 28px;
+      padding: 26px 22px;
+      border-radius: 24px;
+      background: linear-gradient(155deg, rgba(24, 19, 58, 0.78), rgba(13, 18, 44, 0.82));
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+    }
+    .eyebrow {
+      display: inline-block; padding: 4px 12px; border-radius: 999px;
+      background: rgba(124, 58, 237, 0.28); border: 1px solid rgba(196, 181, 253, 0.38);
+      color: #e9d5ff; font-size: 0.85rem; font-weight: 700; margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 10px; font-size: clamp(1.65rem, 4vw, 2.35rem); line-height: 1.18; color: #fff; }
+    .hero p { margin: 0 0 14px; color: var(--soft); max-width: 68ch; }
+    .jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .jump a {
+      padding: 7px 13px; border-radius: 999px; font-size: 0.9rem; font-weight: 600;
+      background: rgba(255, 255, 255, 0.07); border: 1px solid var(--border); color: #e2e8f0;
+    }
+    .jump a:hover { background: rgba(124, 58, 237, 0.3); border-color: var(--border-h); color: #fff; }
+    section.cat { margin: 32px 0; }
+    .cat-head { margin-bottom: 14px; }
+    .cat-head h2 { margin: 0 0 4px; font-size: 1.35rem; color: #fff; }
+    .cat-head p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 18px; border-radius: 20px;
+      background: var(--glass); border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .card:hover { transform: translateY(-2px); background: var(--glass-h); border-color: var(--border-h); }
+    .tag {
+      display: inline-block; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.02em;
+      color: #7dd3fc; margin-bottom: 6px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 1.15rem; color: #fff; }
+    .card p { margin: 0 0 14px; color: var(--soft); font-size: 0.95rem; }
+    .card .go {
+      display: inline-flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 14px; border-radius: 12px; font-weight: 700; font-size: 0.94rem;
+      background: rgba(124, 58, 237, 0.22); border: 1px solid rgba(196, 181, 253, 0.34); color: #fff;
+    }
+    .card .go:hover { background: rgba(124, 58, 237, 0.42); border-color: #7dd3fc; }
+    .card .host { font-size: 0.82rem; color: #cbd5e1; font-weight: 500; }
+    footer.foot {
+      margin-top: 42px; padding: 22px 16px 32px;
+      border-top: 1px solid rgba(167, 139, 250, 0.2);
+      background: rgba(6, 7, 22, 0.65);
+      text-align: center; color: var(--muted); font-size: 0.92rem;
+    }
+    footer.foot p { margin: 6px 0; }
+    footer.foot a.wa { color: #6ee7b7; font-weight: 700; }
+    @media (max-width: 520px) {
+      .hero { padding: 20px 16px; border-radius: 18px; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-<a class="skip" href="#contenuto">Vai al contenuto</a>
-
-<div id="ptr" aria-hidden="true"><span class="spin"></span><span class="ptr-label">Trascina verso il basso per aggiornare</span></div>
-
-<div id="upd" class="banner banner-upd" role="status" hidden>
-  <span>Nuova versione disponibile (0.1.30)</span>
-  <button type="button" id="upd-btn" class="btn btn-light btn-sm">Aggiorna ora</button>
-</div>
-<header class="top">
-  <div class="top-left">
-  <button type="button" id="btn-menu" class="btn-menu" aria-label="Mostra le conversazioni" title="Mostra le conversazioni" aria-controls="storico" aria-expanded="false">
-    <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-  </button>
-  <a class="brand" href="/app/" aria-label="Altravì — torna all'inizio">
-    <img class="avatar" src="/app/icons/avatar-sfera-96.webp?v=0.1.30" srcset="/app/icons/avatar-sfera-96.webp?v=0.1.30 96w, /app/icons/avatar-sfera-192.webp?v=0.1.30 192w" sizes="40px" width="40" height="40" alt="" aria-hidden="true" decoding="async" draggable="false" />
-    <span>Altravì</span>
-  </a>
-  </div>
-  <div class="top-actions">
-    <button type="button" class="btn-small" id="btn-new" hidden>Nuova domanda</button>
-    <button type="button" class="btn-plan" id="btn-plan" hidden title="Punti e piano"></button>
-    <button type="button" class="btn-small" id="btn-account">Accedi</button>
-  </div>
-</header>
-
-<nav class="all-apps" aria-label="Pagina iniziale di Altravì">
-  <a href="https://altravi.com/">← Pagina iniziale Altravì</a>
-</nav>
-
-<main id="contenuto">
-  <!-- INSTALLAZIONE -->
-  <section id="install" class="install card" hidden aria-live="polite">
-    <div id="install-android" hidden>
-      <p class="install-title">📲 Installa Altravì sul telefono</p>
-      <p class="muted">Un tocco e trovi l'icona Altravì sulla schermata principale.</p>
-      <button type="button" class="btn btn-primary btn-block" id="btn-install">Installa Altravì sul telefono</button>
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="brand" href="/">
+        <img src="/app/icons/avatar-sfera-96.webp?v=0.1.32" width="36" height="36" alt="" aria-hidden="true" />
+        <span>Altravì</span>
+      </a>
+      <a class="btn-ai" href="/">← Apri Altravì AI su altravi.com</a>
     </div>
-    <div id="install-ios" hidden>
-      <p class="install-title">📲 Metti Altravì sulla schermata Home</p>
-      <ol class="steps-mini"><li>Tocca <strong>Condividi</strong> <span aria-hidden="true">􀈂</span>(il quadrato con la freccia in su).</li><li>Tocca <strong>Aggiungi alla schermata Home</strong>.</li></ol>
-    </div>
-    <button type="button" class="link-btn" id="install-close">Non adesso</button>
-  </section>
+  </header>
 
-  <section id="spostamento" class="install card" hidden aria-live="polite">
-    <p class="install-title">Altravì ha un nuovo indirizzo</p>
-    <p>Puoi continuare a usare questa icona: Altravì si apre da sola al nuovo indirizzo, altravi.com/app/.</p>
-    <p class="muted">Se preferisci, apri altravi.com/app/ in Safari, tocca Condividi e poi «Aggiungi alla schermata Home». Dopo puoi togliere la vecchia icona.</p>
-    <button type="button" class="link-btn" id="spostamento-close">Ho capito</button>
-  </section>
-
-  <section id="intro" class="intro">
-    <div class="welcome-avatar"><img class="avatar" src="/app/icons/avatar-sfera-320.webp?v=0.1.30" width="104" height="104" alt="" aria-hidden="true" decoding="async" draggable="false" /></div>
-    <h1>Ciao, sono Altravì</h1>
-    <p class="slogan"><span>L'intelligenza artificiale specializzata in tutto ciò che riguarda l'Italia, oltre a tutto quello che fanno le altre.</span></p>
-    <p class="lead">Fammi qualsiasi domanda, in qualsiasi lingua: scrivi, parla a voce, inquadra dal vivo, allega file o crea immagini.</p>
-    <p class="ai-badge"><span aria-hidden="true">🤖</span> Sono un'intelligenza artificiale. Posso sbagliare: per le cose importanti, controlla sempre.</p>
-  </section>
-
-  <div class="voice-controls">
-    <button type="button" class="btn-small" id="btn-voice" aria-pressed="true">🔊 Voce attiva</button>
-    <label class="voice-native"><input type="checkbox" id="voice-native" role="switch" /> <span>Voce madrelingua per le altre lingue</span></label>
-    <p id="voice-status" class="voice-status" role="status" aria-live="polite" hidden></p>
-  </div>
-
-  <section id="chat" class="chat" aria-live="polite" aria-label="Conversazione"></section>
-
-  
-  <section id="tools-general" class="tools-general" aria-label="Azioni rapide">
-    <button type="button" class="tool-btn" id="btn-tool-live"><span class="t-ico" aria-hidden="true">🎥</span><span class="t-body"><span class="t-name">Guarda con me</span><span class="t-sub">Fotocamera dal vivo + voce</span></span></button>
-    <button type="button" class="tool-btn" id="btn-tool-image"><span class="t-ico" aria-hidden="true">🎨</span><span class="t-body"><span class="t-name">Crea un'immagine</span><span class="t-sub">Descrivi cosa vuoi e la disegno</span></span></button>
-  </section>
-  <div id="tool-banner" class="tool-banner" hidden role="status">
-    <span id="tool-banner-text"></span>
-    <button type="button" id="tool-banner-close" class="tool-banner-close" aria-label="Esci dalla modalità">×</button>
-  </div>
-
-  <section id="examples" class="examples" aria-label="Esempi di domande">
-    <p class="examples-title">Prova con una di queste:</p>
-    <div class="chips">
-      <button type="button" class="chip">Se pago 1.200 € l'anno di affitto, quanto pago al mese?</button>
-      <button type="button" class="chip">Come capisco se un SMS delle Poste è una truffa?</button>
-      <button type="button" class="chip">Cos'è il bonus sociale per la bolletta della luce?</button>
-      <button type="button" class="chip">Spiegami in parole semplici cos'è lo SPID</button>
-    </div>
-  </section>
-
-  <section id="tools-section" class="tools-bonus" aria-label="In più, solo con Altravì — Speciale Italia">
-    <div class="tools-bonus-head">
-      <span class="tools-bonus-badge">✨ In più, solo con Altravì</span>
-      <span class="tools-bonus-title">Speciale Italia</span>
-    </div>
-    <p class="tools-bonus-sub">L'intelligenza artificiale specializzata in tutto ciò che riguarda l'Italia, oltre a tutto quello che fanno le altre. Qui trovi gli strumenti pronti per lettere, tasse, truffe, moduli e scadenze in Italia.</p>
-    <div class="tools-grid">
-      <button type="button" class="tool-btn" data-tool="lettera"><span class="t-ico" aria-hidden="true">📄</span><span class="t-body"><span class="t-name">Leggi la mia lettera</span><span class="t-sub">INPS, Agenzia delle Entrate, ASL, multe, F24, PagoPA, bollette</span></span></button>
-      <button type="button" class="tool-btn" data-tool="fisco"><span class="t-ico" aria-hidden="true">🧾</span><span class="t-body"><span class="t-name">Tasse e Partita IVA</span><span class="t-sub">Forfettario, F24, INPS, 730, ISEE, scadenze</span></span></button>
-      <button type="button" class="tool-btn" data-tool="truffa"><span class="t-ico" aria-hidden="true">🛡️</span><span class="t-body"><span class="t-name">È una truffa?</span><span class="t-sub">SMS, WhatsApp, email, finte banche, Poste, INPS</span></span></button>
-      <button type="button" class="tool-btn" data-tool="modulo"><span class="t-ico" aria-hidden="true">📝</span><span class="t-body"><span class="t-name">Aiutami col modulo</span><span class="t-sub">ISEE, 730, disdette, bonus, deleghe</span></span></button>
-      <button type="button" class="tool-btn" id="btn-tool-deadlines"><span class="t-ico" aria-hidden="true">📅</span><span class="t-body"><span class="t-name">Le mie scadenze</span><span class="t-sub">Bollette, F24, bollo, visite con promemoria</span></span></button>
-    </div>
-  </section>
-  <p class="privacy-mini">Se entri con la tua email, Altravì salva le tue conversazioni, i documenti e le note solo per te. Puoi cancellare tutto quando vuoi. <button type="button" class="link-btn" id="btn-privacy">Come trattiamo i tuoi dati</button></p>
-</main>
-
-<button type="button" class="btn-small voice-blocked" id="voice-blocked" hidden>🔊 Tocca per ascoltare</button>
-<div class="quick-bar">
-  <button type="button" class="btn-camera-main" id="btn-camera">
-    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-    <span>Inquadra e chiedi</span>
-  </button>
-</div>
-<div id="attach-strip" class="attach-strip" hidden aria-live="polite"></div>
-<input type="file" id="file-attach" multiple accept="image/*,.pdf,.docx,.txt,.md,.csv,.json,.xml,.html,.zip,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/zip,text/plain" class="file-hidden" />
-<div id="mic-status" class="mic-status" role="status" aria-live="polite" hidden></div>
-<form id="composer" class="composer" autocomplete="off">
-  <div class="composer-tools">
-    <button type="button" class="btn-tool" id="btn-attach" aria-label="Allega foto, PDF, Word, testo o ZIP" title="Allega file o foto">
-      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-    </button>
-    <button type="button" class="btn-tool" id="btn-camera-bar" aria-label="Inquadra e chiedi con la fotocamera" title="Inquadra e chiedi">
-      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-    </button>
-  </div>
-  <button type="button" class="mic" id="btn-mic" aria-label="Parla: fai la domanda con il microfono" title="Parla" aria-pressed="false" hidden>
-    <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg>
-  </button>
-  <label class="skip" for="msg">Scrivi la tua domanda</label>
-  <textarea id="msg" rows="1" maxlength="2000" placeholder="Scrivi la tua domanda…" enterkeyhint="send"></textarea>
-  <button type="submit" class="send" id="btn-send" aria-label="Invia la domanda">
-    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
-  </button>
-</form>
-
-<footer class="foot">
-  <p>Altravì è un'intelligenza artificiale e può sbagliare. Le risposte sono un aiuto, non un parere medico, legale o fiscale.</p>
-  <p><a href="/privacy/">Privacy</a> · <a href="https://altravi.com/">Altravì</a> · <a class="wa" href="https://wa.me/393520966114?text=Ciao%2C%20ti%20scrivo%20da%20Altrav%C3%AC" target="_blank" rel="noopener">Chatta con noi!</a> <small>(solo WhatsApp)</small></p>
-</footer>
-
-<!-- ACCESSO -->
-<dialog id="dlg-login" class="sheet" aria-labelledby="login-title">
-  <form method="dialog" class="sheet-inner" id="form-login">
-    <div class="dialogo-avatar"><img class="avatar" src="/app/icons/avatar-sfera-96.webp?v=0.1.30" srcset="/app/icons/avatar-sfera-96.webp?v=0.1.30 96w, /app/icons/avatar-sfera-192.webp?v=0.1.30 192w" sizes="76px" width="40" height="40" alt="" aria-hidden="true" decoding="async" draggable="false" /></div>
-    <h2 id="login-title">Accedi con la tua email</h2>
-    <p>Accedi con la tua email per salvare le tue conversazioni. Puoi usare Altravì anche senza.</p>
-    <p class="muted">Niente password. Ti mandiamo un codice via email.</p>
-    <div id="login-step-email">
-      <label for="login-email">La tua email</label>
-      <input type="email" id="login-email" autocomplete="email" inputmode="email" required />
-      <button type="button" class="btn-primary" id="btn-send-code">Mandami il codice</button>
-    </div>
-    <div id="login-step-code" hidden>
-      <label for="login-code">Codice ricevuto via email</label>
-      <input type="text" id="login-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" />
-      <button type="button" class="btn-primary" id="btn-verify">Accedi</button>
-      <button type="button" class="link-btn" id="btn-resend">Mandami un nuovo codice</button>
-    </div>
-    <p class="msg-line" id="login-msg" role="status"></p>
-    <button type="button" class="link-btn" data-close="dlg-login">Chiudi</button>
-  </form>
-</dialog>
-
-<!-- LE MIE COSE -->
-<dialog id="dlg-mine" class="sheet" aria-labelledby="mine-title">
-  <div class="sheet-inner">
-    <div class="dialogo-avatar piccolo"><img class="avatar" src="/app/icons/avatar-sfera-96.webp?v=0.1.30" srcset="/app/icons/avatar-sfera-96.webp?v=0.1.30 96w, /app/icons/avatar-sfera-192.webp?v=0.1.30 192w" sizes="76px" width="40" height="40" alt="" aria-hidden="true" decoding="async" draggable="false" /></div>
-    <h2 id="mine-title">Le mie cose</h2>
-    <p class="muted" id="mine-email"></p>
-    <div class="tabs" role="tablist">
-      <button type="button" class="tab" role="tab" data-tab="history" aria-selected="true">Conversazioni</button>
-      <button type="button" class="tab" role="tab" data-tab="docs" aria-selected="false">Documenti</button>
-      <button type="button" class="tab" role="tab" data-tab="notes" aria-selected="false">Note e promemoria</button>
-    </div>
-
-    <section id="tab-history" class="tab-panel">
-      <div id="history-list" class="list"></div>
-      <button type="button" class="link-btn" id="btn-clear-history">Cancella le mie conversazioni</button>
-    </section>
-
-    <section id="tab-docs" class="tab-panel" hidden>
-      <label for="doc-title">Nome del documento</label>
-      <input type="text" id="doc-title" maxlength="200" placeholder="Per esempio: Bolletta della luce" />
-      <label for="doc-content">Incolla qui il testo del documento</label>
-      <textarea id="doc-content" rows="4" maxlength="20000"></textarea>
-      <label class="btn-file" for="doc-file">Oppure carica un file di testo (.txt)</label>
-      <input type="file" id="doc-file" accept=".txt,text/plain" class="file-hidden" />
-      <span id="doc-file-name" class="muted"></span>
-      <button type="button" class="btn-primary" id="btn-add-doc">Salva il documento</button>
-      <div id="docs-list" class="list"></div>
-    </section>
-
-    <section id="tab-notes" class="tab-panel" hidden>
-      <label for="note-content">Scrivi una nota o un promemoria</label>
-      <textarea id="note-content" rows="2" maxlength="2000"></textarea>
-      <label for="note-date">Ricordamelo il giorno (facoltativo)</label>
-      <input type="date" id="note-date" />
-      <button type="button" class="btn-primary" id="btn-add-note">Salva la nota</button>
-      <div id="notes-list" class="list"></div>
-    </section>
-
-    <p class="msg-line" id="mine-msg" role="status"></p>
-    <hr />
-    <button type="button" class="link-btn danger" id="btn-delete-all">Cancella tutti i miei dati</button>
-    <button type="button" class="link-btn" id="btn-logout">Esci</button>
-    <button type="button" class="link-btn" data-close="dlg-mine">Chiudi</button>
-  </div>
-</dialog>
-
-<!-- PRIVACY -->
-<dialog id="dlg-privacy" class="sheet" aria-labelledby="privacy-title">
-  <div class="sheet-inner">
-    <h2 id="privacy-title">Come trattiamo i tuoi dati</h2>
-    <ul class="privacy-list">
-      <li>Puoi usare Altravì senza entrare. In quel caso non salviamo le tue conversazioni.</li>
-      <li>Se entri con la tua email, salviamo le tue conversazioni. Salviamo anche i documenti, le note e le scadenze che scegli tu. Li vedi solo tu.</li>
-      <li>Per risponderti, usiamo le tue domande, le foto e i documenti che alleghi e le immagini che mostri con la fotocamera in «Guarda con me». Non salviamo i file allegati né le immagini della fotocamera: nelle conversazioni salvate restano la domanda e la risposta. Le immagini che crei non vengono salvate nel nostro archivio: scarica quelle che vuoi conservare.</li>
-      <li>Se parli, il browser trasforma in testo quello che dici e può usare un proprio servizio. In altri casi, la registrazione della tua voce viene mandata ad Altravì per trasformarla in testo e non viene salvata.</li>
-      <li>Quando la voce è attiva, o tocchi «Ascolta», il testo della risposta viene trasformato in audio. Gli audio di alcune risposte brevi vengono conservati temporaneamente, per non ricrearli ogni volta. La voce è attiva all'inizio e puoi spegnerla in qualsiasi momento.</li>
-      <li>Altravì è offerta da Pi.Gi Service di Gheoca Paula, Padova. Per far funzionare il servizio usiamo fornitori di servizi di intelligenza artificiale e di sintesi vocale con sede nell'UE/USA, oltre ai servizi necessari per l'accesso, la conservazione dei dati e la pubblicazione del sito.</li>
-      <li>Se nella domanda c'è un indirizzo internet, o serve una notizia aggiornata, Altravì può cercare informazioni sul web e aprire pagine pubbliche.</li>
-      <li>Non vendiamo i tuoi dati e non li usiamo per pubblicità.</li>
-      <li>Puoi cancellare i tuoi dati quando vuoi. In «Le mie cose» trovi «Cancella tutti i miei dati»; le scadenze si cancellano da «Le mie scadenze».</li>
-    </ul>
-    <p><a href="/privacy/">Leggi l'informativa completa sulla Privacy</a></p>
-    <button type="button" class="link-btn" data-close="dlg-privacy">Chiudi</button>
-  </div>
-</dialog>
-
-<template id="avatar-modello"><img class="avatar" src="/app/icons/avatar-sfera-96.webp?v=0.1.30" srcset="/app/icons/avatar-sfera-96.webp?v=0.1.30 96w, /app/icons/avatar-sfera-192.webp?v=0.1.30 192w" sizes="76px" width="40" height="40" alt="" aria-hidden="true" decoding="async" draggable="false" /></template>
-
-<div id="storico-ombra" class="storico-ombra" hidden></div>
-<aside id="storico" class="storico" aria-label="Le tue conversazioni">
-  <div class="storico-testa">
-    <div class="storico-brand"><img class="avatar" src="/app/icons/avatar-sfera-96.webp?v=0.1.30" srcset="/app/icons/avatar-sfera-96.webp?v=0.1.30 96w, /app/icons/avatar-sfera-192.webp?v=0.1.30 192w" sizes="76px" width="40" height="40" alt="" aria-hidden="true" decoding="async" draggable="false" /><span>Altravì</span></div>
-    <button type="button" id="storico-close" class="icona-tonda" aria-label="Chiudi le conversazioni" title="Chiudi le conversazioni">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
-    </button>
-  </div>
-  <button type="button" id="storico-new" class="storico-new">
-    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-    <span>Nuova conversazione</span>
-  </button>
-  <div class="storico-etichetta">Le tue conversazioni</div>
-  <p id="storico-avviso" class="storico-avviso" role="status" hidden></p>
-  <div id="storico-list" class="storico-list"></div>
-  <div class="storico-fondo">
-    <button type="button" id="btn-tema" class="storico-secondario"><span class="tema-icona" aria-hidden="true">☾</span><span>Passa ai colori scuri</span></button>
-    <button type="button" id="storico-account" class="storico-secondario">Accedi con la tua email</button>
-    <div id="storico-email" class="storico-email"></div>
-  </div>
-</aside>
-
-<div id="doc-banner" class="doc-banner" hidden><span id="doc-banner-text"></span> <button type="button" class="link-btn" id="doc-banner-clear">Togli</button></div>
-
-<script src="/app/pwa.js?v=0.1.30"></script>
-<script src="/app/voce.js?v=0.1.30"></script>
-<script src="/app/registrazione.js?v=0.1.30"></script>
-<script src="/app/microfono.js?v=0.1.30"></script>
-<!-- INQUADRA E CHIEDI -->
-<div id="camera-view" class="camera-view" hidden role="dialog" aria-modal="true" aria-label="Inquadra e chiedi">
-  <div class="camera-top">
-    <h2 class="camera-title">Inquadra e chiedi</h2>
-    <button type="button" class="camera-close" id="camera-close">Chiudi</button>
-  </div>
-  <div class="camera-stage">
-    <video id="camera-video" playsinline muted autoplay></video>
-    <img id="camera-preview" alt="Foto scattata" hidden />
-    <div id="camera-fallback" class="camera-fallback" hidden>
-      <p id="camera-fallback-msg"></p>
-      <button type="button" class="camera-btn-primary" id="camera-native-btn">📷 Apri la fotocamera</button>
-    </div>
-  </div>
-  <input type="file" id="camera-native-input" accept="image/*" capture="environment" class="file-hidden" />
-  <div class="camera-controls">
-    <p id="camera-status" class="camera-status" role="status" aria-live="polite"></p>
-    <div id="camera-live-controls" class="camera-shutter-row">
-      <button type="button" class="camera-shutter" id="camera-shutter" aria-label="Scatta la foto">Scatta</button>
-      <button type="button" class="camera-native-btn" id="camera-native-btn2">Fotocamera telefono</button>
-    </div>
-    <div id="camera-ask-box" class="camera-ask-box" hidden>
-      <div class="camera-ask-row">
-        <input type="text" id="camera-question" class="camera-ask-input" maxlength="2000" placeholder="Chiedi qualcosa su questa foto… (facoltativo)" />
+  <main class="wrap">
+    <section class="hero">
+      <span class="eyebrow">Archivio delle app Pi.Gi Service</span>
+      <h1>Tutte le nostre app semplici, in un solo posto</h1>
+      <p>Qui trovi le app dedicate a casa, famiglia, diritti, pratiche e lavoro. Si aprono subito su internet dal telefono o dal computer. Molte delle loro funzioni sono già integrate dentro <strong>Altravì</strong> su <a href="/">altravi.com</a>.</p>
+      <div class="jump" aria-label="Vai alla categoria">
+        <a href="#famiglia">Per te e la tua famiglia</a>
+        <a href="#diritti">Diritti e pratiche</a>
+        <a href="#lavoro">Per il tuo lavoro</a>
+        <a href="#guide">Guide pratiche</a>
       </div>
-      <div class="camera-ask-actions">
-        <button type="button" class="camera-btn-voice" id="camera-voice-btn">🎤 Chiedi a voce</button>
-        <button type="button" class="camera-btn-primary" id="camera-send-btn">Chiedi ad Altravì</button>
-        <button type="button" class="camera-close" id="camera-retake">Rifai</button>
+    </section>
+
+    <section id="famiglia" class="cat">
+      <div class="cat-head">
+        <h2>Per te e la tua famiglia</h2>
+        <p>Aiuto ogni giorno per le persone a cui vuoi bene, la casa, i documenti e gli animali.</p>
       </div>
-    </div>
-  </div>
-</div>
+      <div class="grid">
+        <article class="card">
+          <div>
+            <span class="tag">Anziani e famiglia</span>
+            <h3>Lostey, sempre con me!</h3>
+            <p>Aiuto semplice per anziani e famiglie: contatti di emergenza sempre visibili, «Sto bene» ogni giorno e turni di cura condivisi tra parenti.</p>
+          </div>
+          <a class="go" href="https://lostey.app/" target="_blank" rel="noopener"><span>Apri app →</span><span class="host">lostey.app</span></a>
+        </article>
+        <article class="card">
+          <div>
+            <span class="tag">Casa, bollette e reclami</span>
+            <h3>Wyloni</h3>
+            <p>Tiene in ordine bollette, contratti, lettere di reclamo, oggetti prestati e scadenze della famiglia.</p>
+          </div>
+          <a class="go" href="https://wyloni.com/" target="_blank" rel="noopener"><span>Apri app →</span><span class="host">wyloni.com</span></a>
+        </article>
+        <article class="card">
+          <div>
+            <span class="tag">Documenti sul telefono</span>
+            <h3>Filogik</h3>
+            <p>Salva PDF, foto, documenti e indirizzi di siti sul telefono: li mette in ordine da solo e ti ricorda le scadenze.</p>
+          </div>
+          <a class="go" href="https://filogik.com/" target="_blank" rel="noopener"><span>Apri app →</span><span class="host">filogik.com</span></a>
+        </article>
+        <article class="card">
+          <div>
+            <span class="tag">Cani e gatti</span>
+            <h3>Sqoober Pets</h3>
+            <p>Prepara una medaglietta con codice QR per il tuo cane o gatto, così chi lo trova vede subito chi chiamare.</p>
+          </div>
+          <a class="go" href="https://sqoober.com/" target="_blank" rel="noopener"><span>Apri app →</span><span class="host">sqoober.com</span></a>
+        </article>
+      </div>
+    </section>
 
+    <section id="diritti" class="cat">
+      <div class="cat-head">
+        <h2>Diritti e pratiche</h2>
+        <p>Strumenti pratici per chiedere bonus, contributi e preparare i documenti senza confusione.</p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <div>
+            <span class="tag">Bonus, ISEE e aiuti</span>
+            <h3>DirittiOk</h3>
+            <p>Scopri quali bonus, aiuti e contributi pubblici puoi chiedere allo Stato in Italia (Assegno Unico, ADI, bonus sociali) e stima il tuo ISEE.</p>
+          </div>
+          <a class="go" href="https://dirittiok.com/" target="_blank" rel="noopener"><span>Apri app →</span><span class="host">dirittiok.com</span></a>
+        </article>
+        <article class="card">
+          <div>
+            <span class="tag">Famiglia dall'estero</span>
+            <h3>Ricongiungimenti</h3>
+            <p>Controlla requisiti di reddito e casa, vedi cosa chiede la Prefettura e prepara la lista dei documenti per far arrivare i tuoi familiari in Italia.</p>
+          </div>
+          <a class="go" href="https://ricongiungimenti.it/" target="_blank" rel="noopener"><span>Apri app →</span><span class="host">ricongiungimenti.it</span></a>
+        </article>
+      </div>
+    </section>
 
-<!-- PIANI E LIMITE PUNTI -->
-<dialog id="dlg-plan" class="sheet" aria-labelledby="plan-title">
-  <div class="sheet-inner">
-    <h2 id="plan-title">Hai finito i punti della settimana</h2>
-    <p id="plan-intro">Puoi passare a un piano più grande per continuare subito, oppure aspettare il rinnovo automatico.</p>
-    <div id="plan-summary" class="plan-summary" hidden></div>
-    <div id="plan-cards" class="plan-cards"></div>
-    <a id="plan-cta" class="btn btn-primary plan-cta" href="https://wa.me/393520966114?text=Ciao%2C%20vorrei%20cambiare%20piano%20su%20Altrav%C3%AC" target="_blank" rel="noopener">Chatta con noi!</a>
-    <p class="muted" style="text-align:center;margin:4px 0 8px"><small>Solo WhatsApp</small></p>
-    <button type="button" class="link-btn" data-close="dlg-plan">Chiudi</button>
-  </div>
-</dialog>
+    <section id="lavoro" class="cat">
+      <div class="cat-head">
+        <h2>Per il tuo lavoro</h2>
+        <p>App concrete per chi ha una Partita IVA, un negozio, un'agenzia o una piccola impresa.</p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <div>
+            <span class="tag">Partita IVA e fatture</span>
+            <h3>BastaUno</h3>
+            <p>Fatturazione elettronica, spese, tasse e scadenze per forfettari, Partita IVA e piccole imprese, in parole semplici.</p>
+          </div>
+          <a class="go" href="https://bastauno.com/" target="_blank" rel="noopener"><span>Apri app →</span><span class="host">bastauno.com</span></a>
+        </article>
+        <article class="card">
+          <div>
+            <span class="tag">Bandi e incentivi</span>
+            <h3>UEradar</h3>
+            <p>Trova bandi, contributi e incentivi adatti alla tua attività e prepara una bozza per la domanda.</p>
+          </div>
+          <a class="go" href="https://ueradar.com/" target="_blank" rel="noopener"><span>Apri app →</span><span class="host">ueradar.com</span></a>
+        </article>
+        <article class="card">
+          <div>
+            <span class="tag">Clienti e lavoro in squadra</span>
+            <h3>Altravì OS</h3>
+            <p>Segui clienti, trattative, attività e note in un solo posto insieme alle persone con cui lavori.</p>
+          </div>
+          <a class="go" href="https://altravi.com/os/" target="_blank" rel="noopener"><span>Apri app →</span><span class="host">altravi.com/os</span></a>
+        </article>
+        <article class="card">
+          <div>
+            <span class="tag">Fiere e nuovi clienti</span>
+            <h3>B2B Finder</h3>
+            <p>Fotografa i biglietti da visita raccolti in fiera, salva il contatto e prepara subito il messaggio per scrivere ai nuovi clienti.</p>
+          </div>
+          <a class="go" href="https://b2bfinder.eu/" target="_blank" rel="noopener"><span>Apri app →</span><span class="host">b2bfinder.eu</span></a>
+        </article>
+        <article class="card">
+          <div>
+            <span class="tag">Case e agenzie immobiliari</span>
+            <h3>KeyDraft</h3>
+            <p>Prepara l'annuncio, la scheda tecnica e la descrizione di una casa partendo direttamente dalle sue foto.</p>
+          </div>
+          <a class="go" href="https://keydraft.app/" target="_blank" rel="noopener"><span>Apri app →</span><span class="host">keydraft.app</span></a>
+        </article>
+        <article class="card">
+          <div>
+            <span class="tag">Centri estetici</span>
+            <h3>NewFill Estetica</h3>
+            <p>Gestisci appuntamenti, richiami su WhatsApp, lista d'attesa e buoni regalo per il tuo centro estetico.</p>
+          </div>
+          <a class="go" href="https://newfill.app/" target="_blank" rel="noopener"><span>Apri app →</span><span class="host">newfill.app</span></a>
+        </article>
+        <article class="card">
+          <div>
+            <span class="tag">Siti veloci e ristoranti</span>
+            <h3>OneQuix</h3>
+            <p>Velocizza il sito internet, migliora la presenza su Google Maps e semplifica le prenotazioni per aziende e ristoranti.</p>
+          </div>
+          <a class="go" href="https://onequix.com/" target="_blank" rel="noopener"><span>Apri app →</span><span class="host">onequix.com</span></a>
+        </article>
+      </div>
+    </section>
 
-<script src="/app/ia.js?v=0.1.30"></script>
+    <section id="guide" class="cat">
+      <div class="cat-head">
+        <h2>Guide pratiche</h2>
+        <p>Articoli chiari e verificati su fonti ufficiali.</p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <div>
+            <span class="tag">Guide e consigli</span>
+            <h3>Altravì Blog</h3>
+            <p>Guide pratiche e indipendenti su risparmio in casa, diritti dei consumatori, piccole imprese e viaggi.</p>
+          </div>
+          <a class="go" href="https://blog.altravi.com/" target="_blank" rel="noopener"><span>Leggi le guide →</span><span class="host">blog.altravi.com</span></a>
+        </article>
+      </div>
+    </section>
+  </main>
 
-<!-- LE MIE SCADENZE (E) -->
-<dialog id="dlg-deadlines" class="sheet" aria-labelledby="dl-heading">
-  <div class="sheet-inner">
-    <h2 id="dl-heading">📅 Le mie scadenze</h2>
-    <p class="muted">Salviamo solo quello che scegli tu. Puoi cancellare tutto in qualsiasi momento.</p>
-    <div id="dl-week" class="dl-week-box" hidden></div>
-    <div id="dl-list" class="dl-list"></div>
-    <form id="dl-form" class="dl-form">
-      <input type="text" id="dl-title" placeholder="Es. Bolletta luce Enel" maxlength="200" required />
-      <input type="text" id="dl-sender" placeholder="Chi la manda (facoltativo)" maxlength="120" />
-      <input type="date" id="dl-date" aria-label="Data di scadenza" />
-      <input type="text" id="dl-amount" placeholder="Importo, es. 124,50 € (facoltativo)" maxlength="60" />
-      <button type="submit" class="btn btn-primary">Salva scadenza</button>
-      <p id="dl-msg" class="muted" role="status"></p>
-    </form>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
-      <button type="button" class="link-btn" id="dl-clear-all">Cancella tutto</button>
-      <button type="button" class="link-btn" data-close="dlg-deadlines">Chiudi</button>
-    </div>
-  </div>
-</dialog>
-
-<!-- CREA UN'IMMAGINE (H) -->
-<dialog id="dlg-image" class="sheet" aria-labelledby="img-heading">
-  <div class="sheet-inner">
-    <h2 id="img-heading">🎨 Crea un'immagine</h2>
-    <p class="muted">Descrivi in parole semplici l'immagine che vuoi vedere.</p>
-    <div class="chips" style="margin-bottom:10px">
-      <button type="button" class="chip img-chip">Un biglietto di auguri di compleanno elegante con fiori ad acquerello</button>
-      <button type="button" class="chip img-chip">Una colazione italiana su un balcone vista mare al mattino</button>
-      <button type="button" class="chip img-chip">Un gatto rosso che dorme su una pila di libri antichi</button>
-    </div>
-    <form id="img-form" class="dl-form">
-      <input type="text" id="img-prompt" placeholder="Descrivi la tua immagine…" maxlength="1000" required />
-      <button type="submit" id="img-submit" class="btn btn-primary">Crea immagine</button>
-      <p id="img-msg" class="muted" role="status"></p>
-    </form>
-    <button type="button" class="link-btn" data-close="dlg-image">Chiudi</button>
-  </div>
-</dialog>
-
-<!-- GUARDA CON ME DAL VIVO (G) -->
-<div id="live-view" class="camera-view" hidden role="dialog" aria-modal="true" aria-label="Guarda con me dal vivo">
-  <div class="camera-top">
-    <h2 class="camera-title">Guarda con me <span class="live-badge">DAL VIVO</span></h2>
-    <button type="button" class="camera-close" id="live-close">Chiudi</button>
-  </div>
-  <div class="camera-stage">
-    <video id="live-video" playsinline muted autoplay></video>
-  </div>
-  <div class="camera-controls">
-    <div id="live-reply" class="live-reply" hidden></div>
-    <p id="live-status" class="camera-status" role="status" aria-live="polite"></p>
-    <div class="camera-ask-actions">
-      <button type="button" class="camera-btn-voice" id="live-ask-btn">🎤 Chiedi a voce</button>
-      <button type="button" class="camera-btn-primary" id="live-look-btn">👁 Cosa vedi?</button>
-    </div>
-  </div>
-</div>
-
-<script src="/app/piani.js?v=0.1.30"></script>
-<script src="/app/strumenti.js?v=0.1.30"></script>
-<script src="/app/allegati.js?v=0.1.30"></script>
-  <script src="/app/conversazione.js?v=0.1.30"></script>
-<script src="/app/storico.js?v=0.1.30"></script>
+  <footer class="foot">
+    <p>Pi.Gi Service di Gheoca Paula · Padova · P.IVA IT05770260288</p>
+    <p><a href="/">Altravì AI</a> · <a href="/privacy/">Privacy</a> · <a href="/termini/">Termini</a> · <a href="/cookie/">Cookie</a> · <a href="/contatti/">Contatti</a> · <a class="wa" href="https://wa.me/393520966114?text=Ciao%2C%20ti%20scrivo%20da%20Altrav%C3%AC" target="_blank" rel="noopener">Chatta con noi!</a> <small>(solo WhatsApp)</small></p>
+  </footer>
 </body>
 </html>

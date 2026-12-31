@@ -22,13 +22,43 @@
       label: '📝 Aiutami col modulo',
       hint: 'Fotografa o allega il modulo (ISEE, bonus, disdetta, iscrizione) o dimmi qual è.',
       placeholder: 'Allega la foto/PDF del modulo o scrivi quale modulo devi compilare…'
+    },
+    bolletta: {
+      label: '💡 Controlla bolletta',
+      hint: 'Allega la foto o il PDF della bolletta (luce, gas, acqua, telefono) o scrivi importo e consumi.',
+      placeholder: 'Allega la bolletta o scrivi fornitore, importo, periodo e consumi…'
+    },
+    reclamo: {
+      label: '✉️ Lettera di reclamo',
+      hint: 'Dimmi con chi hai avuto il problema (azienda, data, importo) e scrivo subito la lettera o PEC pronta da inviare.',
+      placeholder: 'Es. Voglio contestare una bolletta troppo alta o chiedere rimborso per un disservizio…'
+    },
+    contratto: {
+      label: '🔍 Controlla contratto',
+      hint: 'Allega il contratto o incolla le clausole: controllo penali, rinnovi automatici, costi nascosti e truffe.',
+      placeholder: 'Allega il contratto/preventivo o incolla il testo da controllare…'
+    },
+    diritti: {
+      label: '💶 Bonus e diritti',
+      hint: 'Dimmi la tua situazione (famiglia, ISEE indicativo, lavoro, età) e ti dico quali aiuti e bonus puoi chiedere.',
+      placeholder: 'Es. Famiglia di 3 persone con ISEE circa 14.000 €: quali bonus posso chiedere?'
+    },
+    ricongiungimento: {
+      label: '👨‍👩‍👧 Ricongiungimento familiare',
+      hint: 'Dimmi chi vuoi far venire in Italia, il tuo reddito annuo e la dimensione della casa: controllo i requisiti e i documenti.',
+      placeholder: 'Es. Voglio far venire moglie e un figlio in Italia, ho reddito di 13.000 € e casa di 60 mq…'
+    },
+    bandi: {
+      label: '🏛️ Bandi e contributi',
+      hint: 'Dimmi che attività hai, in che regione sei e cosa vuoi finanziare: cerco i contributi adatti e preparo la bozza.',
+      placeholder: 'Es. Ho una piccola attività in Veneto e voglio comprare attrezzature nuove: quali bandi ci sono?'
     }
   };
 
   var banner = document.getElementById('tool-banner');
   var bannerText = document.getElementById('tool-banner-text');
   var bannerClose = document.getElementById('tool-banner-close');
-  var input = document.getElementById('q');
+  var input = document.getElementById('msg') || document.getElementById('q');
   var defaultPlaceholder = input ? input.placeholder : '';
 
   function getToken() {

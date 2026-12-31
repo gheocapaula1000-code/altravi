@@ -1,375 +1,436 @@
 <!doctype html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <!-- Pagina iniziale di Altravì, versione 0.1.29 (31/12/2026) -->
-  <script>
-    /* Altravì OS vive su /os/. Su questa pagina resta solo per compatibilità:
-       chi ha installato la vecchia app Altravì OS la apre da /?source=pwa (start_url del vecchio manifest),
-       e chi apre /?app=os continua a trovare Altravì OS qui. Una visita semplice a / mostra SEMPRE la home di Altravì,
-       anche dentro una finestra app (niente più controllo «standalone», che faceva comparire Altravì OS al posto della home). */
-    (function () {
-      var os = false;
-      try {
-        var q = new URLSearchParams(location.search);
-        os = q.get('source') === 'pwa' || q.get('app') === 'os';
-        if (!os && /^\/os(\/|$)/.test(location.pathname)) os = true;
-        if (!os && /^\/(dashboard|pipeline|tasks|accounts|settings|plans)(\/|$)/.test(location.pathname)) os = true;
-      } catch (e) {}
-      window.__altraviOS = os;
-      if (os) document.documentElement.className += ' os-boot';
-      if (!os && /(?:^#|&)(altravi_token|access_token|error|error_code)=/.test(location.hash)) location.replace('/app/' + location.search + location.hash);
-    })();
-  </script>
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
-  <meta name="google-site-verification" content="OY_ax2BUA9IBOO_AhyvhOrnVYTDHSSLXreV3y1R_yz8" />
-  <title>Altravì — l'intelligenza artificiale per tutto, e in più per l'Italia</title>
-  <meta name="description" content="L'intelligenza artificiale specializzata in tutto ciò che riguarda l'Italia, oltre a tutto quello che fanno le altre. Scrivi, parla a voce, usa la fotocamera, manda foto e documenti o crea immagini." />
-  <link rel="canonical" href="https://altravi.com/" />
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Altravì" />
-  <meta property="og:locale" content="it_IT" />
-  <meta property="og:url" content="https://altravi.com/" />
-  <meta property="og:title" content="Altravì — l'intelligenza artificiale per tutto, e in più per l'Italia" />
-  <meta property="og:description" content="L'intelligenza artificiale specializzata in tutto ciò che riguarda l'Italia, oltre a tutto quello che fanno le altre." />
-  <meta property="og:image" content="https://altravi.com/home/og-altravi-ai.png" />
+<meta charset="UTF-8" />
+<link rel="preconnect" href="https://jpunnzgixcghuydstdlt.supabase.co" crossorigin />
+<link rel="dns-prefetch" href="https://jpunnzgixcghuydstdlt.supabase.co" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Altravì — L'intelligenza artificiale specializzata in Italia, oltre a tutto il resto</title>
+<meta name="description" content="L'intelligenza artificiale specializzata in tutto ciò che riguarda l'Italia, oltre a tutto quello che fanno le altre. Scrivi, parla a voce, inquadra dal vivo, allega file o crea immagini." />
+<link rel="canonical" href="https://altravi.com/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Altravì" />
+<meta property="og:url" content="https://altravi.com/" />
+<meta property="og:title" content="Altravì — l'intelligenza artificiale per tutto, e in più per l'Italia" />
+<meta property="og:description" content="L'intelligenza artificiale specializzata in tutto ciò che riguarda l'Italia, oltre a tutto quello che fanno le altre." />
+<meta property="og:image" content="https://altravi.com/home/og-altravi-ai.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Altravì — L'intelligenza artificiale specializzata in tutto ciò che riguarda l'Italia, oltre a tutto quello che fanno le altre." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Altravì — l'intelligenza artificiale per tutto, e in più per l'Italia" />
+  <meta name="twitter:title" content="Altravì — L'intelligenza artificiale specializzata in Italia, oltre a tutto il resto" />
   <meta name="twitter:description" content="L'intelligenza artificiale specializzata in tutto ciò che riguarda l'Italia, oltre a tutto quello che fanno le altre." />
   <meta name="twitter:image" content="https://altravi.com/home/og-altravi-ai.png" />
-  <meta name="twitter:image:alt" content="Altravì — L'intelligenza artificiale specializzata in tutto ciò che riguarda l'Italia, oltre a tutto quello che fanno le altre." />
-  <meta name="theme-color" content="#48205e" />
-  <meta name="apple-mobile-web-app-title" content="Altravì" />
-  <link rel="icon" href="/favicon.ico" sizes="any" />
-  <link rel="icon" href="/app/icons/AltraV_AI_icona-32.png" type="image/png" sizes="32x32" />
-  <link rel="icon" href="/app/icons/AltraV_AI_icona-192.png" type="image/png" sizes="192x192" />
-  <link rel="apple-touch-icon" href="/app/icons/AltraV_AI_icona-180.png" />
-  <link rel="manifest" href="/home/manifest-altravi.webmanifest" />
-  <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
-  <style>
-    :root{--bg:#fdf9f4;--ink:#2b2030;--muted:#574d5b;--viola:#48205e;--viola-dark:#351746;--crema:#fff8ef;--bordo:#ecdfd0;--ambra:#c47b16;--r:20px;--shadow:0 10px 28px rgba(72,32,94,.08);--max:1120px}
-    *{box-sizing:border-box}
-    html{scroll-behavior:smooth;scroll-padding-top:84px}
-    body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:17px;line-height:1.55;-webkit-text-size-adjust:100%}
-    a{color:var(--viola)}
-    img{max-width:100%;height:auto}
-    .skip{position:absolute;left:-999px;top:8px;background:#fff;padding:10px 14px;border-radius:10px;z-index:99}
-    .skip:focus{left:8px}
-    .wrap{max-width:var(--max);margin:0 auto;padding:0 18px}
-    a:focus-visible{outline:3px solid var(--ambra);outline-offset:3px}
-    header.top{position:sticky;top:0;z-index:50;background:rgba(253,249,244,.92);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--bordo)}
-    .top-in{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px}
-    .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--viola);font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:1.45rem;min-height:44px}
-    .brand img{width:40px;height:40px;border-radius:50%}
-    nav.main{display:flex;align-items:center;gap:4px}
-    nav.main a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border-radius:12px;text-decoration:none;color:var(--ink);font-weight:600}
-    nav.main a:hover{background:#f3e9f7}
-    nav.main a.nav-cta{background:var(--viola);color:#fff;padding:8px 18px;border-radius:999px}
-    nav.main a.nav-cta:hover{background:var(--viola-dark)}
-    @media (max-width:600px){nav.main a.hide-xs{display:none}}
-
-    .hero{background:var(--crema);border:1px solid var(--bordo);border-radius:28px;padding:48px 28px 44px;margin:24px 0 8px;text-align:center}
-    .hero img.sfera{width:128px;height:128px;object-fit:contain;margin:0 auto 10px;display:block;border-radius:50%}
-    .hero h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(44px,7vw,68px);line-height:1.05;margin:0 0 18px;color:var(--viola);letter-spacing:-1px}
-    .hero .tagline{font-size:clamp(21px,2.7vw,28px);line-height:1.35;max-width:780px;margin:0 auto 14px;font-weight:600}
-    .hero .more{font-size:1.08rem;max-width:660px;margin:0 auto 28px;color:var(--muted)}
-    a.big{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:64px;padding:16px 44px;border-radius:999px;background:var(--viola);color:#fff;text-decoration:none;font-size:21px;font-weight:700;box-shadow:0 10px 24px rgba(72,32,94,.25)}
-    a.big:hover{background:var(--viola-dark);color:#fff}
-    .hero .note{font-size:15px;color:var(--muted);margin:16px 0 0}
-
-    section.blocco{padding:40px 0 8px}
-    .blocco h2{font-family:Georgia,'Times New Roman',serif;font-size:clamp(28px,4vw,38px);line-height:1.15;margin:0 0 8px;color:var(--viola);text-align:center}
-    .blocco .sotto{margin:0 auto 26px;max-width:680px;text-align:center;color:var(--muted);font-size:1.08rem}
-    .griglia{display:grid;gap:14px;grid-template-columns:1fr}
-    @media (min-width:640px){.griglia{grid-template-columns:repeat(2,1fr)}}
-    @media (min-width:980px){.griglia{grid-template-columns:repeat(3,1fr)}}
-    .voce{background:#fff;border:1px solid var(--bordo);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
-    .voce .ico{font-size:30px;line-height:1;display:block;margin-bottom:10px}
-    .voce h3{margin:0 0 6px;font-size:1.2rem;color:var(--viola)}
-    .voce p{margin:0;color:#3f3545}
-
-    .italia{background:linear-gradient(160deg,#f6eef9,#fff8ef);border:1px solid #e6d6ee;border-radius:28px;padding:36px 22px 30px;margin-top:40px}
-    .italia .etichetta{display:block;text-align:center;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:.85rem;color:var(--ambra);margin:0 0 6px}
-    .italia .griglia{gap:12px}
-    @media (min-width:980px){.italia .griglia{grid-template-columns:repeat(3,1fr)}}
-    .italia .voce{border-color:#e6d6ee}
-    .italia .voce p{font-size:.98rem}
-
-    .passi{counter-reset:passo;list-style:none;margin:0;padding:0;display:grid;gap:14px}
-    @media (min-width:760px){.passi{grid-template-columns:repeat(3,1fr)}}
-    .passi li{counter-increment:passo;background:#fff;border:1px solid var(--bordo);border-radius:var(--r);padding:20px 20px 20px 70px;position:relative;box-shadow:var(--shadow)}
-    .passi li::before{content:counter(passo);position:absolute;left:18px;top:18px;width:38px;height:38px;border-radius:50%;background:var(--viola);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:1.1rem}
-    .passi strong{display:block;color:var(--viola);font-size:1.12rem;margin-bottom:4px}
-    .passi span{color:#3f3545}
-
-    .chiusura{margin:44px 0 8px;background:var(--viola);color:#fff;border-radius:28px;padding:40px 24px;text-align:center}
-    .chiusura h2{font-family:Georgia,'Times New Roman',serif;margin:0 0 10px;font-size:clamp(28px,4vw,38px);color:#fff}
-    .chiusura p{margin:0 auto 24px;max-width:600px;color:#f1e6f6;font-size:1.08rem}
-    .chiusura a.big{background:#fff;color:var(--viola);box-shadow:none}
-    .chiusura a.big:hover{background:#f6eef9;color:var(--viola-dark)}
-
-    .aiuto{margin:28px 0 8px;background:#fff;border:1px solid var(--bordo);border-radius:24px;padding:26px 22px;box-shadow:var(--shadow);display:grid;gap:16px;text-align:center}
-    @media (min-width:800px){.aiuto{grid-template-columns:1.4fr 1fr;align-items:center;text-align:left;padding:30px}}
-    .aiuto h2{margin:0 0 6px;font-size:1.45rem;color:var(--viola)}
-    .aiuto p{margin:0;color:#3f3545}
-    a.wa{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:12px 28px;border-radius:999px;background:#128c4a;color:#fff;text-decoration:none;font-weight:700;font-size:1.1rem}
-    a.wa:hover{background:#0e723c;color:#fff}
-    .aiuto .dove{display:flex;flex-direction:column;align-items:center;gap:6px}
-    .aiuto .dove small{color:var(--muted)}
-
-    footer{margin-top:36px;background:var(--viola-dark);color:#f1e6f6;padding:30px 0 calc(28px + env(safe-area-inset-bottom,0px))}
-    footer a{color:#f1e6f6}
-    .footer-links{display:flex;flex-wrap:wrap;gap:4px 20px;margin-bottom:14px}
-    .footer-links a{display:inline-flex;align-items:center;min-height:44px}
-    footer .small{font-size:.95rem;margin-top:6px}
-    footer .small a{display:inline-flex;align-items:center;min-height:44px}
-    .nowrap{white-space:nowrap}
-    @media(max-width:600px){.hero{margin:12px 0 4px;padding:32px 18px 30px;border-radius:22px}a.big{display:flex;width:100%;padding:16px 20px}.italia{padding:28px 14px 20px;border-radius:22px}.chiusura{padding:32px 18px;border-radius:22px}}
-  </style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://altravi.com/#organizzazione","name":"Altravì","legalName":"Pi.Gi Service di Gheoca Paula","url":"https://altravi.com/","logo":"https://altravi.com/app/icons/AltraV_AI_icona-512.png","founder":{"@type":"Person","name":"Paula Gheoca"},"email":"info@pigiservice.com","vatID":"IT05770260288","address":{"@type":"PostalAddress","streetAddress":"Via Guido Reni 8","postalCode":"35133","addressLocality":"Padova","addressRegion":"PD","addressCountry":"IT"},"contactPoint":{"@type":"ContactPoint","name":"Chatta con noi!","contactType":"customer support","url":"https://wa.me/393520966114","description":"Chatta con noi! Solo messaggi WhatsApp.","availableLanguage":"Italian"}},{"@type":"WebSite","@id":"https://altravi.com/#sito","name":"Altravì","url":"https://altravi.com/","inLanguage":"it","publisher":{"@id":"https://altravi.com/#organizzazione"}},{"@type":"SoftwareApplication","@id":"https://altravi.com/#altravi","name":"Altravì","url":"https://altravi.com/app/","applicationCategory":"UtilitiesApplication","operatingSystem":"Funziona nel browser, su telefono e computer","inLanguage":"it","description":"L'intelligenza artificiale specializzata in tutto ciò che riguarda l'Italia, oltre a tutto quello che fanno le altre.","image":"https://altravi.com/home/og-altravi-ai.png","publisher":{"@id":"https://altravi.com/#organizzazione"}}]}</script>
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Altravì — l'intelligenza artificiale per tutto, e in più per l'Italia" />
+<meta name="twitter:description" content="L'intelligenza artificiale specializzata in tutto ciò che riguarda l'Italia, oltre a tutto quello che fanno le altre." />
+<meta name="theme-color" content="#0c0a24" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Altravì" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<script>
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    window.__altraviIaEarlyInstall = e;
+  });
+</script>
+<link rel="icon" href="/app/icons/favicon.ico?v=0.1.32" sizes="any" />
+<link rel="icon" href="/app/icons/AltraV_AI_icona-32.png?v=0.1.32" type="image/png" sizes="32x32" />
+<link rel="icon" href="/app/icons/AltraV_AI_icona-16.png?v=0.1.32" type="image/png" sizes="16x16" />
+<link rel="apple-touch-icon" href="/app/icons/AltraV_AI_icona-180.png?v=0.1.32" sizes="180x180" />
+<link rel="stylesheet" href="/app/ia.css?v=0.1.32" />
+<link rel="stylesheet" href="/app/pwa.css?v=0.1.32" />
+<link rel="stylesheet" href="/app/nuovo.css?v=0.1.32" />
+<link rel="stylesheet" href="/app/conversazione.css?v=0.1.32" />
+<link rel="stylesheet" href="/app/allegati.css?v=0.1.32" />
+<link rel="stylesheet" href="/app/piani.css?v=0.1.32" />
+<link rel="stylesheet" href="/app/strumenti.css?v=0.1.32" />
+  <link rel="stylesheet" href="/app/stellare.css?v=0.1.32" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Pi.Gi Service","legalName":"Pi.Gi Service di Gheoca Paula","url":"https://altravi.com/","email":"info@pigiservice.com","vatID":"IT05770260288","address":{"@type":"PostalAddress","streetAddress":"Via Guido Reni 8","postalCode":"35133","addressLocality":"Padova","addressRegion":"PD","addressCountry":"IT"},"contactPoint":{"@type":"ContactPoint","name":"Chatta con noi!","contactType":"customer support","url":"https://wa.me/393520966114?text=Ciao%2C%20ti%20scrivo%20da%20Altrav%C3%AC","description":"Chatta con noi! Solo messaggi WhatsApp.","availableLanguage":"Italian"}},{"@type":"SoftwareApplication","name":"Altravì","operatingSystem":"Web, iOS, Android","applicationCategory":"UtilitiesApplication","description":"L'intelligenza artificiale specializzata in tutto ciò che riguarda l'Italia, oltre a tutto quello che fanno le altre.","url":"https://altravi.com/","inLanguage":"it"}]}</script>
+<script>
+try { var temaSalvato=localStorage.getItem("altravia_tema"); if(temaSalvato==="chiaro"||temaSalvato==="scuro") document.documentElement.setAttribute("data-tema",temaSalvato); } catch (_) {}
+</script>
 </head>
 <body>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
-<header class="top"><div class="wrap top-in">
-<a class="brand" href="/" aria-label="Altravì, pagina iniziale"><img src="/app/icons/avatar-sfera-96.webp" width="40" height="40" alt="" /> Altravì</a>
-<nav class="main" aria-label="Menu principale"><a class="hide-xs" href="#cosa-fa">Cosa fa</a><a class="hide-xs" href="#speciale-italia">Speciale Italia</a><a class="nav-cta" href="/app/">Apri Altravì</a></nav>
-</div></header>
 
-<main id="contenuto"><div class="wrap">
+<div id="ptr" aria-hidden="true"><span class="spin"></span><span class="ptr-label">Trascina verso il basso per aggiornare</span></div>
 
-<section class="hero" aria-labelledby="titolo">
-<img class="sfera" src="/app/icons/avatar-sfera-320.webp" width="128" height="128" alt="" />
-<h1 id="titolo">Altravì</h1>
-<p class="tagline">L'intelligenza artificiale specializzata in tutto ciò che riguarda l'Italia, oltre a tutto quello che fanno le altre.</p>
-<p class="more">Falle qualsiasi domanda, in qualsiasi lingua. Scrivi, parla a voce, usa la fotocamera, manda foto e documenti o crea immagini.</p>
-<a class="big apri" id="apri-altravi" href="/app/">Apri Altravì <span aria-hidden="true">→</span></a>
-<p class="note">Si usa subito, dal telefono e dal computer. Non devi scaricare niente.</p>
-</section>
-
-<section class="blocco" id="cosa-fa" aria-labelledby="t-cosa-fa">
-<h2 id="t-cosa-fa">Cosa puoi fare con Altravì</h2>
-<p class="sotto">Una sola intelligenza artificiale per le domande di tutti i giorni, per lo studio, per il lavoro e per la casa.</p>
-<div class="griglia">
-<div class="voce"><span class="ico" aria-hidden="true">💬</span><h3>Fai qualsiasi domanda</h3><p>Chiedi quello che vuoi e ricevi una risposta chiara, spiegata con parole semplici.</p></div>
-<div class="voce"><span class="ico" aria-hidden="true">🎤</span><h3>Parla a voce</h3><p>Fai la domanda parlando, senza scrivere, e ascolta la risposta.</p></div>
-<div class="voce"><span class="ico" aria-hidden="true">🎥</span><h3>Guarda con me</h3><p>Inquadra con la fotocamera dal vivo e chiedi ad Altravì cosa stai vedendo.</p></div>
-<div class="voce"><span class="ico" aria-hidden="true">📎</span><h3>Manda foto e documenti</h3><p>Allega una foto o un documento e fatti spiegare cosa c'è scritto.</p></div>
-<div class="voce"><span class="ico" aria-hidden="true">🎨</span><h3>Crea un'immagine</h3><p>Descrivi l'immagine che hai in mente e Altravì la disegna per te.</p></div>
-<div class="voce"><span class="ico" aria-hidden="true">🌍</span><h3>In qualsiasi lingua</h3><p>Scrivi o parla nella lingua che preferisci: Altravì ti risponde nella stessa lingua.</p></div>
+<div id="upd" class="banner banner-upd" role="status" hidden>
+  <span>Nuova versione disponibile (0.1.32)</span>
+  <button type="button" id="upd-btn" class="btn btn-light btn-sm">Aggiorna ora</button>
 </div>
-</section>
+<header class="top">
+  <div class="top-left">
+  <button type="button" id="btn-menu" class="btn-menu" aria-label="Mostra le conversazioni" title="Mostra le conversazioni" aria-controls="storico" aria-expanded="false">
+    <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+  <a class="brand" href="/" aria-label="Altravì — torna all'inizio">
+    <img class="avatar" src="/app/icons/avatar-sfera-96.webp?v=0.1.32" srcset="/app/icons/avatar-sfera-96.webp?v=0.1.32 96w, /app/icons/avatar-sfera-192.webp?v=0.1.32 192w" sizes="40px" width="40" height="40" alt="" aria-hidden="true" decoding="async" draggable="false" />
+    <span>Altravì</span>
+  </a>
+  </div>
+  <div class="top-actions">
+    <button type="button" class="btn-small" id="btn-new" hidden>Nuova domanda</button>
+    <button type="button" class="btn-plan" id="btn-plan" hidden title="Punti e piano"></button>
+    <button type="button" class="btn-small" id="btn-account">Accedi</button>
+  </div>
+</header>
 
-<section class="italia" id="speciale-italia" aria-labelledby="t-italia">
-<span class="etichetta">In più, solo con Altravì</span>
-<h2 id="t-italia">Speciale Italia</h2>
-<p class="sotto">In più, Altravì ha strumenti pronti per lettere, tasse, truffe, moduli e scadenze in Italia.</p>
-<div class="griglia">
-<div class="voce"><span class="ico" aria-hidden="true">📄</span><h3>Leggi la mia lettera</h3><p>INPS, Agenzia delle Entrate, ASL, multe, F24, PagoPA, bollette: capisci cosa ti chiedono e cosa devi fare.</p></div>
-<div class="voce"><span class="ico" aria-hidden="true">🧾</span><h3>Tasse e Partita IVA</h3><p>Forfettario, F24, INPS, 730, ISEE e scadenze, spiegati in modo semplice.</p></div>
-<div class="voce"><span class="ico" aria-hidden="true">🛡️</span><h3>È una truffa?</h3><p>Controlla SMS, messaggi WhatsApp, email e finti messaggi di banche, Poste o INPS.</p></div>
-<div class="voce"><span class="ico" aria-hidden="true">📝</span><h3>Aiutami col modulo</h3><p>ISEE, 730, disdette, bonus e deleghe: Altravì ti guida passo dopo passo.</p></div>
-<div class="voce"><span class="ico" aria-hidden="true">📅</span><h3>Le mie scadenze</h3><p>Bollette, F24, bollo e visite: salva le tue scadenze, con un promemoria.</p></div>
-<div class="voce"><span class="ico" aria-hidden="true">🔎</span><h3>Notizie aggiornate</h3><p>Quando serve, Altravì cerca informazioni aggiornate sulle pagine pubbliche di internet.</p></div>
-</div>
-</section>
+<nav class="all-apps" aria-label="Archivio app">
+  <a href="/app/">Archivio di tutte le app →</a>
+</nav>
 
-<section class="blocco" aria-labelledby="t-come">
-<h2 id="t-come">Come si usa</h2>
-<p class="sotto">Tre passaggi, e hai la tua risposta.</p>
-<ol class="passi">
-<li><strong>Apri Altravì</strong><span>Tocca il tasto «Apri Altravì». Funziona subito, anche senza registrarti.</span></li>
-<li><strong>Fai la tua domanda</strong><span>Scrivi, parla a voce, usa la fotocamera oppure allega una foto o un documento.</span></li>
-<li><strong>Leggi o ascolta la risposta</strong><span>Altravì ti risponde in modo chiaro. Se vuoi, puoi continuare a fare domande.</span></li>
-</ol>
-</section>
-
-<section class="chiusura" aria-labelledby="t-prova">
-<h2 id="t-prova">Prova Altravì adesso</h2>
-<p>Fai la tua prima domanda: scrivi, parla o mostra qualcosa con la fotocamera.</p>
-<a class="big apri" href="/app/">Apri Altravì <span aria-hidden="true">→</span></a>
-</section>
-
-<section class="aiuto" aria-labelledby="t-aiuto">
-<div>
-<h2 id="t-aiuto">Hai bisogno di aiuto?</h2>
-<p>Scrivici su WhatsApp: ti rispondiamo noi. Solo messaggi, nessuna telefonata.</p>
-</div>
-<div class="dove">
-<a class="wa" href="https://wa.me/393520966114?text=Ciao%2C%20ti%20scrivo%20da%20Altrav%C3%AC" target="_blank" rel="noopener"><span aria-hidden="true">💬</span> Chatta con noi!</a>
-<small>Solo WhatsApp</small>
-</div>
-</section>
-
-</div></main>
-
-  <footer>
-    <div class="wrap">
-      <div class="footer-links">
-        <a href="/app/">Apri Altravì</a>
-        <a href="/privacy">Privacy</a>
-        <a href="/termini">Termini</a>
-        <a href="/cookie">Cookie</a>
-        <a href="/contatti">Contatti</a>
-        <a href="https://wa.me/393520966114?text=Ciao%2C%20ti%20scrivo%20da%20Altrav%C3%AC" target="_blank" rel="noopener">Chatta con noi! (solo WhatsApp)</a>
-      </div>
-      <div>© 2026 <strong>Altravì</strong> · altravi.com · Paula Gheoca, Padova</div>
-      <div class="small">Dati legali e fiscali: Pi.Gi Service di Gheoca Paula · Via Guido Reni 8, 35133 Padova (PD) · <span class="nowrap">P.IVA&nbsp;05770260288</span> · <a href="mailto:info@pigiservice.com">info@pigiservice.com</a></div>
+<main id="contenuto">
+  <!-- INSTALLAZIONE -->
+  <section id="install" class="install card" hidden aria-live="polite">
+    <div id="install-android" hidden>
+      <p class="install-title">📲 Installa Altravì sul telefono</p>
+      <p class="muted">Un tocco e trovi l'icona Altravì sulla schermata principale.</p>
+      <button type="button" class="btn btn-primary btn-block" id="btn-install">Installa Altravì sul telefono</button>
     </div>
-  </footer>
+    <div id="install-ios" hidden>
+      <p class="install-title">📲 Metti Altravì sulla schermata Home</p>
+      <ol class="steps-mini"><li>Tocca <strong>Condividi</strong> <span aria-hidden="true">􀈂</span>(il quadrato con la freccia in su).</li><li>Tocca <strong>Aggiungi alla schermata Home</strong>.</li></ol>
+    </div>
+    <button type="button" class="link-btn" id="install-close">Non adesso</button>
+  </section>
 
-  <template id="os-head">
-    <meta charset="UTF-8" />
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
-    <meta name="google-site-verification" content="OY_ax2BUA9IBOO_AhyvhOrnVYTDHSSLXreV3y1R_yz8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Altravì OS — il sistema operativo del tuo team</title>
-    <meta name="description" content="Clienti, trattative, attività e note in un solo posto. Mobile-first e funziona anche offline." />
-    <link rel="canonical" href="https://altravi.com/" />
-    <link rel="alternate" hreflang="it" href="https://altravi.com/" />
-    <link rel="alternate" hreflang="en" href="https://altravi.com/en" />
-    <link rel="alternate" hreflang="es" href="https://altravi.com/es" />
-    <link rel="alternate" hreflang="fr" href="https://altravi.com/fr" />
-    <link rel="alternate" hreflang="de" href="https://altravi.com/de" />
-    <link rel="alternate" hreflang="pt" href="https://altravi.com/pt" />
-    <link rel="alternate" hreflang="x-default" href="https://altravi.com/" />
-    <meta property="og:locale:alternate" content="en_US" />
-    <meta property="og:locale:alternate" content="es_ES" />
-    <meta property="og:locale:alternate" content="fr_FR" />
-    <meta property="og:locale:alternate" content="de_DE" />
-    <meta property="og:locale:alternate" content="pt_PT" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Altravì OS" />
-    <meta property="og:locale" content="it_IT" />
-    <meta property="og:url" content="https://altravi.com/" />
-    <meta property="og:title" content="Altravì OS — il sistema operativo del tuo team" />
-    <meta property="og:description" content="Clienti, trattative, attività e note in un solo posto. Mobile-first e funziona anche offline." />
-    <meta property="og:image" content="https://altravi.com/icons/icon-512.png" />
-    <meta name="twitter:card" content="summary" />
-    <meta name="theme-color" content="#060912" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="Altravì OS" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <script>
-      // Tema e dimensione del testo prima del primo disegno (niente lampo bianco).
-      try {
-        var p = JSON.parse(localStorage.getItem('altravi-os-prefs') || 'null') || {};
-        var dark = p.theme === 'dark' || ((p.theme || 'auto') === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-        if (p.scale) document.documentElement.style.fontSize = p.scale + '%';
-        var m = /^\/(en|es|fr|de|pt)(\/|$)/.exec(location.pathname);
-        document.documentElement.lang = m ? m[1] : (p.lang || 'it');
-        // Manifest dell'app nella lingua della pagina (nome «Altravì OS» uguale in tutte le lingue).
-        var mf = document.querySelector('link[rel="manifest"]');
-        if (mf) mf.setAttribute('href', m ? '/manifest.' + m[1] + '.webmanifest' : '/manifest.webmanifest');
-      } catch (e) {}
-    </script>
-    <script type="module" crossorigin src="/assets/index-WoxDHV9F.js"></script>
-    <link rel="modulepreload" crossorigin href="/assets/rolldown-runtime-XKyaHtl9.js">
-    <link rel="modulepreload" crossorigin href="/assets/react-DJstovfA.js">
-    <link rel="modulepreload" crossorigin href="/assets/dexie-C417Ubne.js">
-    <link rel="modulepreload" crossorigin href="/assets/dates-BETiexcS.js">
-    <link rel="modulepreload" crossorigin href="/assets/supabase-DzUOT4m4.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-J3mPdmdb.css">    <style>#seo-fallback{max-width:40rem;margin:2rem auto;padding:1.25rem;font-family:system-ui,sans-serif;line-height:1.5}#seo-fallback[hidden]{display:none}body:has(#root:not(:empty)) #seo-fallback{display:none!important}</style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"contactPoint": {"@type":"ContactPoint","name":"Chatta con noi!","contactType":"customer support","url":"https://wa.me/393520966114?text=Ciao%20Paula%2C%20ti%20scrivo%20da%20Altrav%C3%AC","description":"Chatta con noi! Solo messaggi WhatsApp.","availableLanguage":"Italian"}, "@type":"Organization","name":"Pi.Gi Service","legalName":"Pi.Gi Service di Gheoca Paula","url":"https://altravi.com/","email":"info@pigiservice.com","telephone":"+39 352 0966114","vatID":"IT05770260288","address":{"@type":"PostalAddress","streetAddress":"Via Guido Reni 8","postalCode":"35133","addressLocality":"Padova","addressRegion":"PD","addressCountry":"IT"}},{"@type":"SoftwareApplication","name":"Altravì OS","operatingSystem":"Web","applicationCategory":"BusinessApplication","description":"Clienti, trattative, attività e note in un solo posto. Mobile-first e funziona anche offline.","url":"https://altravi.com/","inLanguage":"it"}]}</script></template>
-  <template id="os-body">
-        <article id="seo-fallback">
-      <h1>Il tuo team, ogni giorno, in un solo posto.</h1>
-      <p>Clienti, trattative, attività e note insieme, con un assistente che sa cosa sta succedendo. Mobile-first e funziona anche offline.</p>
-      <ul>
-        <li>Trattative a colpo d’occhio, spostabile con un dito</li>
-        <li>Riepiloghi automatici di trattativa, attività e note</li>
-        <li>Funziona anche senza rete, si sincronizza da solo</li>
-      </ul>
-      <p><a href="/" style="display:inline-block;background:#0a3f35;color:#fff;padding:12px 24px;border-radius:10px;font-weight:700;text-decoration:none">Prova gratis 14 giorni</a></p>
-      <p>Prova gratis 14 giorni senza carta di credito né dati bancari. <a href="/funzioni">Cosa fa Altravì OS</a> · <a href="/privacy">Privacy</a></p>
-    </article>
+  <section id="spostamento" class="install card" hidden aria-live="polite">
+    <p class="install-title">Altravì ha un nuovo indirizzo</p>
+    <p>Puoi continuare a usare questa icona: Altravì ora si apre da sola su <strong>altravi.com</strong>.</p>
+    <p class="muted">Se preferisci, apri altravi.com in Safari, tocca Condividi e poi «Aggiungi alla schermata Home». Dopo puoi togliere la vecchia icona.</p>
+    <button type="button" class="link-btn" id="spostamento-close">Ho capito</button>
+  </section>
 
-    <!-- Banner crowdfunding Altravì (solo home) -->
-    <aside id="cf-banner" aria-label="Crowdfunding Altravì" hidden>
-      <div class="cf-in">
-        <p class="cf-txt"><span class="cf-dot" aria-hidden="true"></span><span><strong>È partito il crowdfunding di Altravì!</strong> Sostieni le nostre app semplici e pratiche.</span></p>
-        <div class="cf-acts">
-          <a class="cf-primary" href="/sostieni/">Sostieni Altravì — da 9&nbsp;€</a>
-          <a class="cf-secondary" href="/licenza-aziende/">Licenze Aziende</a>
-        </div>
+  <section id="intro" class="intro">
+    <div class="welcome-avatar"><img class="avatar" src="/app/icons/avatar-sfera-320.webp?v=0.1.32" width="104" height="104" alt="" aria-hidden="true" decoding="async" draggable="false" /></div>
+    <h1>Ciao, sono Altravì</h1>
+    <p class="slogan"><span>L'intelligenza artificiale specializzata in tutto ciò che riguarda l'Italia, oltre a tutto quello che fanno le altre.</span></p>
+    <p class="lead">Fammi qualsiasi domanda, in qualsiasi lingua: scrivi, parla a voce, inquadra dal vivo, allega file o crea immagini.</p>
+    <p class="ai-badge"><span aria-hidden="true">🤖</span> Sono un'intelligenza artificiale. Posso sbagliare: per le cose importanti, controlla sempre.</p>
+  </section>
+
+  <div class="voice-controls">
+    <button type="button" class="btn-small" id="btn-voice" aria-pressed="true">🔊 Voce attiva</button>
+    <label class="voice-native"><input type="checkbox" id="voice-native" role="switch" /> <span>Voce madrelingua per le altre lingue</span></label>
+    <p id="voice-status" class="voice-status" role="status" aria-live="polite" hidden></p>
+  </div>
+
+  <section id="chat" class="chat" aria-live="polite" aria-label="Conversazione"></section>
+
+  
+  <section id="tools-general" class="tools-general" aria-label="Azioni rapide">
+    <button type="button" class="tool-btn" id="btn-tool-live"><span class="t-ico" aria-hidden="true">🎥</span><span class="t-body"><span class="t-name">Guarda con me</span><span class="t-sub">Fotocamera dal vivo + voce</span></span></button>
+    <button type="button" class="tool-btn" id="btn-tool-image"><span class="t-ico" aria-hidden="true">🎨</span><span class="t-body"><span class="t-name">Crea un'immagine</span><span class="t-sub">Descrivi cosa vuoi e la disegno</span></span></button>
+  </section>
+  <div id="tool-banner" class="tool-banner" hidden role="status">
+    <span id="tool-banner-text"></span>
+    <button type="button" id="tool-banner-close" class="tool-banner-close" aria-label="Esci dalla modalità">×</button>
+  </div>
+
+  <section id="examples" class="examples" aria-label="Esempi di domande">
+    <p class="examples-title">Prova con una di queste:</p>
+    <div class="chips">
+      <button type="button" class="chip">Se pago 1.200 € l'anno di affitto, quanto pago al mese?</button>
+      <button type="button" class="chip">Come capisco se un SMS delle Poste è una truffa?</button>
+      <button type="button" class="chip">Cos'è il bonus sociale per la bolletta della luce?</button>
+      <button type="button" class="chip">Spiegami in parole semplici cos'è lo SPID</button>
+    </div>
+  </section>
+
+  <section id="tools-section" class="tools-bonus" aria-label="In più, solo con Altravì — Speciale Italia">
+    <div class="tools-bonus-head">
+      <span class="tools-bonus-badge">✨ In più, solo con Altravì</span>
+      <span class="tools-bonus-title">Speciale Italia</span>
+    </div>
+    <p class="tools-bonus-sub">L'intelligenza artificiale specializzata in tutto ciò che riguarda l'Italia, oltre a tutto quello che fanno le altre. Qui trovi gli strumenti pronti per lettere, bollette, reclami, contratti, tasse, bonus, ricongiungimenti, truffe, bandi e scadenze.</p>
+    <div class="tools-grid">
+      <button type="button" class="tool-btn" data-tool="lettera"><span class="t-ico" aria-hidden="true">📄</span><span class="t-body"><span class="t-name">Leggi la mia lettera</span><span class="t-sub">INPS, Agenzia delle Entrate, ASL, multe, F24, PagoPA, bollette</span></span></button>
+      <button type="button" class="tool-btn" data-tool="fisco"><span class="t-ico" aria-hidden="true">🧾</span><span class="t-body"><span class="t-name">Tasse e Partita IVA</span><span class="t-sub">Forfettario, F24, INPS, 730, ISEE, scadenze</span></span></button>
+      <button type="button" class="tool-btn" data-tool="truffa"><span class="t-ico" aria-hidden="true">🛡️</span><span class="t-body"><span class="t-name">È una truffa?</span><span class="t-sub">SMS, WhatsApp, email, finte banche, Poste, INPS</span></span></button>
+      <button type="button" class="tool-btn" data-tool="modulo"><span class="t-ico" aria-hidden="true">📝</span><span class="t-body"><span class="t-name">Aiutami col modulo</span><span class="t-sub">ISEE, 730, disdette, bonus, deleghe</span></span></button>
+      <button type="button" class="tool-btn" data-tool="bolletta"><span class="t-ico" aria-hidden="true">💡</span><span class="t-body"><span class="t-name">Controlla bolletta</span><span class="t-sub">Luce, gas, acqua, telefono: consumi, errori e costi nascosti</span></span></button>
+      <button type="button" class="tool-btn" data-tool="reclamo"><span class="t-ico" aria-hidden="true">✉️</span><span class="t-body"><span class="t-name">Lettera di reclamo</span><span class="t-sub">PEC o lettera pronta per bollette, disservizi, corrieri, rimborsi</span></span></button>
+      <button type="button" class="tool-btn" data-tool="contratto"><span class="t-ico" aria-hidden="true">🔍</span><span class="t-body"><span class="t-name">Controlla contratto</span><span class="t-sub">Affitto, luce/gas, palestra, preventivi: clausole trappola e truffe</span></span></button>
+      <button type="button" class="tool-btn" data-tool="diritti"><span class="t-ico" aria-hidden="true">💶</span><span class="t-body"><span class="t-name">Bonus e diritti</span><span class="t-sub">Aiuti dallo Stato, Assegno Unico, ADI, bonus luce/gas, ISEE</span></span></button>
+      <button type="button" class="tool-btn" data-tool="ricongiungimento"><span class="t-ico" aria-hidden="true">👨‍👩‍👧</span><span class="t-body"><span class="t-name">Ricongiungimento familiare</span><span class="t-sub">Requisiti reddito e casa, documenti per Prefettura e visto</span></span></button>
+      <button type="button" class="tool-btn" data-tool="bandi"><span class="t-ico" aria-hidden="true">🏛️</span><span class="t-body"><span class="t-name">Bandi e contributi</span><span class="t-sub">Contributi e incentivi per Partita IVA, negozi e aziende</span></span></button>
+      <button type="button" class="tool-btn" id="btn-tool-deadlines"><span class="t-ico" aria-hidden="true">📅</span><span class="t-body"><span class="t-name">Le mie scadenze</span><span class="t-sub">Bollette, F24, bollo, visite con promemoria</span></span></button>
+    </div>
+  </section>
+  <p class="privacy-mini">Se entri con la tua email, Altravì salva le tue conversazioni, i documenti e le note solo per te. Puoi cancellare tutto quando vuoi. <button type="button" class="link-btn" id="btn-privacy">Come trattiamo i tuoi dati</button></p>
+</main>
+
+<button type="button" class="btn-small voice-blocked" id="voice-blocked" hidden>🔊 Tocca per ascoltare</button>
+<div class="quick-bar">
+  <button type="button" class="btn-camera-main" id="btn-camera">
+    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+    <span>Inquadra e chiedi</span>
+  </button>
+</div>
+<div id="attach-strip" class="attach-strip" hidden aria-live="polite"></div>
+<input type="file" id="file-attach" multiple accept="image/*,.pdf,.docx,.txt,.md,.csv,.json,.xml,.html,.zip,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/zip,text/plain" class="file-hidden" />
+<div id="mic-status" class="mic-status" role="status" aria-live="polite" hidden></div>
+<form id="composer" class="composer" autocomplete="off">
+  <div class="composer-tools">
+    <button type="button" class="btn-tool" id="btn-attach" aria-label="Allega foto, PDF, Word, testo o ZIP" title="Allega file o foto">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+    </button>
+    <button type="button" class="btn-tool" id="btn-camera-bar" aria-label="Inquadra e chiedi con la fotocamera" title="Inquadra e chiedi">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+    </button>
+  </div>
+  <button type="button" class="mic" id="btn-mic" aria-label="Parla: fai la domanda con il microfono" title="Parla" aria-pressed="false" hidden>
+    <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg>
+  </button>
+  <label class="skip" for="msg">Scrivi la tua domanda</label>
+  <textarea id="msg" rows="1" maxlength="2000" placeholder="Scrivi la tua domanda…" enterkeyhint="send"></textarea>
+  <button type="submit" class="send" id="btn-send" aria-label="Invia la domanda">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+  </button>
+</form>
+
+<footer class="foot">
+  <p>Altravì è un'intelligenza artificiale e può sbagliare. Le risposte sono un aiuto, non un parere medico, legale o fiscale.</p>
+  <p><a href="/privacy/">Privacy</a> · <a href="/termini/">Termini</a> · <a href="/cookie/">Cookie</a> · <a href="/contatti/">Contatti</a> · <a href="/app/">Archivio app</a> · <a class="wa" href="https://wa.me/393520966114?text=Ciao%2C%20ti%20scrivo%20da%20Altrav%C3%AC" target="_blank" rel="noopener">Chatta con noi!</a> <small>(solo WhatsApp)</small></p>
+</footer>
+
+<!-- ACCESSO -->
+<dialog id="dlg-login" class="sheet" aria-labelledby="login-title">
+  <form method="dialog" class="sheet-inner" id="form-login">
+    <div class="dialogo-avatar"><img class="avatar" src="/app/icons/avatar-sfera-96.webp?v=0.1.32" srcset="/app/icons/avatar-sfera-96.webp?v=0.1.32 96w, /app/icons/avatar-sfera-192.webp?v=0.1.32 192w" sizes="76px" width="40" height="40" alt="" aria-hidden="true" decoding="async" draggable="false" /></div>
+    <h2 id="login-title">Accedi con la tua email</h2>
+    <p>Accedi con la tua email per salvare le tue conversazioni. Puoi usare Altravì anche senza.</p>
+    <p class="muted">Niente password. Ti mandiamo un codice via email.</p>
+    <div id="login-step-email">
+      <label for="login-email">La tua email</label>
+      <input type="email" id="login-email" autocomplete="email" inputmode="email" required />
+      <button type="button" class="btn-primary" id="btn-send-code">Mandami il codice</button>
+    </div>
+    <div id="login-step-code" hidden>
+      <label for="login-code">Codice ricevuto via email</label>
+      <input type="text" id="login-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" />
+      <button type="button" class="btn-primary" id="btn-verify">Accedi</button>
+      <button type="button" class="link-btn" id="btn-resend">Mandami un nuovo codice</button>
+    </div>
+    <p class="msg-line" id="login-msg" role="status"></p>
+    <button type="button" class="link-btn" data-close="dlg-login">Chiudi</button>
+  </form>
+</dialog>
+
+<!-- LE MIE COSE -->
+<dialog id="dlg-mine" class="sheet" aria-labelledby="mine-title">
+  <div class="sheet-inner">
+    <div class="dialogo-avatar piccolo"><img class="avatar" src="/app/icons/avatar-sfera-96.webp?v=0.1.32" srcset="/app/icons/avatar-sfera-96.webp?v=0.1.32 96w, /app/icons/avatar-sfera-192.webp?v=0.1.32 192w" sizes="76px" width="40" height="40" alt="" aria-hidden="true" decoding="async" draggable="false" /></div>
+    <h2 id="mine-title">Le mie cose</h2>
+    <p class="muted" id="mine-email"></p>
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab" role="tab" data-tab="history" aria-selected="true">Conversazioni</button>
+      <button type="button" class="tab" role="tab" data-tab="docs" aria-selected="false">Documenti</button>
+      <button type="button" class="tab" role="tab" data-tab="notes" aria-selected="false">Note e promemoria</button>
+    </div>
+
+    <section id="tab-history" class="tab-panel">
+      <div id="history-list" class="list"></div>
+      <button type="button" class="link-btn" id="btn-clear-history">Cancella le mie conversazioni</button>
+    </section>
+
+    <section id="tab-docs" class="tab-panel" hidden>
+      <label for="doc-title">Nome del documento</label>
+      <input type="text" id="doc-title" maxlength="200" placeholder="Per esempio: Bolletta della luce" />
+      <label for="doc-content">Incolla qui il testo del documento</label>
+      <textarea id="doc-content" rows="4" maxlength="20000"></textarea>
+      <label class="btn-file" for="doc-file">Oppure carica un file di testo (.txt)</label>
+      <input type="file" id="doc-file" accept=".txt,text/plain" class="file-hidden" />
+      <span id="doc-file-name" class="muted"></span>
+      <button type="button" class="btn-primary" id="btn-add-doc">Salva il documento</button>
+      <div id="docs-list" class="list"></div>
+    </section>
+
+    <section id="tab-notes" class="tab-panel" hidden>
+      <label for="note-content">Scrivi una nota o un promemoria</label>
+      <textarea id="note-content" rows="2" maxlength="2000"></textarea>
+      <label for="note-date">Ricordamelo il giorno (facoltativo)</label>
+      <input type="date" id="note-date" />
+      <button type="button" class="btn-primary" id="btn-add-note">Salva la nota</button>
+      <div id="notes-list" class="list"></div>
+    </section>
+
+    <p class="msg-line" id="mine-msg" role="status"></p>
+    <hr />
+    <button type="button" class="link-btn danger" id="btn-delete-all">Cancella tutti i miei dati</button>
+    <button type="button" class="link-btn" id="btn-logout">Esci</button>
+    <button type="button" class="link-btn" data-close="dlg-mine">Chiudi</button>
+  </div>
+</dialog>
+
+<!-- PRIVACY -->
+<dialog id="dlg-privacy" class="sheet" aria-labelledby="privacy-title">
+  <div class="sheet-inner">
+    <h2 id="privacy-title">Come trattiamo i tuoi dati</h2>
+    <ul class="privacy-list">
+      <li>Puoi usare Altravì senza entrare. In quel caso non salviamo le tue conversazioni.</li>
+      <li>Se entri con la tua email, salviamo le tue conversazioni. Salviamo anche i documenti, le note e le scadenze che scegli tu. Li vedi solo tu.</li>
+      <li>Per risponderti, usiamo le tue domande, le foto e i documenti che alleghi e le immagini che mostri con la fotocamera in «Guarda con me». Non salviamo i file allegati né le immagini della fotocamera: nelle conversazioni salvate restano la domanda e la risposta. Le immagini che crei non vengono salvate nel nostro archivio: scarica quelle che vuoi conservare.</li>
+      <li>Se parli, il browser trasforma in testo quello che dici e può usare un proprio servizio. In altri casi, la registrazione della tua voce viene mandata ad Altravì per trasformarla in testo e non viene salvata.</li>
+      <li>Quando la voce è attiva, o tocchi «Ascolta», il testo della risposta viene trasformato in audio. Gli audio di alcune risposte brevi vengono conservati temporaneamente, per non ricrearli ogni volta. La voce è attiva all'inizio e puoi spegnerla in qualsiasi momento.</li>
+      <li>Altravì è offerta da Pi.Gi Service di Gheoca Paula, Padova. Per far funzionare il servizio usiamo fornitori di servizi di intelligenza artificiale e di sintesi vocale con sede nell'UE/USA, oltre ai servizi necessari per l'accesso, la conservazione dei dati e la pubblicazione del sito.</li>
+      <li>Se nella domanda c'è un indirizzo internet, o serve una notizia aggiornata, Altravì può cercare informazioni sul web e aprire pagine pubbliche.</li>
+      <li>Non vendiamo i tuoi dati e non li usiamo per pubblicità.</li>
+      <li>Puoi cancellare i tuoi dati quando vuoi. In «Le mie cose» trovi «Cancella tutti i miei dati»; le scadenze si cancellano da «Le mie scadenze».</li>
+    </ul>
+    <p><a href="/privacy/">Leggi l'informativa completa sulla Privacy</a></p>
+    <button type="button" class="link-btn" data-close="dlg-privacy">Chiudi</button>
+  </div>
+</dialog>
+
+<template id="avatar-modello"><img class="avatar" src="/app/icons/avatar-sfera-96.webp?v=0.1.32" srcset="/app/icons/avatar-sfera-96.webp?v=0.1.32 96w, /app/icons/avatar-sfera-192.webp?v=0.1.32 192w" sizes="76px" width="40" height="40" alt="" aria-hidden="true" decoding="async" draggable="false" /></template>
+
+<div id="storico-ombra" class="storico-ombra" hidden></div>
+<aside id="storico" class="storico" aria-label="Le tue conversazioni">
+  <div class="storico-testa">
+    <div class="storico-brand"><img class="avatar" src="/app/icons/avatar-sfera-96.webp?v=0.1.32" srcset="/app/icons/avatar-sfera-96.webp?v=0.1.32 96w, /app/icons/avatar-sfera-192.webp?v=0.1.32 192w" sizes="76px" width="40" height="40" alt="" aria-hidden="true" decoding="async" draggable="false" /><span>Altravì</span></div>
+    <button type="button" id="storico-close" class="icona-tonda" aria-label="Chiudi le conversazioni" title="Chiudi le conversazioni">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <button type="button" id="storico-new" class="storico-new">
+    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    <span>Nuova conversazione</span>
+  </button>
+  <div class="storico-etichetta">Le tue conversazioni</div>
+  <p id="storico-avviso" class="storico-avviso" role="status" hidden></p>
+  <div id="storico-list" class="storico-list"></div>
+  <div class="storico-fondo">
+    <button type="button" id="btn-tema" class="storico-secondario"><span class="tema-icona" aria-hidden="true">☾</span><span>Passa ai colori scuri</span></button>
+    <button type="button" id="storico-account" class="storico-secondario">Accedi con la tua email</button>
+    <div id="storico-email" class="storico-email"></div>
+  </div>
+</aside>
+
+<div id="doc-banner" class="doc-banner" hidden><span id="doc-banner-text"></span> <button type="button" class="link-btn" id="doc-banner-clear">Togli</button></div>
+
+<script src="/app/pwa.js?v=0.1.32"></script>
+<script src="/app/voce.js?v=0.1.32"></script>
+<script src="/app/registrazione.js?v=0.1.32"></script>
+<script src="/app/microfono.js?v=0.1.32"></script>
+<!-- INQUADRA E CHIEDI -->
+<div id="camera-view" class="camera-view" hidden role="dialog" aria-modal="true" aria-label="Inquadra e chiedi">
+  <div class="camera-top">
+    <h2 class="camera-title">Inquadra e chiedi</h2>
+    <button type="button" class="camera-close" id="camera-close">Chiudi</button>
+  </div>
+  <div class="camera-stage">
+    <video id="camera-video" playsinline muted autoplay></video>
+    <img id="camera-preview" alt="Foto scattata" hidden />
+    <div id="camera-fallback" class="camera-fallback" hidden>
+      <p id="camera-fallback-msg"></p>
+      <button type="button" class="camera-btn-primary" id="camera-native-btn">📷 Apri la fotocamera</button>
+    </div>
+  </div>
+  <input type="file" id="camera-native-input" accept="image/*" capture="environment" class="file-hidden" />
+  <div class="camera-controls">
+    <p id="camera-status" class="camera-status" role="status" aria-live="polite"></p>
+    <div id="camera-live-controls" class="camera-shutter-row">
+      <button type="button" class="camera-shutter" id="camera-shutter" aria-label="Scatta la foto">Scatta</button>
+      <button type="button" class="camera-native-btn" id="camera-native-btn2">Fotocamera telefono</button>
+    </div>
+    <div id="camera-ask-box" class="camera-ask-box" hidden>
+      <div class="camera-ask-row">
+        <input type="text" id="camera-question" class="camera-ask-input" maxlength="2000" placeholder="Chiedi qualcosa su questa foto… (facoltativo)" />
       </div>
-    </aside>
-    <style>
-      #cf-banner{--cf-brand:rgb(var(--c-brand,15 118 110));--cf-ink:rgb(var(--c-ink,17 24 39));--cf-surface:rgb(var(--c-surface,255 255 255));--cf-on:rgb(var(--c-brand-ink,255 255 255));box-sizing:border-box;width:100%;background:linear-gradient(90deg,color-mix(in srgb,var(--cf-brand) 16%,var(--cf-surface)),color-mix(in srgb,var(--cf-brand) 8%,var(--cf-surface)));border-bottom:1px solid color-mix(in srgb,var(--cf-brand) 30%,transparent);color:var(--cf-ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.4}
-      #cf-banner[hidden]{display:none!important}
-      #cf-banner *{box-sizing:border-box}
-      #cf-banner .cf-in{max-width:72rem;margin:0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 20px}
-      #cf-banner .cf-txt{margin:0;display:flex;align-items:center;gap:10px;font-size:1rem;text-align:left;text-wrap:pretty}
-      #cf-banner .cf-txt strong{font-weight:800}
-      #cf-banner .cf-dot{flex:none;width:10px;height:10px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.2)}
-      #cf-banner .cf-acts{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}
-      #cf-banner a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:12px;font-weight:700;font-size:1rem;text-decoration:none;white-space:nowrap;line-height:1.2}
-      #cf-banner a:focus-visible{outline:3px solid var(--cf-brand);outline-offset:2px}
-      #cf-banner .cf-primary{background:var(--cf-brand);color:var(--cf-on);box-shadow:0 6px 16px color-mix(in srgb,var(--cf-brand) 28%,transparent)}
-      #cf-banner .cf-primary:hover{filter:brightness(1.07)}
-      #cf-banner .cf-secondary{background:var(--cf-surface);color:var(--cf-brand);border:2px solid var(--cf-brand)}
-      #cf-banner .cf-secondary:hover{background:color-mix(in srgb,var(--cf-brand) 10%,var(--cf-surface))}
-      @media (max-width:560px){#cf-banner .cf-in{padding:12px 14px;gap:10px}#cf-banner .cf-txt{justify-content:center;text-align:center}#cf-banner .cf-acts{width:100%}#cf-banner .cf-primary{flex:1 1 100%}#cf-banner .cf-secondary{flex:1 1 100%}}
-    </style>
-    <div id="root"></div>
-    <script>
-      (function(){
-        var b=document.getElementById('cf-banner'); if(!b) return;
-        var root=document.getElementById('root');
-        var home=/^\/(?:(?:en|es|fr|de|pt)(?:\.html|\/)?)?$|^\/index\.html$/;
-        function upd(){
-          var onHome=home.test(location.pathname);
-          // Visibile solo sulla pagina iniziale pubblica (titolo «Il tuo team…»), non dentro l'app né sulle altre pagine.
-          var landing=!!(root && root.querySelector('[data-testid="demo-seed"]'));
-          b.hidden=!(onHome && landing);
-        }
-        upd();
-        if(root) new MutationObserver(upd).observe(root,{childList:true,subtree:true});
-        window.addEventListener('popstate',function(){ setTimeout(upd,0); });
-      })();
-    </script>
-    <noscript>Altravì OS richiede JavaScript. / Altravì OS requires JavaScript. / Altravì OS necesita JavaScript. / Altravì OS nécessite JavaScript. / Altravì OS benötigt JavaScript. / Altravì OS precisa de JavaScript.</noscript>
-  </template>
-  <script>
-    /* Se serve Altravì OS, sostituisce la home con l'app (stesso codice di prima). */
-    (function () {
-      if (!window.__altraviOS) return;
-      var head = document.getElementById('os-head').content;
-      var body = document.getElementById('os-body').content;
-      function addNode(target, node) {
-        if (node.nodeName === 'SCRIPT') {
-          var s = document.createElement('script');
-          for (var i = 0; i < node.attributes.length; i++) s.setAttribute(node.attributes[i].name, node.attributes[i].value);
-          s.textContent = node.textContent;
-          target.appendChild(s);
-        } else {
-          target.appendChild(document.importNode(node, true));
-        }
-      }
-      document.title = 'Altravì OS — il sistema operativo del tuo team';
-      var keep = document.head.querySelector('meta[name="google-site-verification"]');
-      Array.prototype.slice.call(document.head.childNodes).forEach(function (n) {
-        if (n !== keep && !(n.nodeName === 'META' && /^(charset|viewport)$/i.test(n.getAttribute && (n.getAttribute('charset') ? 'charset' : n.getAttribute('name')) || ''))) document.head.removeChild(n);
-      });
-      Array.prototype.slice.call(head.childNodes).forEach(function (n) {
-        if (n.nodeName === 'META' && (n.hasAttribute('charset') || n.getAttribute('name') === 'viewport' || n.getAttribute('name') === 'google-site-verification')) return;
-        addNode(document.head, n);
-      });
-      document.body.className = '';
-      document.body.innerHTML = '';
-      Array.prototype.slice.call(body.childNodes).forEach(function (n) { addNode(document.body, n); });
-      document.documentElement.classList.remove('os-boot');
-    })();
-  </script>
-  <style>html.os-boot body{visibility:hidden}</style>
-<script>(function(){if(!(location.search||location.hash))return;var l=document.querySelectorAll('a.apri, a.nav-cta, .footer-links a[href="/app/"]');for(var i=0;i<l.length;i++)l[i].href='/app/'+location.search+location.hash;})();</script>
+      <div class="camera-ask-actions">
+        <button type="button" class="camera-btn-voice" id="camera-voice-btn">🎤 Chiedi a voce</button>
+        <button type="button" class="camera-btn-primary" id="camera-send-btn">Chiedi ad Altravì</button>
+        <button type="button" class="camera-close" id="camera-retake">Rifai</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- PIANI E LIMITE PUNTI -->
+<dialog id="dlg-plan" class="sheet" aria-labelledby="plan-title">
+  <div class="sheet-inner">
+    <h2 id="plan-title">Hai finito i punti della settimana</h2>
+    <p id="plan-intro">Puoi passare a un piano più grande per continuare subito, oppure aspettare il rinnovo automatico.</p>
+    <div id="plan-summary" class="plan-summary" hidden></div>
+    <div id="plan-cards" class="plan-cards"></div>
+    <a id="plan-cta" class="btn btn-primary plan-cta" href="https://wa.me/393520966114?text=Ciao%2C%20vorrei%20cambiare%20piano%20su%20Altrav%C3%AC" target="_blank" rel="noopener">Chatta con noi!</a>
+    <p class="muted" style="text-align:center;margin:4px 0 8px"><small>Solo WhatsApp</small></p>
+    <button type="button" class="link-btn" data-close="dlg-plan">Chiudi</button>
+  </div>
+</dialog>
+
+<script src="/app/ia.js?v=0.1.32"></script>
+
+<!-- LE MIE SCADENZE (E) -->
+<dialog id="dlg-deadlines" class="sheet" aria-labelledby="dl-heading">
+  <div class="sheet-inner">
+    <h2 id="dl-heading">📅 Le mie scadenze</h2>
+    <p class="muted">Salviamo solo quello che scegli tu. Puoi cancellare tutto in qualsiasi momento.</p>
+    <div id="dl-week" class="dl-week-box" hidden></div>
+    <div id="dl-list" class="dl-list"></div>
+    <form id="dl-form" class="dl-form">
+      <input type="text" id="dl-title" placeholder="Es. Bolletta luce Enel" maxlength="200" required />
+      <input type="text" id="dl-sender" placeholder="Chi la manda (facoltativo)" maxlength="120" />
+      <input type="date" id="dl-date" aria-label="Data di scadenza" />
+      <input type="text" id="dl-amount" placeholder="Importo, es. 124,50 € (facoltativo)" maxlength="60" />
+      <button type="submit" class="btn btn-primary">Salva scadenza</button>
+      <p id="dl-msg" class="muted" role="status"></p>
+    </form>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+      <button type="button" class="link-btn" id="dl-clear-all">Cancella tutto</button>
+      <button type="button" class="link-btn" data-close="dlg-deadlines">Chiudi</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- CREA UN'IMMAGINE (H) -->
+<dialog id="dlg-image" class="sheet" aria-labelledby="img-heading">
+  <div class="sheet-inner">
+    <h2 id="img-heading">🎨 Crea un'immagine</h2>
+    <p class="muted">Descrivi in parole semplici l'immagine che vuoi vedere.</p>
+    <div class="chips" style="margin-bottom:10px">
+      <button type="button" class="chip img-chip">Un biglietto di auguri di compleanno elegante con fiori ad acquerello</button>
+      <button type="button" class="chip img-chip">Una colazione italiana su un balcone vista mare al mattino</button>
+      <button type="button" class="chip img-chip">Un gatto rosso che dorme su una pila di libri antichi</button>
+    </div>
+    <form id="img-form" class="dl-form">
+      <input type="text" id="img-prompt" placeholder="Descrivi la tua immagine…" maxlength="1000" required />
+      <button type="submit" id="img-submit" class="btn btn-primary">Crea immagine</button>
+      <p id="img-msg" class="muted" role="status"></p>
+    </form>
+    <button type="button" class="link-btn" data-close="dlg-image">Chiudi</button>
+  </div>
+</dialog>
+
+<!-- GUARDA CON ME DAL VIVO (G) -->
+<div id="live-view" class="camera-view" hidden role="dialog" aria-modal="true" aria-label="Guarda con me dal vivo">
+  <div class="camera-top">
+    <h2 class="camera-title">Guarda con me <span class="live-badge">DAL VIVO</span></h2>
+    <button type="button" class="camera-close" id="live-close">Chiudi</button>
+  </div>
+  <div class="camera-stage">
+    <video id="live-video" playsinline muted autoplay></video>
+  </div>
+  <div class="camera-controls">
+    <div id="live-reply" class="live-reply" hidden></div>
+    <p id="live-status" class="camera-status" role="status" aria-live="polite"></p>
+    <div class="camera-ask-actions">
+      <button type="button" class="camera-btn-voice" id="live-ask-btn">🎤 Chiedi a voce</button>
+      <button type="button" class="camera-btn-primary" id="live-look-btn">👁 Cosa vedi?</button>
+    </div>
+  </div>
+</div>
+
+<script src="/app/piani.js?v=0.1.32"></script>
+<script src="/app/strumenti.js?v=0.1.32"></script>
+<script src="/app/allegati.js?v=0.1.32"></script>
+  <script src="/app/conversazione.js?v=0.1.32"></script>
+<script src="/app/storico.js?v=0.1.32"></script>
 </body>
 </html>

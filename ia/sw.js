@@ -1,8 +1,8 @@
-/* Altravì si è spostata: il vecchio indirizzo /ia/ porta subito a /app/. */
+/* Altravì si è spostata: il vecchio indirizzo /ia/ porta subito a altravi.com. */
 function altraviNuovoIndirizzo(raw) {
   var u = new URL(raw, location.origin);
   var rest = u.pathname.replace(/^\/ia(?=\/|$)/, '');
-  var target = '/app/';
+  var target = '/';
   if (["/ia/allegati.css","/ia/allegati.js","/ia/conversazione.css","/ia/conversazione.js","/ia/ia.css","/ia/ia.js","/ia/icons/AltraV_AI_icona-16.png","/ia/icons/AltraV_AI_icona-180.png","/ia/icons/AltraV_AI_icona-192.png","/ia/icons/AltraV_AI_icona-32.png","/ia/icons/AltraV_AI_icona-512.png","/ia/icons/AltraV_AI_icona.png","/ia/icons/avatar-sfera-192.webp","/ia/icons/avatar-sfera-320.webp","/ia/icons/avatar-sfera-96.webp","/ia/icons/avatar-sfera.png","/ia/icons/favicon.ico","/ia/icons/icon-maskable-512.png","/ia/manifest.webmanifest","/ia/microfono.js","/ia/nuovo.css","/ia/piani.css","/ia/piani.js","/ia/pwa.css","/ia/pwa.js","/ia/registrazione.js","/ia/storico.js","/ia/strumenti.css","/ia/strumenti.js","/ia/voce.js"].indexOf('/ia' + rest) >= 0) target = '/app' + rest;
   return location.origin + target + u.search + u.hash;
 }

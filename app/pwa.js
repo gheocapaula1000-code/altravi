@@ -16,9 +16,11 @@
     });
   }
   if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistration) {
-    navigator.serviceWorker.getRegistration('/ia/').then(function (reg) {
-      if (reg && reg.scope === location.origin + '/ia/') reg.update().catch(function () {});
-    }).catch(function () {});
+    ['/ia/', '/app/'].forEach(function (oldScope) {
+      navigator.serviceWorker.getRegistration(oldScope).then(function (reg) {
+        if (reg && reg.scope === location.origin + oldScope) reg.update().catch(function () {});
+      }).catch(function () {});
+    });
   }
 
   window.addEventListener('beforeinstallprompt', function (e) {
@@ -51,14 +53,14 @@
   if ('serviceWorker' in navigator) {
     function ownController() {
       var c = navigator.serviceWorker.controller;
-      return !!c && new URL(c.scriptURL).pathname === '/app/sw.js';
+      return !!c && new URL(c.scriptURL).pathname === '/sw.js';
     }
     var hadController = ownController();
     navigator.serviceWorker.addEventListener('controllerchange', function () {
       if (hadController && !window.__altraviIaReload) { window.__altraviIaReload = true; location.reload(); }
     });
     var registerWorker = function () {
-      navigator.serviceWorker.register('/app/sw.js', { scope: '/app/', updateViaCache: 'none' }).then(function (reg) {
+      navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).then(function (reg) {
         swRegistration = reg;
         function checkWaiting() {
           if (reg.waiting && ownController()) { waitingWorker = reg.waiting; $('upd').hidden = false; }
@@ -92,7 +94,7 @@
       return;
     }
     if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistration) {
-      navigator.serviceWorker.getRegistration('/app/').then(function (reg) {
+      navigator.serviceWorker.getRegistration('/').then(function (reg) {
         if (reg && reg.waiting) { try { reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {} }
         setTimeout(function () { location.reload(); }, 800);
       }, function () { location.reload(); });

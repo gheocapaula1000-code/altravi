@@ -1,0 +1,522 @@
+/* Altravì — Stile Stellare High-Tech (v0.1.32)
+   Sfondo cielo notturno profondo blu/viola, stelle leggere in puro CSS,
+   bagliori morbidi, glassmorphism elegante, simbolo Altravì luminoso,
+   massima leggibilità e prestazioni veloci su telefono. */
+
+:root {
+  --st-bg-0: #050614;
+  --st-bg-1: #0c0a24;
+  --st-bg-2: #170e38;
+  --st-bg-3: #0a1430;
+  --st-glass: rgba(16, 17, 42, 0.76);
+  --st-glass-strong: rgba(14, 16, 38, 0.90);
+  --st-glass-hover: rgba(28, 26, 68, 0.86);
+  --st-border: rgba(167, 139, 250, 0.24);
+  --st-border-bright: rgba(196, 181, 253, 0.45);
+  --st-ink: #f8fafc;
+  --st-ink-soft: #cbd5e1;
+  --st-ink-muted: #94a3b8;
+  --st-violet: #a78bfa;
+  --st-cyan: #38bdf8;
+  --st-accent: linear-gradient(135deg, #6d28d9 0%, #4f46e5 52%, #0284c7 100%);
+  --st-glow: 0 0 28px rgba(139, 92, 246, 0.35), 0 0 56px rgba(56, 189, 248, 0.16);
+}
+
+html {
+  background-color: var(--st-bg-0);
+  color-scheme: dark;
+}
+
+body {
+  background:
+    radial-gradient(900px 520px at 14% -8%, rgba(124, 58, 237, 0.32), transparent 62%),
+    radial-gradient(760px 480px at 88% 8%, rgba(56, 189, 248, 0.20), transparent 60%),
+    radial-gradient(700px 500px at 50% 105%, rgba(99, 102, 241, 0.24), transparent 65%),
+    linear-gradient(165deg, var(--st-bg-0) 0%, var(--st-bg-1) 36%, var(--st-bg-2) 70%, var(--st-bg-3) 100%);
+  background-attachment: fixed;
+  color: var(--st-ink);
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Cielo stellato leggero in puro CSS */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+body::before {
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(255, 255, 255, 0.82), transparent),
+    radial-gradient(1px 1px at 26% 42%, rgba(224, 231, 255, 0.65), transparent),
+    radial-gradient(1.5px 1.5px at 41% 14%, rgba(196, 181, 253, 0.78), transparent),
+    radial-gradient(1px 1px at 58% 28%, rgba(255, 255, 255, 0.70), transparent),
+    radial-gradient(1.8px 1.8px at 73% 19%, rgba(125, 211, 252, 0.80), transparent),
+    radial-gradient(1px 1px at 87% 36%, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(1.4px 1.4px at 18% 68%, rgba(196, 181, 253, 0.60), transparent),
+    radial-gradient(1px 1px at 34% 81%, rgba(255, 255, 255, 0.55), transparent),
+    radial-gradient(1.5px 1.5px at 66% 74%, rgba(125, 211, 252, 0.65), transparent),
+    radial-gradient(1.2px 1.2px at 82% 86%, rgba(255, 255, 255, 0.70), transparent),
+    radial-gradient(1px 1px at 93% 62%, rgba(196, 181, 253, 0.60), transparent),
+    radial-gradient(1.3px 1.3px at 6% 48%, rgba(255, 255, 255, 0.58), transparent);
+  opacity: 0.72;
+  animation: stTwinkle 7s ease-in-out infinite alternate;
+}
+
+body::after {
+  background-image:
+    radial-gradient(1px 1px at 22% 11%, rgba(255, 255, 255, 0.55), transparent),
+    radial-gradient(1.2px 1.2px at 49% 52%, rgba(167, 139, 250, 0.55), transparent),
+    radial-gradient(1px 1px at 78% 49%, rgba(186, 230, 253, 0.55), transparent),
+    radial-gradient(1.5px 1.5px at 91% 12%, rgba(255, 255, 255, 0.70), transparent),
+    radial-gradient(1px 1px at 44% 91%, rgba(255, 255, 255, 0.50), transparent),
+    radial-gradient(1.2px 1.2px at 11% 92%, rgba(125, 211, 252, 0.55), transparent);
+  opacity: 0.55;
+  animation: stTwinkle 11s ease-in-out 2s infinite alternate;
+}
+
+@keyframes stTwinkle {
+  0% { opacity: 0.45; }
+  100% { opacity: 0.85; }
+}
+
+@keyframes stOrbPulse {
+  0%, 100% {
+    box-shadow: 0 0 24px rgba(139, 92, 246, 0.55), 0 0 56px rgba(56, 189, 248, 0.28), inset 0 0 18px rgba(255, 255, 255, 0.16);
+  }
+  50% {
+    box-shadow: 0 0 34px rgba(167, 139, 250, 0.78), 0 0 74px rgba(56, 189, 248, 0.40), inset 0 0 22px rgba(255, 255, 255, 0.24);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after,
+  .welcome-avatar,
+  .brand .avatar {
+    animation: none !important;
+  }
+}
+
+/* Porta tutto il contenuto sopra lo sfondo stellato */
+header.top,
+nav.all-apps,
+main#contenuto,
+.quick-bar,
+.attach-strip,
+.mic-status,
+form#composer,
+footer.foot,
+.banner,
+.voice-blocked,
+#ptr {
+  position: relative;
+  z-index: 2;
+}
+
+/* Header vetro cosmico */
+header.top {
+  background: rgba(8, 9, 28, 0.78) !important;
+  backdrop-filter: saturate(1.5) blur(16px);
+  -webkit-backdrop-filter: saturate(1.5) blur(16px);
+  border-bottom: 1px solid var(--st-border) !important;
+  color: var(--st-ink);
+}
+
+.brand {
+  color: var(--st-ink) !important;
+  text-shadow: 0 0 18px rgba(167, 139, 250, 0.45);
+}
+
+.brand .avatar {
+  border-radius: 50%;
+  box-shadow: 0 0 14px rgba(139, 92, 246, 0.6), 0 0 28px rgba(56, 189, 248, 0.25);
+}
+
+.btn-menu {
+  color: var(--st-ink) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(167, 139, 250, 0.22) !important;
+}
+.btn-menu:hover {
+  background: rgba(139, 92, 246, 0.22) !important;
+}
+
+.btn-small,
+.btn-plan {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: var(--st-ink) !important;
+  border: 1px solid var(--st-border) !important;
+  backdrop-filter: blur(10px);
+}
+.btn-small:hover,
+.btn-plan:hover {
+  background: rgba(139, 92, 246, 0.24) !important;
+  border-color: var(--st-border-bright) !important;
+}
+
+/* Barra discreta verso archivio app */
+nav.all-apps {
+  background: rgba(10, 11, 32, 0.55) !important;
+  border-bottom: 1px solid rgba(167, 139, 250, 0.14) !important;
+}
+nav.all-apps a {
+  color: #c4b5fd !important;
+}
+nav.all-apps a:hover {
+  color: #7dd3fc !important;
+}
+
+/* Banner aggiornamento */
+.banner-upd {
+  background: linear-gradient(90deg, #4c1d95, #1e3a8a) !important;
+  color: #fff !important;
+  border-bottom: 1px solid rgba(196, 181, 253, 0.35);
+}
+
+/* Schermata di benvenuto stellare */
+.intro {
+  background: linear-gradient(160deg, rgba(24, 19, 58, 0.72), rgba(13, 18, 44, 0.78)) !important;
+  border: 1px solid var(--st-border) !important;
+  border-radius: 26px !important;
+  padding: 26px 20px 22px !important;
+  margin-top: 10px !important;
+  box-shadow: 0 18px 46px rgba(3, 5, 18, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.welcome-avatar {
+  width: 112px;
+  height: 112px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  background: radial-gradient(circle, rgba(167, 139, 250, 0.38) 0%, rgba(56, 189, 248, 0.16) 60%, transparent 100%);
+  box-shadow: 0 0 28px rgba(139, 92, 246, 0.58), 0 0 60px rgba(56, 189, 248, 0.30);
+  animation: stOrbPulse 5.5s ease-in-out infinite;
+}
+
+.welcome-avatar img.avatar {
+  border-radius: 50%;
+  display: block;
+}
+
+.intro h1 {
+  color: #ffffff !important;
+  text-shadow: 0 2px 24px rgba(139, 92, 246, 0.45);
+  letter-spacing: -0.02em;
+}
+
+.intro .slogan {
+  color: #e9d5ff !important;
+}
+.intro .slogan span {
+  background: linear-gradient(90deg, #e9d5ff 0%, #c4b5fd 50%, #7dd3fc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 700;
+}
+
+.intro .lead {
+  color: var(--st-ink-soft) !important;
+}
+
+.intro .ai-badge {
+  background: rgba(15, 23, 42, 0.62) !important;
+  border: 1px solid rgba(148, 163, 184, 0.25) !important;
+  color: #cbd5e1 !important;
+}
+
+/* Controlli voce */
+.voice-controls {
+  color: var(--st-ink-soft);
+}
+.voice-native {
+  color: var(--st-ink-soft) !important;
+}
+.voice-status {
+  color: #7dd3fc !important;
+}
+
+/* Card installazione / avviso spostamento */
+.card,
+.install.card {
+  background: var(--st-glass) !important;
+  border: 1px solid var(--st-border) !important;
+  color: var(--st-ink) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 32px rgba(3, 5, 18, 0.45);
+}
+.card .muted,
+.install .muted,
+.muted {
+  color: var(--st-ink-soft) !important;
+}
+
+/* Pulsanti azioni rapide e Speciale Italia (glassmorphism) */
+.tool-btn {
+  background: var(--st-glass) !important;
+  border: 1px solid var(--st-border) !important;
+  color: var(--st-ink) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px rgba(4, 6, 20, 0.36);
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.tool-btn:hover {
+  background: var(--st-glass-hover) !important;
+  border-color: var(--st-border-bright) !important;
+  box-shadow: 0 10px 28px rgba(79, 70, 229, 0.28);
+  transform: translateY(-1px);
+}
+
+.tool-btn.active {
+  background: linear-gradient(135deg, rgba(109, 40, 217, 0.52), rgba(14, 116, 144, 0.45)) !important;
+  border-color: #7dd3fc !important;
+  box-shadow: 0 0 0 2px rgba(125, 211, 252, 0.35), 0 12px 30px rgba(79, 70, 229, 0.38) !important;
+}
+
+.tool-btn .t-name {
+  color: #ffffff !important;
+}
+.tool-btn .t-sub {
+  color: #cbd5e1 !important;
+}
+
+/* Sezione Speciale Italia */
+.tools-bonus {
+  background: linear-gradient(155deg, rgba(30, 21, 68, 0.78), rgba(13, 20, 48, 0.84)) !important;
+  border: 1px solid rgba(167, 139, 250, 0.34) !important;
+  border-radius: 24px !important;
+  padding: 20px 16px !important;
+  box-shadow: 0 16px 40px rgba(3, 5, 18, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.tools-bonus-badge {
+  background: linear-gradient(90deg, rgba(124, 58, 237, 0.45), rgba(14, 165, 233, 0.35)) !important;
+  border: 1px solid rgba(196, 181, 253, 0.45) !important;
+  color: #f5f3ff !important;
+}
+
+.tools-bonus-title {
+  color: #ffffff !important;
+}
+
+.tools-bonus-sub {
+  color: var(--st-ink-soft) !important;
+}
+
+.tool-banner {
+  background: linear-gradient(90deg, rgba(88, 28, 135, 0.88), rgba(30, 58, 138, 0.88)) !important;
+  border: 1px solid rgba(125, 211, 252, 0.45) !important;
+  color: #f8fafc !important;
+  backdrop-filter: blur(12px);
+}
+.tool-banner-close {
+  color: #ffffff !important;
+}
+
+/* Esempi / chip */
+.examples-title {
+  color: var(--st-ink-soft) !important;
+}
+.chip {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid var(--st-border) !important;
+  color: #e2e8f0 !important;
+  backdrop-filter: blur(10px);
+}
+.chip:hover {
+  background: rgba(124, 58, 237, 0.28) !important;
+  border-color: var(--st-border-bright) !important;
+  color: #ffffff !important;
+}
+
+/* Area Chat: card leggibilissime sopra lo sfondo stellato */
+.msg-user,
+.bubble-user,
+.msg.user .bubble,
+.chat .msg.me .bubble {
+  background: var(--st-accent) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(196, 181, 253, 0.35) !important;
+  box-shadow: 0 8px 24px rgba(79, 70, 229, 0.32);
+}
+
+.msg-ai,
+.bubble-ai,
+.msg.ai .bubble,
+.chat .msg.bot .bubble,
+.chat .bubble {
+  background: var(--st-glass-strong) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(167, 139, 250, 0.28) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 32px rgba(2, 4, 16, 0.52);
+}
+
+.chat .msg.me .bubble {
+  background: var(--st-accent) !important;
+  color: #ffffff !important;
+}
+
+.chat a {
+  color: #7dd3fc !important;
+}
+.chat code,
+.chat pre {
+  background: rgba(2, 6, 23, 0.72) !important;
+  color: #e2e8f0 !important;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+}
+.chat .meta,
+.chat .msg-meta,
+.chat .sources,
+.chat .trust {
+  color: #cbd5e1 !important;
+}
+
+/* Quick bar + Composer dock */
+.btn-camera-main {
+  background: linear-gradient(135deg, rgba(109, 40, 217, 0.85), rgba(37, 99, 235, 0.82)) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(196, 181, 253, 0.42) !important;
+  box-shadow: 0 8px 24px rgba(79, 70, 229, 0.35);
+}
+
+/* === EFFETTO WOW HIGH-TECH (GPU-composited, leggero su iPhone) === */
+@keyframes stOrbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes stOrbitReverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+@keyframes stFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes stFadeUp {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes stShimmer {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+.intro {
+  position: relative;
+  overflow: hidden;
+  animation: stFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Riga di luce olografica superiore sulla card di benvenuto */
+.intro::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, rgba(167, 139, 250, 0.85), rgba(56, 189, 248, 0.9), transparent);
+  pointer-events: none;
+}
+
+/* Griglia futuristica leggerissima sfumata sullo sfondo della card hero */
+.intro::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(167, 139, 250, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.045) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 25%, #000 10%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 25%, #000 10%, transparent 80%);
+  pointer-events: none;
+  z-index: 0;
+}
+.intro > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Simbolo Altravì luminoso con doppio anello orbitale animato */
+.welcome-avatar {
+  position: relative;
+  width: 122px;
+  height: 122px;
+  animation: stFloat 5.5s ease-in-out infinite, stOrbPulse 5.5s ease-in-out infinite;
+}
+.welcome-avatar::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  padding: 2px;
+  background: conic-gradient(from 0deg, rgba(167, 139, 250, 0.95), rgba(56, 189, 248, 0.9), transparent 45%, rgba(232, 121, 249, 0.85) 75%, rgba(167, 139, 250, 0.95));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: stOrbitSpin 12s linear infinite;
+  pointer-events: none;
+}
+.welcome-avatar::after {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  border: 1px dashed rgba(125, 211, 252, 0.32);
+  animation: stOrbitReverse 24s linear infinite;
+  pointer-events: none;
+}
+
+.intro .slogan span {
+  background-size: 200% auto;
+  animation: stShimmer 8s linear infinite;
+}
+
+/* Ingresso progressivo elegante delle sezioni */
+#tools-general { animation: stFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both; }
+#examples { animation: stFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both; }
+#tools-section { animation: stFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both; }
+
+/* Riga di luce anche sulla sezione Speciale Italia */
+.tools-bonus {
+  position: relative;
+  overflow: hidden;
+}
+.tools-bonus::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16%;
+  right: 16%;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, rgba(196, 181, 253, 0.75), rgba(56, 189, 248, 0.85), transparent);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro, #tools-general, #examples, #tools-section,
+  .welcome-avatar, .welcome-avatar::before, .welcome-avatar::after,
+  .intro .slogan span {
+    animation: none !important;
+  }
+}
