@@ -69,3 +69,112 @@ html.talk-open .voice-blocked{z-index:95}
 .talk-diag summary{cursor:pointer;list-style:none;text-decoration:underline;text-underline-offset:3px}
 .talk-diag summary::-webkit-details-marker{display:none}
 .talk-diag code{display:block;margin-top:6px;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.06);font-size:11px;line-height:1.35;word-break:break-word;user-select:all}
+
+/* 0.1.31 — «Parla con Altravì»: schermo pulito, senza trascrizione, cielo stellato e sfera luminosa (richiesta di Max, 31/12/2026) */
+.talk-heard,.talk-log{display:none!important}
+.talk-view{--lvl:0;background:#050614;color:#f8fafc;overflow:hidden;isolation:isolate}
+.talk-sky{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:
+  radial-gradient(900px 520px at 14% -8%,rgba(124,58,237,.32),transparent 62%),
+  radial-gradient(760px 480px at 88% 8%,rgba(56,189,248,.20),transparent 60%),
+  radial-gradient(700px 500px at 50% 105%,rgba(99,102,241,.24),transparent 65%),
+  radial-gradient(ellipse 80% 55% at 50% 42%,rgba(240,181,223,.10),transparent 65%),
+  linear-gradient(165deg,#050614 0%,#0c0a24 36%,#170e38 70%,#0a1430 100%)}
+.talk-stars{position:absolute;inset:-20%;background-repeat:repeat;will-change:transform,opacity}
+.talk-stars-a{background-image:
+  radial-gradient(1.2px 1.2px at 12% 18%,rgba(255,245,237,.95),transparent 60%),
+  radial-gradient(1px 1px at 28% 72%,rgba(255,255,255,.8),transparent 60%),
+  radial-gradient(1.4px 1.4px at 46% 30%,rgba(240,181,223,.9),transparent 60%),
+  radial-gradient(1px 1px at 64% 84%,rgba(255,255,255,.75),transparent 60%),
+  radial-gradient(1.2px 1.2px at 82% 22%,rgba(255,245,237,.9),transparent 60%),
+  radial-gradient(1px 1px at 90% 60%,rgba(200,210,255,.8),transparent 60%),
+  radial-gradient(1px 1px at 8% 52%,rgba(255,255,255,.7),transparent 60%),
+  radial-gradient(1.3px 1.3px at 36% 8%,rgba(255,245,237,.85),transparent 60%),
+  radial-gradient(1px 1px at 72% 48%,rgba(255,255,255,.65),transparent 60%),
+  radial-gradient(1px 1px at 54% 64%,rgba(240,181,223,.75),transparent 60%);
+  background-size:340px 340px;animation:talk-twinkle 5.5s ease-in-out infinite}
+.talk-stars-b{background-image:
+  radial-gradient(1.8px 1.8px at 20% 40%,rgba(255,245,237,.95),transparent 60%),
+  radial-gradient(1.6px 1.6px at 70% 15%,rgba(214,190,255,.9),transparent 60%),
+  radial-gradient(2px 2px at 85% 78%,rgba(255,225,188,.9),transparent 60%),
+  radial-gradient(1.5px 1.5px at 40% 90%,rgba(255,255,255,.85),transparent 60%),
+  radial-gradient(1.6px 1.6px at 6% 80%,rgba(240,181,223,.85),transparent 60%);
+  background-size:520px 520px;animation:talk-twinkle 7.5s ease-in-out infinite reverse,talk-drift 120s linear infinite}
+.talk-nebula{position:absolute;left:50%;top:44%;width:140vmax;height:140vmax;margin:-70vmax 0 0 -70vmax;border-radius:50%;
+  background:conic-gradient(from 0deg,transparent 0deg,rgba(166,112,224,.10) 60deg,transparent 130deg,rgba(90,120,230,.10) 210deg,transparent 280deg,rgba(240,181,223,.08) 330deg,transparent 360deg);
+  animation:talk-spin 90s linear infinite;will-change:transform}
+@keyframes talk-twinkle{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes talk-drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-120px,-80px,0)}}
+@keyframes talk-spin{to{transform:rotate(360deg)}}
+
+.talk-head{position:relative;z-index:1}
+.talk-title{color:#f8fafc;letter-spacing:.02em;text-shadow:0 0 18px rgba(240,181,223,.45)}
+.talk-exit-top{border:1px solid rgba(167,139,250,.28);background:rgba(16,17,42,.6);color:#f8fafc;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.talk-stage{position:relative;z-index:1;gap:22px}
+
+.talk-avatar{width:min(78vw,340px);height:min(78vw,340px)}
+.talk-face{width:62%;height:62%;background:transparent;box-shadow:none;overflow:visible;transition:none}
+.talk-face-svg{background:transparent;box-shadow:none;overflow:visible}
+.talk-halo{position:absolute;inset:8%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(240,181,223,.55) 0%,rgba(166,112,224,.38) 38%,rgba(90,100,220,.16) 60%,transparent 72%);
+  transform:scale(calc(1 + var(--lvl) * .18));opacity:calc(.75 + var(--lvl) * .25);will-change:transform,opacity}
+.talk-level{position:absolute;inset:14%;border-radius:50%;pointer-events:none;border:1.5px solid rgba(255,225,188,.55);
+  box-shadow:0 0 24px rgba(240,181,223,.45),inset 0 0 24px rgba(166,112,224,.35);
+  transform:scale(calc(.92 + var(--lvl) * .22));opacity:calc(.35 + var(--lvl) * .6);will-change:transform,opacity}
+.talk-orbit{position:absolute;border-radius:50%;pointer-events:none;will-change:transform}
+.talk-orbit-a{inset:2%;border:1.5px solid transparent;border-top-color:rgba(240,181,223,.9);border-right-color:rgba(166,112,224,.45);border-bottom-color:rgba(255,225,188,.25);
+  box-shadow:0 0 18px rgba(240,181,223,.25);animation:talk-spin 14s linear infinite}
+.talk-orbit-b{inset:9%;border:1px solid transparent;border-bottom-color:rgba(150,180,255,.75);border-left-color:rgba(166,112,224,.4);
+  animation:talk-spin 22s linear infinite reverse}
+.talk-orbit-a::after,.talk-orbit-b::after{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:#fff5ed;box-shadow:0 0 12px 3px rgba(240,181,223,.9)}
+.talk-orbit-a::after{top:14%;right:14%}
+.talk-orbit-b::after{bottom:8%;left:22%;width:6px;height:6px;background:#ffe1bc}
+.talk-particles{position:absolute;inset:0;pointer-events:none;animation:talk-spin 40s linear infinite;will-change:transform}
+.talk-particles i{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#f0b5df;box-shadow:0 0 10px 2px rgba(240,181,223,.8);opacity:.8}
+.talk-particles i:nth-child(1){transform:rotate(0deg) translateX(min(36vw,158px))}
+.talk-particles i:nth-child(2){transform:rotate(30deg) translateX(min(31vw,136px));background:#ffe1bc}
+.talk-particles i:nth-child(3){transform:rotate(60deg) translateX(min(37vw,164px));width:3px;height:3px}
+.talk-particles i:nth-child(4){transform:rotate(90deg) translateX(min(33vw,146px));background:#c9d4ff}
+.talk-particles i:nth-child(5){transform:rotate(120deg) translateX(min(36vw,160px))}
+.talk-particles i:nth-child(6){transform:rotate(150deg) translateX(min(30vw,132px));width:3px;height:3px;background:#ffe1bc}
+.talk-particles i:nth-child(7){transform:rotate(180deg) translateX(min(37vw,162px))}
+.talk-particles i:nth-child(8){transform:rotate(210deg) translateX(min(32vw,142px));background:#c9d4ff}
+.talk-particles i:nth-child(9){transform:rotate(240deg) translateX(min(35vw,156px));width:3px;height:3px}
+.talk-particles i:nth-child(10){transform:rotate(270deg) translateX(min(31vw,138px));background:#ffe1bc}
+.talk-particles i:nth-child(11){transform:rotate(300deg) translateX(min(37vw,163px))}
+.talk-particles i:nth-child(12){transform:rotate(330deg) translateX(min(33vw,148px));width:3px;height:3px;background:#c9d4ff}
+
+/* Stati */
+.talk-avatar[data-phase="listening"] .talk-ring,.talk-avatar[data-phase="speaking"] .talk-ring{animation:none;opacity:0}
+.talk-avatar[data-phase="listening"] .talk-face-svg .avatar,
+.talk-avatar[data-phase="speaking"] .talk-face-svg .avatar,
+.talk-avatar[data-phase="thinking"] .talk-face-svg .avatar{animation:none}
+.talk-avatar[data-phase="listening"] .talk-face{animation:talk-breathe 4.2s ease-in-out infinite;transform:scale(calc(1 + var(--lvl) * .06))}
+.talk-avatar[data-phase="listening"] .talk-halo{animation:talk-breathe-halo 4.2s ease-in-out infinite}
+.talk-avatar[data-phase="speaking"] .talk-face{animation:none;transform:scale(calc(1.02 + var(--lvl) * .12))}
+.talk-avatar[data-phase="speaking"] .talk-orbit-a{animation-duration:7s}
+.talk-avatar[data-phase="speaking"] .talk-orbit-b{animation-duration:11s}
+.talk-avatar[data-phase="speaking"] .talk-particles{animation-duration:18s}
+.talk-avatar[data-phase="thinking"] .talk-face{animation:none}
+.talk-avatar[data-phase="thinking"] .talk-halo{animation:talk-shimmer 1.8s ease-in-out infinite}
+.talk-avatar[data-phase="thinking"] .talk-orbit-a{animation-duration:4s}
+.talk-avatar[data-phase="thinking"] .talk-orbit-b{animation-duration:6s}
+.talk-avatar[data-phase="thinking"] .talk-level{border-style:dashed}
+.talk-avatar[data-phase="muted"] .talk-face,.talk-avatar[data-phase="problem"] .talk-face{filter:grayscale(.6);opacity:.7}
+@keyframes talk-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes talk-breathe-halo{0%,100%{opacity:.65}50%{opacity:.95}}
+@keyframes talk-shimmer{0%,100%{opacity:.55;transform:scale(.98)}50%{opacity:1;transform:scale(1.06)}}
+
+.talk-state{color:#f8fafc;font-size:1.35em;font-weight:700;letter-spacing:.01em;text-shadow:0 0 16px rgba(240,181,223,.5);min-height:1.6em}
+.talk-actions{position:relative;z-index:1}
+.talk-btn{border:1px solid rgba(167,139,250,.28);background:rgba(16,17,42,.6);color:#f8fafc;-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 8px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.14)}
+.talk-btn.talk-exit{background:linear-gradient(135deg,rgba(109,40,217,.72),rgba(79,70,229,.66) 52%,rgba(2,132,199,.62));border-color:rgba(196,181,253,.5);color:#f8fafc;box-shadow:0 8px 30px rgba(120,60,180,.35),inset 0 1px 0 rgba(255,255,255,.22)}
+.talk-btn.is-muted{background:rgba(180,60,90,.35);color:#ffd6df;border-color:rgba(255,176,189,.5)}
+.talk-done,.talk-resume{background:linear-gradient(135deg,rgba(109,40,217,.75),rgba(79,70,229,.7) 52%,rgba(2,132,199,.65));border:1px solid rgba(196,181,253,.5);color:#f8fafc;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.talk-diag{color:#cbd5e1}
+.talk-diag code{background:rgba(255,255,255,.08)}
+
+@media (max-height:680px){.talk-avatar{width:min(64vw,270px);height:min(64vw,270px)}.talk-stage{gap:14px}}
+@media (prefers-reduced-motion:reduce){
+  .talk-stars,.talk-nebula,.talk-orbit,.talk-particles,.talk-avatar .talk-face,.talk-avatar .talk-halo{animation:none!important}
+  .talk-halo,.talk-level,.talk-avatar[data-phase] .talk-face{transform:none!important}
+}

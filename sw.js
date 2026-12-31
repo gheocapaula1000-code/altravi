@@ -1,34 +1,34 @@
-/* Altravì — Service Worker principale (root /), v0.1.32 */
-var VERSION = '0.1.32';
+/* Altravì — Service Worker principale (root /), v0.1.33 */
+var VERSION = '0.1.33';
 var CACHE = 'altravi-root-v' + VERSION;
 var SHELL = [
   "/",
   "/manifest.webmanifest",
-  "/app/ia.css?v=0.1.32",
-  "/app/pwa.css?v=0.1.32",
-  "/app/nuovo.css?v=0.1.32",
-  "/app/conversazione.css?v=0.1.32",
-  "/app/allegati.css?v=0.1.32",
-  "/app/piani.css?v=0.1.32",
-  "/app/strumenti.css?v=0.1.32",
-  "/app/stellare.css?v=0.1.32",
-  "/app/pwa.js?v=0.1.32",
-  "/app/voce.js?v=0.1.32",
-  "/app/registrazione.js?v=0.1.32",
-  "/app/microfono.js?v=0.1.32",
-  "/app/ia.js?v=0.1.32",
-  "/app/piani.js?v=0.1.32",
-  "/app/strumenti.js?v=0.1.32",
-  "/app/allegati.js?v=0.1.32",
-  "/app/conversazione.js?v=0.1.32",
-  "/app/storico.js?v=0.1.32",
-  "/app/icons/AltraV_AI_icona-180.png?v=0.1.32",
-  "/app/icons/AltraV_AI_icona-192.png?v=0.1.32",
-  "/app/icons/AltraV_AI_icona-512.png?v=0.1.32",
-  "/app/icons/icon-maskable-512.png?v=0.1.32",
-  "/app/icons/avatar-sfera-96.webp?v=0.1.32",
-  "/app/icons/avatar-sfera-192.webp?v=0.1.32",
-  "/app/icons/avatar-sfera-320.webp?v=0.1.32"
+  "/app/ia.css?v=0.1.33",
+  "/app/pwa.css?v=0.1.33",
+  "/app/nuovo.css?v=0.1.33",
+  "/app/conversazione.css?v=0.1.33",
+  "/app/allegati.css?v=0.1.33",
+  "/app/piani.css?v=0.1.33",
+  "/app/strumenti.css?v=0.1.33",
+  "/app/stellare.css?v=0.1.33",
+  "/app/pwa.js?v=0.1.33",
+  "/app/voce.js?v=0.1.33",
+  "/app/registrazione.js?v=0.1.33",
+  "/app/microfono.js?v=0.1.33",
+  "/app/ia.js?v=0.1.33",
+  "/app/piani.js?v=0.1.33",
+  "/app/strumenti.js?v=0.1.33",
+  "/app/allegati.js?v=0.1.33",
+  "/app/conversazione.js?v=0.1.33",
+  "/app/storico.js?v=0.1.33",
+  "/app/icons/AltraV_AI_icona-180.png?v=0.1.33",
+  "/app/icons/AltraV_AI_icona-192.png?v=0.1.33",
+  "/app/icons/AltraV_AI_icona-512.png?v=0.1.33",
+  "/app/icons/icon-maskable-512.png?v=0.1.33",
+  "/app/icons/avatar-sfera-96.webp?v=0.1.33",
+  "/app/icons/avatar-sfera-192.webp?v=0.1.33",
+  "/app/icons/avatar-sfera-320.webp?v=0.1.33"
 ];
 
 self.addEventListener('install', function (e) {

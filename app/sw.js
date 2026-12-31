@@ -1,4 +1,4 @@
-/* Altravì — Migrazione Service Worker /app/ -> root / (v0.1.32) */
+/* Altravì — Migrazione Service Worker /app/ -> root / (v0.1.33) */
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(

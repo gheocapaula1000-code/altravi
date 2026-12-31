@@ -70,7 +70,12 @@
 
   function clean(s) {
     return norm(String(s || '')
+      // «altravi.com» e i suoi percorsi si leggono «Altravì punto com», senza slash; il nome con l'accento finale.
+      .replace(/\[([^\]]+)\]\((?:https?:\/\/)?(?:www\.)?altrav[iì]\.(?:com|it)[^)]*\)/gi, '$1')
+      .replace(/(?:https?:\/\/)?(?:www\.)?altrav[iì]\s*(?:\.\s*|\s+punto\s+)(?:com|it)\b(?:\/[a-z0-9_-]+)*\/?/gi, 'Altravì punto com')
       .replace(/https?:\/\/\S+/gi, ' ')
+      .replace(/\b((?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:it|com|eu|org|net|app|io))\/[^\s]*/gi, '$1')
+      .replace(/\baltra[\s\-]?v[iì]\b/gi, 'Altravì')
       .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
       .replace(/^\s*(?:[-*•]|\d+[.)])\s+/gm, '')
       .replace(/[#*_~`>|]/g, ' ')

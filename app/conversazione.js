@@ -14,7 +14,7 @@
   var SILENCE_MS = 1300;
   var SILENCE_LONG_MS = 2400;
   var BARGE_MS = 380;
-  var APP_VERSION = '0.1.30';
+  var APP_VERSION = '0.1.33';
 
   /* ---------- Pulsante vicino alla barra di scrittura ---------- */
   var launch = document.createElement('button');
@@ -36,10 +36,14 @@
   view.innerHTML =
     '<div class="talk-head"><span id="talk-title" class="talk-title">Altravì</span>' +
     '<button type="button" class="talk-exit-top" id="talk-exit-top" aria-label="Esci dalla conversazione a voce">✕</button></div>' +
+    '<div class="talk-sky" aria-hidden="true"><span class="talk-stars talk-stars-a"></span><span class="talk-stars talk-stars-b"></span><span class="talk-nebula"></span></div>' +
     '<div class="talk-stage">' +
       '<div class="talk-avatar" id="talk-avatar" aria-hidden="true">' +
+        '<span class="talk-halo"></span><span class="talk-orbit talk-orbit-a"></span><span class="talk-orbit talk-orbit-b"></span>' +
+        '<span class="talk-particles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>' +
+        '<span class="talk-level" id="talk-level"></span>' +
         '<span class="talk-ring"></span><span class="talk-ring talk-ring2"></span>' +
-        '<span class="talk-face"><img src="/app/icons/avatar-sfera-320.webp?v=0.1.30" alt="" /></span>' +
+        '<span class="talk-face"><img src="/app/icons/avatar-sfera-320.webp?v=0.1.33" alt="" /></span>' +
       '</div>' +
       '<p class="talk-state" id="talk-state" role="status" aria-live="polite"></p>' +
       '<p class="talk-heard" id="talk-heard"></p>' +
@@ -172,6 +176,81 @@
     diagEl.hidden = true;
     diagEl.open = false;
   }
+  /* ---------- Sfera animata: respiro, rotazione, reazione alla voce (solo transform/opacity) ---------- */
+  var orbRAF = 0;
+  var orbLevel = 0;
+  var orbOutAnalysers = [];
+  var orbBuf = null;
+  var reduceMotion = false;
+  try { reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) {}
+  function orbOutputLevel() {
+    var best = 0;
+    for (var i = orbOutAnalysers.length - 1; i >= 0; i--) {
+      var a = orbOutAnalysers[i];
+      if (!a.node || a.until < Date.now()) { orbOutAnalysers.splice(i, 1); continue; }
+      try {
+        if (!orbBuf || orbBuf.length !== a.an.fftSize) orbBuf = new Uint8Array(a.an.fftSize);
+        a.an.getByteTimeDomainData(orbBuf);
+        var sum = 0;
+        for (var j = 0; j < orbBuf.length; j++) { var v = (orbBuf[j] - 128) / 128; sum += v * v; }
+        best = Math.max(best, Math.sqrt(sum / orbBuf.length));
+      } catch (_) {}
+    }
+    return best;
+  }
+  function orbFrame(now) {
+    orbRAF = 0;
+    if (!open) return;
+    var target = 0;
+    if (phase === 'speaking') {
+      var out = orbOutputLevel();
+      if (out > 0) target = Math.min(1, out * 4.2);
+      else {
+        // iPhone: l'audio passa dall'altoparlante della pagina, senza misura diretta. Onda morbida naturale.
+        var t = now / 1000;
+        target = 0.42 + 0.22 * Math.sin(t * 7.3) + 0.14 * Math.sin(t * 11.9 + 1.3) + 0.08 * Math.sin(t * 17.1 + 0.4);
+        target = Math.max(0.12, Math.min(1, target));
+      }
+    } else if (phase === 'listening' && !muted) {
+      try { target = Math.min(1, level() * 6); } catch (_) { target = 0; }
+    }
+    // Salita rapida, discesa morbida: movimento fluido, mai a scatti.
+    orbLevel += (target - orbLevel) * (target > orbLevel ? 0.28 : 0.08);
+    if (orbLevel < 0.002) orbLevel = 0;
+    view.style.setProperty('--lvl', orbLevel.toFixed(3));
+    orbRAF = requestAnimationFrame(orbFrame);
+  }
+  function startOrb() {
+    if (reduceMotion || orbRAF) return;
+    orbRAF = requestAnimationFrame(orbFrame);
+  }
+  function stopOrb() {
+    if (orbRAF) cancelAnimationFrame(orbRAF);
+    orbRAF = 0;
+    orbLevel = 0;
+    view.style.setProperty('--lvl', '0');
+  }
+  // Misura il volume dell'audio di Altravì quando passa da Web Audio (Android, computer).
+  (function hookOutputLevel() {
+    var P = window.AudioBufferSourceNode && window.AudioBufferSourceNode.prototype;
+    if (!P || P.__talkLevelHooked) return;
+    var start = P.start;
+    P.start = function () {
+      try {
+        var d = this.buffer ? this.buffer.duration : 0;
+        if (d > 0.08 && this.context && this.context.createAnalyser) {
+          var an = this.context.createAnalyser();
+          an.fftSize = 512;
+          this.connect(an);
+          orbOutAnalysers.push({ an: an, node: this, until: Date.now() + (d + 1) * 1000 });
+          if (orbOutAnalysers.length > 6) orbOutAnalysers.shift();
+        }
+      } catch (_) {}
+      return start.apply(this, arguments);
+    };
+    P.__talkLevelHooked = true;
+  })();
+
   function setPhase(p, text) {
     phase = p;
     view.setAttribute('data-phase', p);
@@ -625,7 +704,7 @@
         if (t) heardEl.textContent = t.length > 220 ? '…' + t.slice(-220) : t;
       }
       if (activeSources > 0 && phase !== 'speaking') {
-        setPhase('speaking', 'Altravì sta rispondendo… Puoi parlare per interromperla.');
+        setPhase('speaking', 'Sto parlando…');
         speakingSince = Date.now();
         startBargeWatch();
       }
@@ -750,6 +829,7 @@
     emptyRecordings = 0;
     updateMute();
     setPhase('listening', 'Accendo il microfono…');
+    startOrb();
     keepAwake();
     view.querySelector('#talk-exit').focus();
 
@@ -771,6 +851,7 @@
   function closeView() {
     if (!open) return;
     open = false;
+    stopOrb();
     turn++;
     stopRecognition();
     stopReserve();
