@@ -134,3 +134,11 @@ html body form#composer .send { order: 5 !important; }
 html body .privacy-mini { display: none !important; }
 
 html body .msg.bot .nota[hidden] { display: none !important; }
+
+/* --- Stabilità 0.1.40 --- */
+html body #piu-menu { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+html dialog, html .storico, html #talk-view, html .camera-view { overscroll-behavior: contain; }
+html.piu-aperto, html.piu-aperto body { overflow: hidden !important; }
+html body #piu-menu .piu-testa { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 6px 12px; }
+html body #piu-menu .piu-testa-titolo { font-size: 14px; font-weight: 700; color: #c4b5fd; }
+html body #piu-menu .piu-chiudi { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(167,139,250,.4); background: rgba(41,35,79,.9); color: #f5f3ff; font-size: 18px; cursor: pointer; }

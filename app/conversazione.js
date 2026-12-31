@@ -426,7 +426,7 @@
   var reserveCancel = false;
   var emptyRecordings = 0;
   function recorder() { return window.AltraviaRecorder && window.AltraviaRecorder.supported() ? window.AltraviaRecorder : null; }
-  function preferRecording() { return !!recorder() && (isIOS() || !SR); }
+  function preferRecording() { return !!recorder(); } /* 0.1.40: anche Android registra e trascrive, l'ascolto del browser restava fermo */
   function stopReserve() {
     reserveCancel = true;
     if (doneBtn) doneBtn.hidden = true;

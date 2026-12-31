@@ -60,6 +60,15 @@
   menu.hidden = true;
   menu.setAttribute('role', 'menu');
   menu.setAttribute('aria-label', 'Altre cose');
+  var testa = el('div', 'piu-testa');
+  testa.appendChild(el('span', 'piu-testa-titolo', 'Altre cose'));
+  var chiudi = el('button', 'piu-chiudi', '✕');
+  chiudi.type = 'button';
+  chiudi.id = 'piu-chiudi';
+  chiudi.setAttribute('aria-label', 'Chiudi');
+  chiudi.addEventListener('click', function (e) { e.stopPropagation(); chiudiMenu(true); });
+  testa.appendChild(chiudi);
+  menu.appendChild(testa);
   document.body.appendChild(menu);
 
   function voce(icon, nome, sotto, fn, cls) {
@@ -100,7 +109,7 @@
     e.stopPropagation();
     var aperto = menu.classList.toggle('mostra-italia');
     italia.setAttribute('aria-expanded', aperto ? 'true' : 'false');
-    if (aperto) sotto.scrollIntoView({ block: 'nearest' });
+    if (aperto) menu.scrollTop = 0;
   });
 
   function apriMenu(mostraItalia) {
@@ -351,4 +360,43 @@
   }
   var titoloMine = $('mine-title');
   if (titoloMine) titoloMine.textContent = 'Le mie cose';
+
+  /* ---------- Stabilita 0.1.40 ---------- */
+  var ZONE_PROTETTE = '#piu-menu, dialog, .camera-view, #talk-view, #storico, .storico, #composer, #attach-strip';
+  function dentroZona(t) { return !!(t && t.closest && t.closest(ZONE_PROTETTE)); }
+  document.addEventListener('touchstart', function (e) {
+    if (dentroZona(e.target) || !menu.hidden || document.querySelector('dialog[open]')) e.stopPropagation();
+  }, { capture: true, passive: true });
+
+  var giuFuori = false;
+  document.addEventListener('pointerdown', function (e) {
+    giuFuori = !menu.hidden && !menu.contains(e.target) && !(e.target.closest && e.target.closest('#btn-piu, #btn-speciale-italia, #storico'));
+  }, true);
+  document.addEventListener('click', function (e) {
+    if (menu.hidden) return;
+    if (menu.contains(e.target) || (e.target.closest && e.target.closest('#btn-piu, #btn-speciale-italia'))) return;
+    if (!giuFuori) e.stopImmediatePropagation();
+  }, true);
+  new MutationObserver(function () {
+    document.documentElement.classList.toggle('piu-aperto', !menu.hidden);
+  }).observe(menu, { attributes: true, attributeFilter: ['hidden'] });
+
+  // 4) Voce: se Altravì resta ferma troppo a lungo mentre capisce o pensa, lo dice invece di girare all'infinito.
+  (function () {
+    var stato = document.getElementById('talk-state');
+    var vista = document.getElementById('talk-view');
+    if (!stato || !vista) return;
+    var da = 0, testoPrima = '';
+    setInterval(function () {
+      if (vista.hidden) { da = 0; return; }
+      var t = stato.textContent || '';
+      var attesa = /Sto capendo|Sto pensando|Accendo il microfono/.test(t);
+      if (!attesa) { da = 0; testoPrima = t; return; }
+      if (t !== testoPrima || !da) { da = Date.now(); testoPrima = t; return; }
+      if (Date.now() - da > 30000) {
+        da = Date.now();
+        stato.textContent = 'Ci sta mettendo troppo. Tocca «Torna a scrivere» e riprova, oppure scrivi la domanda.';
+      }
+    }, 1000);
+  })();
 })();
