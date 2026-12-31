@@ -27,7 +27,7 @@
     return window.AltraviaRecorder && window.AltraviaRecorder.supported() ? window.AltraviaRecorder : null;
   }
   function preferRecorder() {
-    return !!getRecorder() && (isIOS() || !SR);
+    return !!getRecorder(); /* 0.1.41: anche Android registra e trascrive */
   }
   function setAudioSession(type) {
     try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (_) {}
