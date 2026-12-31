@@ -77,8 +77,7 @@
 
   function makeIcs(item) {
     var d = (item.due_date || new Date().toISOString().slice(0, 10)).replace(/-/g, '');
-    var summary = (item.title || 'Scadenza Altravì').replace(/[
-]/g, ' ');
+    var summary = (item.title || 'Scadenza Altravì').replace(/[\r\n]/g, ' ');
     var desc = ((item.sender ? 'Da: ' + item.sender + ' ' : '') + (item.amount ? 'Importo: ' + item.amount : '')).trim();
     var ics = [
       'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Altravi//Scadenze//IT',
