@@ -1,0 +1,347 @@
+/* Altravì 0.1.38 — rende la schermata semplice: una casella, il microfono, pochi suggerimenti.
+   Non tocca il funzionamento: usa i pulsanti già presenti nella pagina. */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var API = 'https://jpunnzgixcghuydstdlt.supabase.co/functions/v1/altravi-ia';
+  var form = $('composer'), input = $('msg'), chat = $('chat');
+  if (!form || !input || !chat) return;
+
+  function token() {
+    try {
+      var s = JSON.parse(localStorage.getItem('altravia_session') || 'null');
+      return (s && s.access_token) || '';
+    } catch (_) { return ''; }
+  }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function click(id) { var b = $(id); if (b) b.click(); }
+
+  /* ---------- Casella: «Chiedimi qualsiasi cosa» ---------- */
+  var BASE = 'Chiedimi qualsiasi cosa';
+  function placeholder() {
+    if (document.querySelector('.tool-btn.active[data-tool]')) return;
+    if (input.placeholder !== BASE) input.placeholder = BASE;
+  }
+  placeholder();
+  new MutationObserver(placeholder).observe(input, { attributes: true, attributeFilter: ['placeholder'] });
+  if (window.matchMedia) {
+    // barra.js accorcia il testo quando c'è uno strumento attivo: quando lo strumento si chiude torna il testo semplice.
+    document.addEventListener('click', function () { setTimeout(placeholder, 0); });
+  }
+
+  /* ---------- Saluto breve ---------- */
+  var lead = document.querySelector('#intro .lead');
+  if (lead) lead.hidden = true;
+
+  /* ---------- Suggerimenti: al massimo tre ---------- */
+  var chips = document.querySelectorAll('#examples .chip');
+  for (var i = 3; i < chips.length; i++) chips[i].hidden = true;
+  var exTitle = document.querySelector('#examples .examples-title');
+  if (exTitle) exTitle.textContent = 'Prova con una di queste:';
+
+  /* ---------- Menu del «+» ---------- */
+  var piu = el('button', '', '');
+  piu.type = 'button';
+  piu.id = 'btn-piu';
+  piu.setAttribute('aria-label', 'Altre cose: allega, foto, immagine, Speciale Italia');
+  piu.setAttribute('aria-haspopup', 'true');
+  piu.setAttribute('aria-expanded', 'false');
+  piu.setAttribute('aria-controls', 'piu-menu');
+  piu.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  form.insertBefore(piu, form.firstChild);
+
+  var menu = el('div', '');
+  menu.id = 'piu-menu';
+  menu.hidden = true;
+  menu.setAttribute('role', 'menu');
+  menu.setAttribute('aria-label', 'Altre cose');
+  document.body.appendChild(menu);
+
+  function voce(icon, nome, sotto, fn, cls) {
+    var b = el('button', 'piu-voce' + (cls ? ' ' + cls : ''));
+    b.type = 'button';
+    b.setAttribute('role', 'menuitem');
+    var ic = el('span', 'v-ico', icon);
+    ic.setAttribute('aria-hidden', 'true');
+    var tx = el('span', '');
+    tx.appendChild(el('span', '', nome));
+    if (sotto) tx.appendChild(el('small', '', sotto));
+    b.appendChild(ic); b.appendChild(tx);
+    b.addEventListener('click', function () { if (cls === 'italia-apri') return; chiudiMenu(false); fn(); });
+    return b;
+  }
+
+  menu.appendChild(voce('📎', 'Allega una foto o un file', '', function () { click('btn-attach'); }));
+  menu.appendChild(voce('📷', 'Inquadra e chiedi', 'Usa la fotocamera', function () { click('btn-camera-bar'); }));
+  menu.appendChild(voce('👀', 'Guarda con me', 'Fotocamera dal vivo, mentre parli', function () { click('btn-tool-live'); }));
+  menu.appendChild(voce('🖼️', 'Crea un\'immagine', '', function () { click('btn-tool-image'); }));
+  menu.appendChild(el('div', 'piu-sep'));
+
+  var italia = voce('🇮🇹', 'Speciale Italia', 'Lettere, bollette, tasse, reclami e altro', function () {}, 'italia-apri');
+  menu.appendChild(italia);
+  var sotto = el('div', 'piu-sotto');
+  sotto.appendChild(el('div', 'piu-titolo', 'In più, solo con Altravì — Speciale Italia'));
+  Array.prototype.forEach.call(document.querySelectorAll('#tools-section .tool-btn[data-tool]'), function (orig) {
+    var nome = orig.querySelector('.t-name');
+    var sub = orig.querySelector('.t-sub');
+    sotto.appendChild(voce('›', nome ? nome.textContent : orig.textContent, sub ? sub.textContent : '', function () {
+      orig.click();
+      setTimeout(function () { try { input.focus({ preventScroll: true }); } catch (_) {} }, 50);
+    }, 'italia-voce'));
+  });
+  sotto.appendChild(voce('📅', 'Le mie scadenze', 'Bollette, F24, bollo, visite', function () { click('btn-tool-deadlines'); }, 'italia-voce'));
+  menu.appendChild(sotto);
+  italia.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var aperto = menu.classList.toggle('mostra-italia');
+    italia.setAttribute('aria-expanded', aperto ? 'true' : 'false');
+    if (aperto) sotto.scrollIntoView({ block: 'nearest' });
+  });
+
+  function apriMenu(mostraItalia) {
+    menu.hidden = false;
+    menu.classList.toggle('mostra-italia', !!mostraItalia);
+    piu.setAttribute('aria-expanded', 'true');
+    var primo = menu.querySelector('.piu-voce');
+    if (primo) primo.focus({ preventScroll: true });
+  }
+  function chiudiMenu(torna) {
+    if (menu.hidden) return;
+    menu.hidden = true;
+    piu.setAttribute('aria-expanded', 'false');
+    if (torna) piu.focus({ preventScroll: true });
+  }
+  piu.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (menu.hidden) apriMenu(false); else chiudiMenu(true);
+  });
+  document.addEventListener('click', function (e) {
+    if (!menu.hidden && !menu.contains(e.target) && e.target !== piu) chiudiMenu(false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !menu.hidden) { e.preventDefault(); chiudiMenu(true); }
+  });
+
+  /* ---------- Pulsante in pagina per lo Speciale Italia ---------- */
+  var examples = $('examples');
+  if (examples) {
+    var riga = el('div', 'piu-riga');
+    riga.id = 'piu-italia-riga';
+    var b = el('button', 'piu-btn');
+    b.type = 'button';
+    b.id = 'btn-speciale-italia';
+    var ic = el('span', 'piu-ico', '🇮🇹');
+    ic.setAttribute('aria-hidden', 'true');
+    b.appendChild(ic);
+    b.appendChild(el('span', '', 'Speciale Italia'));
+    b.addEventListener('click', function (e) { e.stopPropagation(); apriMenu(true); });
+    riga.appendChild(b);
+    examples.parentNode.insertBefore(riga, examples.nextSibling);
+    new MutationObserver(function () { riga.hidden = examples.hidden; }).observe(examples, { attributes: true, attributeFilter: ['hidden'] });
+    riga.hidden = examples.hidden;
+  }
+
+  /* ---------- Microfono e invio: uno alla volta, come nelle altre app ---------- */
+  function aggiornaTesto() {
+    var pieno = input.value.trim().length > 0 || !($('attach-strip') && $('attach-strip').hidden);
+    form.classList.toggle('ha-testo', pieno);
+  }
+  input.addEventListener('input', aggiornaTesto);
+  form.addEventListener('submit', function () { setTimeout(aggiornaTesto, 0); });
+  var strip = $('attach-strip');
+  if (strip) new MutationObserver(aggiornaTesto).observe(strip, { attributes: true, childList: true, attributeFilter: ['hidden'] });
+  new MutationObserver(aggiornaTesto).observe(input, { attributes: true, attributeFilter: ['value'] });
+  setInterval(aggiornaTesto, 700);
+  aggiornaTesto();
+
+  var talk = $('btn-talk');
+  if (talk) talk.title = 'Parla con Altravì';
+
+  /* ---------- Dopo la domanda si vede la risposta, non il fondo della pagina ---------- */
+  var ultimoUtente = null;
+  function mostraRisposta() {
+    var utenti = chat.querySelectorAll('.msg.user');
+    var u = utenti[utenti.length - 1];
+    if (!u) return;
+    var top = u.getBoundingClientRect().top + window.scrollY - 70;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
+  }
+  new MutationObserver(function () {
+    var utenti = chat.querySelectorAll('.msg.user');
+    var u = utenti[utenti.length - 1] || null;
+    if (u !== ultimoUtente) {
+      ultimoUtente = u;
+      if (u) { mostraRisposta(); setTimeout(mostraRisposta, 350); setTimeout(mostraRisposta, 900); }
+    } else if (u && chat.lastElementChild && chat.lastElementChild.classList.contains('bot') && !chat.lastElementChild.classList.contains('attesa')) {
+      // Se la risposta è corta resta tutta visibile; se è lunga si parte dall'inizio.
+      var fine = chat.lastElementChild.getBoundingClientRect().bottom;
+      var limite = window.innerHeight - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--composer-height')) || 80) - 8;
+      var inizio = u.getBoundingClientRect().top;
+      if (fine > limite && inizio >= 60) mostraRisposta();
+      else if (fine > limite && inizio < 60) {
+        window.scrollBy({ top: Math.min(fine - limite, 60 - inizio) > 0 ? fine - limite : 0, behavior: 'auto' });
+      }
+    }
+  }).observe(chat, { childList: true, subtree: true, characterData: true });
+
+  /* ---------- Menu laterale: voce, installazione ---------- */
+  var fondo = document.querySelector('.storico-fondo');
+  function voceMenu(icon, testo, fn) {
+    var b = el('button', 'menu-voce storico-secondario');
+    b.type = 'button';
+    var ic = el('span', 'v-ico', icon);
+    ic.setAttribute('aria-hidden', 'true');
+    b.appendChild(ic);
+    b.appendChild(el('span', 'menu-testo', testo));
+    b.addEventListener('click', fn);
+    return b;
+  }
+  function chiudiLaterale() {
+    var c = $('storico-close');
+    if (c && !window.matchMedia('(min-width:1024px)').matches) c.click();
+  }
+  if (fondo) {
+    var bv = $('btn-voice');
+    if (bv) {
+      var mv = voceMenu('🔊', '', function () { bv.click(); setTimeout(syncVoce, 0); });
+      mv.id = 'menu-voce-audio';
+      function syncVoce() {
+        var attiva = bv.getAttribute('aria-pressed') === 'true';
+        mv.querySelector('.menu-testo').textContent = attiva ? 'Risposte a voce: accese' : 'Risposte a voce: spente';
+        mv.setAttribute('aria-pressed', attiva ? 'true' : 'false');
+      }
+      syncVoce();
+      fondo.insertBefore(mv, fondo.firstChild);
+    }
+    var inst = $('install');
+    if (inst) {
+      var mi = voceMenu('📲', 'Metti Altravì sul telefono', function () {
+        document.body.classList.add('mostra-install');
+        chiudiLaterale();
+        setTimeout(function () { inst.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 80);
+      });
+      mi.id = 'menu-installa';
+      function syncInst() {
+        var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+        mi.hidden = standalone || (inst.hidden && $('spostamento') && $('spostamento').hidden);
+      }
+      syncInst();
+      new MutationObserver(syncInst).observe(inst, { attributes: true, attributeFilter: ['hidden'] });
+      fondo.insertBefore(mi, fondo.firstChild);
+    }
+    var ms = voceMenu('📅', 'Le mie scadenze', function () { chiudiLaterale(); click('btn-tool-deadlines'); });
+    fondo.insertBefore(ms, fondo.firstChild);
+    var mt = voceMenu('🇮🇹', 'Speciale Italia', function () { chiudiLaterale(); apriMenu(true); });
+    fondo.insertBefore(mt, fondo.firstChild);
+  }
+
+  /* ---------- Le mie cose: piano, quanto resta, scadenze ---------- */
+  var mine = $('dlg-mine');
+  var riepilogo = null;
+  function dataItaliana(s) {
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+  function costruisciRiepilogo() {
+    if (riepilogo || !mine) return;
+    riepilogo = el('div', 'mie-riepilogo');
+    riepilogo.id = 'mie-riepilogo';
+    var piano = el('div', 'mie-box'); piano.id = 'mie-piano';
+    var scad = el('div', 'mie-box'); scad.id = 'mie-scadenze';
+    riepilogo.appendChild(piano); riepilogo.appendChild(scad);
+    var tabs = mine.querySelector('.tabs');
+    if (tabs) tabs.parentNode.insertBefore(riepilogo, tabs);
+    else mine.querySelector('.sheet-inner').appendChild(riepilogo);
+  }
+  async function aggiornaRiepilogo() {
+    costruisciRiepilogo();
+    if (!riepilogo) return;
+    var t = token();
+    var piano = $('mie-piano'), scad = $('mie-scadenze');
+    piano.innerHTML = ''; scad.innerHTML = '';
+    piano.appendChild(el('h3', '', 'Il tuo piano'));
+    scad.appendChild(el('h3', '', 'Le tue scadenze'));
+    if (!t) {
+      piano.appendChild(el('p', '', 'Entra con la tua email per vedere il tuo piano.'));
+      return;
+    }
+    piano.appendChild(el('p', 'muted', 'Sto guardando…'));
+    scad.appendChild(el('p', 'muted', 'Sto guardando…'));
+    var h = { Authorization: 'Bearer ' + t };
+    try {
+      var r = await fetch(API + '/plan', { headers: h });
+      var d = r.ok ? await r.json() : null;
+      piano.innerHTML = '';
+      piano.appendChild(el('h3', '', 'Il tuo piano'));
+      if (d && d.ok) {
+        var quando = d.period === 'month' ? 'questo mese' : 'questa settimana';
+        piano.appendChild(el('p', 'mie-grande', 'Piano ' + (d.planName || 'Gratis')));
+        var left = Number(d.pointsLeft), max = Number(d.pointsMax);
+        if (isFinite(left) && isFinite(max) && max > 0) {
+          piano.appendChild(el('p', '', 'Ti restano ' + left + ' punti su ' + max + ' ' + quando + '.'));
+          var barra = el('div', 'mie-barra');
+          var sp = el('span', '');
+          sp.style.width = Math.max(0, Math.min(100, Math.round(left / max * 100))) + '%';
+          barra.appendChild(sp);
+          piano.appendChild(barra);
+        }
+        var extra = [];
+        if (d.voiceMinutesMax != null) extra.push('voce: ' + Math.max(0, Math.round(((d.voiceMinutesMax || 0) - (d.voiceMinutesUsed || 0)) * 10) / 10) + ' minuti rimasti');
+        if (d.imagesMax != null) extra.push('immagini: ' + Math.max(0, (d.imagesMax || 0) - (d.imagesUsed || 0)) + ' rimaste');
+        if (extra.length) piano.appendChild(el('p', 'muted', extra.join(' · ').replace(/^v/, 'V')));
+      } else {
+        piano.appendChild(el('p', '', 'Non riesco a leggere il tuo piano adesso. Riprova tra poco.'));
+      }
+    } catch (_) {
+      piano.innerHTML = '';
+      piano.appendChild(el('h3', '', 'Il tuo piano'));
+      piano.appendChild(el('p', '', 'Non riesco a leggere il tuo piano adesso. Controlla la connessione.'));
+    }
+    var bp = el('button', 'mie-link', 'Vedi i piani');
+    bp.type = 'button';
+    bp.addEventListener('click', function () { if (window.AltraviaPiani) window.AltraviaPiani.open(); });
+    piano.appendChild(bp);
+
+    try {
+      var r2 = await fetch(API + '/deadlines', { headers: h });
+      var d2 = r2.ok ? await r2.json() : null;
+      scad.innerHTML = '';
+      scad.appendChild(el('h3', '', 'Le tue scadenze'));
+      var items = (d2 && Array.isArray(d2.deadlines)) ? d2.deadlines.slice() : null;
+      if (!items) {
+        scad.appendChild(el('p', '', 'Non riesco a leggere le scadenze adesso.'));
+      } else {
+        var oggi = new Date(); oggi.setHours(0, 0, 0, 0);
+        items = items.filter(function (x) { return x && !x.done && x.due_date && new Date(x.due_date) >= oggi; })
+          .sort(function (a, b) { return new Date(a.due_date) - new Date(b.due_date); });
+        if (!items.length) {
+          scad.appendChild(el('p', '', 'Non hai scadenze in arrivo.'));
+        } else {
+          items.slice(0, 3).forEach(function (x) {
+            scad.appendChild(el('p', '', '• ' + (x.title || 'Scadenza') + ' — ' + dataItaliana(x.due_date)));
+          });
+          if (items.length > 3) scad.appendChild(el('p', 'muted', 'E altre ' + (items.length - 3) + '.'));
+        }
+      }
+    } catch (_) {
+      scad.innerHTML = '';
+      scad.appendChild(el('h3', '', 'Le tue scadenze'));
+      scad.appendChild(el('p', '', 'Non riesco a leggere le scadenze adesso. Controlla la connessione.'));
+    }
+    var bs = el('button', 'mie-link', 'Apri le mie scadenze');
+    bs.type = 'button';
+    bs.addEventListener('click', function () { try { mine.close(); } catch (_) {} click('btn-tool-deadlines'); });
+    scad.appendChild(bs);
+  }
+  if (mine) {
+    new MutationObserver(function () { if (mine.open) aggiornaRiepilogo(); }).observe(mine, { attributes: true, attributeFilter: ['open'] });
+  }
+  var titoloMine = $('mine-title');
+  if (titoloMine) titoloMine.textContent = 'Le mie cose';
+})();
