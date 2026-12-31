@@ -1,7 +1,7 @@
 {
   "name": "Altravì",
   "short_name": "Altravì",
-  "description": "L'intelligenza artificiale specializzata in tutto ciò che riguarda l'Italia, oltre a tutto quello che fanno le altre.",
+  "description": "Altravì fa tutto quello che fanno le altre intelligenze artificiali, e in più ha una parte specifica per l'Italia: tasse, partite IVA, burocrazia, lettere dall'INPS o dall'Agenzia delle Entrate, bandi, contributi, ricongiungimenti familiari, bollette, reclami.",
   "start_url": "/app/",
   "scope": "/app/",
   "id": "/app/",
