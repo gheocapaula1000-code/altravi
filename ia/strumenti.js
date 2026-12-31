@@ -438,6 +438,14 @@
     });
   }
 
+  Array.prototype.forEach.call(document.querySelectorAll('[data-close="dlg-deadlines"], [data-close="dlg-image"], [data-close="dlg-plan"]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var id = btn.getAttribute('data-close');
+      var el = id && document.getElementById(id);
+      if (el) { try { el.close(); } catch (_) { el.removeAttribute('open'); } }
+    });
+  });
+
   window.AltraviaStrumenti = {
     getTool: function () { return activeTool; },
     setTool: setActiveTool,
