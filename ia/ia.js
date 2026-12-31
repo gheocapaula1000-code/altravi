@@ -9,6 +9,7 @@
   var examples = document.getElementById('examples');
   var btnNew = document.getElementById('btn-new');
   var history = [];
+  var privateEpoch = 0;
   var busy = false;
 
   function deviceId() {
@@ -154,6 +155,8 @@
     if (busy) return;
     text = String(text || '').trim();
     if (!text) { input.focus(); return; }
+    if (window.AltraviaStorico) window.AltraviaStorico.accountChanged();
+    var requestEpoch = privateEpoch;
     if (window.AltraviaMic) window.AltraviaMic.cancel();
     busy = true;
     var V = window.AltraviaVoice;
@@ -169,6 +172,7 @@
     var timer = setTimeout(function () { ctrl.abort(); }, 75000);
     try {
       if (window.AltraviaSession) await window.AltraviaSession.ensure();
+      if (requestEpoch !== privateEpoch) return;
       var requestBody = JSON.stringify({ message: text, history: history.slice(-6), deviceId: deviceId(), conversationId: conversationId, documentId: activeDoc ? activeDoc.id : undefined, stream: true });
       var usedToken = session && session.access_token;
       var sendQuestion = function () {
@@ -197,6 +201,7 @@
           liveEl.innerHTML = renderText(shown);
         };
         var handleEvent = function (block) {
+          if (requestEpoch !== privateEpoch) return;
           var event = 'message', lines = [];
           block.split(/\r?\n/).forEach(function (line) {
             if (line.indexOf('event:') === 0) event = line.slice(6).trim();
@@ -240,6 +245,7 @@
       }
       w.stop();
       w.el.remove();
+      if (requestEpoch !== privateEpoch) return;
       if (res.ok && data && data.ok && data.reply) {
         if (V) V.finish(vs, data.reply);
         addBot(data, text);
@@ -260,8 +266,18 @@
       addError(err && err.name === 'AbortError' ? 'Altravì ci sta mettendo troppo tempo. Riprova tra poco.' : (navigator.onLine === false ? 'Non riesco a collegarmi ad Altravì. Controlla la connessione e riprova.' : 'Altravì non è disponibile in questo momento. Riprova più tardi.'));
     } finally {
       clearTimeout(timer);
+      if (requestEpoch !== privateEpoch) {
+        if (typeof w !== 'undefined') { w.stop(); w.el.remove(); }
+        if (V) V.reset();
+        chat.innerHTML = '';
+        history = [];
+        conversationId = null;
+        examples.hidden = false;
+        btnNew.hidden = true;
+      }
       busy = false;
       send.disabled = false;
+      if (window.AltraviaStorico) window.AltraviaStorico.answered();
     }
   }
 
@@ -296,7 +312,10 @@
     try { if (s) localStorage.setItem('altravia_session', JSON.stringify(s)); else localStorage.removeItem('altravia_session'); } catch (_) {}
     updateAccountButton();
   }
-  function updateAccountButton() { btnAccount.textContent = session && session.access_token ? 'Le mie cose' : 'Accedi'; }
+  function updateAccountButton() {
+    btnAccount.textContent = session && session.access_token ? 'Le mie cose' : 'Accedi';
+    if (window.AltraviaStorico) window.AltraviaStorico.accountChanged();
+  }
   updateAccountButton();
 
   function expiresSoon(s) {
@@ -467,6 +486,7 @@
     if (!confirm('Vuoi cancellare tutte le tue conversazioni salvate?')) return;
     var r = await apiCall('/history', 'DELETE');
     document.getElementById('mine-msg').textContent = r.ok ? 'Conversazioni cancellate.' : 'Non riesco a cancellare adesso.';
+    if (r.ok && window.AltraviaStorico) window.AltraviaStorico.cleared();
     loadHistory();
   });
 
@@ -565,6 +585,87 @@
     btnNew.hidden = true;
     input.focus();
   });
+
+  /* Collegamento con la colonna delle conversazioni. */
+  function personId() {
+    if (!session || !session.access_token) return '';
+    try {
+      var part = session.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (part.length % 4) part += '=';
+      var payload = JSON.parse(atob(part));
+      if (payload.sub) return 'u:' + payload.sub;
+    } catch (_) {}
+    return session.email ? 'e:' + session.email : 't:' + session.access_token;
+  }
+  function clearConversation() {
+    if (window.AltraviaMic) window.AltraviaMic.cancel();
+    if (window.AltraviaVoice) window.AltraviaVoice.reset();
+    chat.innerHTML = '';
+    history = [];
+    conversationId = null;
+    input.value = '';
+    autosize();
+  }
+  window.AltraviaConversazioni = {
+    owner: personId,
+    session: function () { return session; },
+    current: function () { return conversationId; },
+    busy: function () { return busy; },
+    api: function (path) {
+      // Le conversazioni si leggono soltanto con l'accesso della persona.
+      var who = personId();
+      return (async function () {
+        await refreshAccess(false);
+        if (!who || personId() !== who) return { ok: false, status: 401, data: {} };
+        var r = await apiCall(path);
+        if (personId() !== who) return { ok: false, status: 401, data: {} };
+        return r;
+      })();
+    },
+    login: function () {
+      document.getElementById('login-msg').textContent = '';
+      openDlg(dlgLogin);
+    },
+    focus: function () { input.focus(); },
+    clearPrivate: function () {
+      privateEpoch++;
+      clearConversation();
+      setActiveDoc(null);
+      activeConversationCleared();
+      ['history-list','docs-list','notes-list'].forEach(function (id) { document.getElementById(id).innerHTML = ''; });
+      docsCache = [];
+    },
+    open: function (c) {
+      clearConversation();
+      setActiveDoc(null);
+      conversationId = c.id;
+      var question = '';
+      var labels = { alta: 'Sicura', media: 'Abbastanza sicura', bassa: 'Da verificare' };
+      c.messages.forEach(function (m) {
+        if (m.role === 'user') {
+          question = m.content;
+          addUser(m.content);
+        } else {
+          var data = { reply: m.content, confidence: m.confidence, confidenceLabel: labels[m.confidence] || '', sources: m.sources };
+          addBot(data, question);
+          if (!m.confidence) {
+            var badge = chat.lastElementChild.querySelector('.sicura');
+            if (badge) badge.remove();
+          }
+        }
+        history.push({ role: m.role, text: m.content.slice(0, 1500) });
+      });
+      examples.hidden = true;
+      btnNew.hidden = false;
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  };
+  function activeConversationCleared() {
+    examples.hidden = false;
+    btnNew.hidden = true;
+    document.getElementById('mine-email').textContent = session && session.email ? 'Accesso effettuato come ' + session.email : '';
+    if (!session) closeDlg(dlgMine);
+  }
 
   // Arrivo dal pulsante dell'email: il dato di accesso resta nel frammento,
   // viene tolto subito dall'indirizzo e non viene salvato nella cache.

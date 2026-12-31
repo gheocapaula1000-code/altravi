@@ -15,7 +15,7 @@
 <meta property="og:description" content="Informativa privacy del Gruppo Altravì: quali dati trattiamo, perché, per quanto tempo e i tuoi diritti." />
 <meta property="og:image" content="https://altravi.com/icons/icon-512.png" />
 <meta name="twitter:card" content="summary" />
-<meta name="theme-color" content="#0f5c4d" />
+<meta name="theme-color" content="#fff8ef" />
 <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
 <style>
@@ -52,6 +52,30 @@ footer a{color:#e6f4ef}
 .footer-links{display:flex;flex-wrap:wrap;gap:4px 18px;margin-bottom:12px}
 .footer-links a{display:inline-flex;align-items:center;min-height:44px}
 footer .small{font-size:.88rem;opacity:.95}
+
+/* Privacy: colori coordinati con Altravì */
+:root{--bg:#fff8ef;--surface:#fffdf9;--ink:#30203c;--muted:#68536f;--em:#6d2d80;--em-dark:#48205e;--em-light:#f5e9f7;--border:#efdfd3;--r:24px}
+body{background:radial-gradient(ellipse at 95% 0%,#ffdfc5,transparent 40%),radial-gradient(ellipse at 0% 40%,#f2e0f4,transparent 40%),var(--bg);font-family:"Nunito Sans","Albert Sans",Inter,system-ui,sans-serif;line-height:1.7}
+header.top{background:var(--bg);padding-top:env(safe-area-inset-top,0px)}
+.brand{font-family:Georgia,"Times New Roman",serif;font-size:1.5rem;color:var(--em-dark)}
+main{background:var(--surface);border:1px solid var(--border);border-radius:28px;padding:32px;margin-top:28px;box-shadow:0 12px 36px rgba(99,45,91,.08)}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2rem,5vw,3rem);font-weight:500;line-height:1.15;letter-spacing:-.8px;margin:16px 0 12px}
+h2{font-size:1.3rem;margin-top:32px;color:var(--em-dark)}
+p,li{color:var(--ink)}
+p.updated{color:var(--muted)}
+.kicker{text-transform:none;letter-spacing:0;font-size:.9rem;border-radius:99px;padding:5px 13px}
+.next{background:linear-gradient(125deg,#fcebd8,#f3e5f6);border-radius:22px;padding:22px}
+.next p{color:#48205e}
+.btn-primary{background:linear-gradient(120deg,#74358d,#9e3e82)}
+.btn-secondary{background:#fffdf9;color:#48205e;border-color:#c9a4c9}
+footer{background:linear-gradient(135deg,#522763,#30183f);color:#fff5ed}
+footer a,footer p{color:#fff5ed}
+@media(max-width:600px){main{padding:22px 18px;border-radius:21px;margin-top:16px}.top-in{flex-wrap:wrap;padding-top:8px;padding-bottom:8px}}
+@media(prefers-color-scheme:dark){
+:root{--bg:#21152e;--surface:#30213e;--ink:#fff5ed;--muted:#d2bed9;--em:#f0b5df;--em-dark:#ffe1bc;--em-light:#493258;--border:#4d385d;color-scheme:dark}
+body{background:radial-gradient(ellipse at 95% 0%,#4a294a,transparent 40%),var(--bg)}
+}
+@media(max-width:600px){main{width:calc(100% - 24px);margin-left:12px;margin-right:12px;padding:20px 16px}header .top-in{display:flex} }
 </style>
 </head>
 <body>

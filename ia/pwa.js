@@ -70,9 +70,9 @@
     var startY = 0, dist = 0, pulling = false, threshold = 80;
     function atTop() { return (window.scrollY || document.documentElement.scrollTop || 0) <= 0; }
     document.addEventListener('touchstart', function (e) {
-      if (e.touches.length !== 1 || !atTop() || document.querySelector('dialog[open]')) { pulling = false; return; }
+      if (e.touches.length !== 1 || !atTop() || document.querySelector('dialog[open]') || document.body.classList.contains('storico-modale')) { pulling = false; return; }
       var el = e.target;
-      if (el && el.closest && el.closest('textarea, input, select, .composer')) { pulling = false; return; }
+      if (el && el.closest && el.closest('textarea, input, select, .composer, .storico')) { pulling = false; return; }
       while (el && el !== document.body && el !== document.documentElement) {
         if (el.scrollTop > 0) { pulling = false; return; }
         el = el.parentElement;

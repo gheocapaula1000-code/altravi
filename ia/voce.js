@@ -532,6 +532,7 @@
     fail: function (s) { s = resolve(s); if (s) { s.finished = true; if (current === s) stop(); } },
     reset: function () { stop(); latest = null; replay.clear(); say(''); clearButtons(); },
     isEnabled: function () { return enabled; },
+    isSpeaking: function () { return !!(current && current.speaking && !current.stopped); },
     split: take
   };
   window.AltraviaVoice = api;
