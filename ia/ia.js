@@ -434,7 +434,7 @@
   function fmtDate(s) { try { return new Date(s).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (_) { return ''; } }
 
   async function openMine() {
-    document.getElementById('mine-email').textContent = session && session.email ? 'Sei entrato come ' + session.email : '';
+    document.getElementById('mine-email').textContent = session && session.email ? 'Accesso effettuato come ' + session.email : '';
     document.getElementById('mine-msg').textContent = '';
     openDlg(dlgMine);
     loadHistory(); loadDocs(); loadNotes();

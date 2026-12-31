@@ -132,3 +132,5 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 /* Schermo orizzontale: il contenuto in alto resta lontano dai bordi del telefono. */
 .top{padding-left:calc(14px + env(safe-area-inset-left,0px));padding-right:calc(14px + env(safe-area-inset-right,0px))}
 @media (max-width:420px){.top{padding-left:calc(10px + env(safe-area-inset-left,0px));padding-right:calc(10px + env(safe-area-inset-right,0px))}}
+
+.privacy-small{font-size:12px;color:var(--muted);margin-top:10px}
