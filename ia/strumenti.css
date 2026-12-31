@@ -20,10 +20,11 @@
 }
 .tool-btn {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 10px;
   text-align: left;
-  padding: 11px 12px;
+  padding: 13px 14px;
+  min-height: 68px;
   border-radius: 14px;
   border: 1px solid rgba(128, 128, 128, 0.25);
   background: var(--card, rgba(255, 255, 255, 0.85));
@@ -158,3 +159,7 @@
   border-radius: 999px;
   margin-left: 8px;
 }
+
+.tool-btn .t-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tool-btn .t-name { font-size: 0.96rem; font-weight: 700; line-height: 1.2; }
+.tool-btn .t-sub { font-size: 0.78rem; font-weight: 400; opacity: 0.78; line-height: 1.25; }

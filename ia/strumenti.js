@@ -3,6 +3,11 @@
   var activeTool = null;
 
   var TOOL_INFO = {
+    fisco: {
+      label: '🧾 Tasse e Partita IVA',
+      hint: 'Forfettario, F24, INPS, 730, ISEE, IVA estera o scadenze: scrivi la tua domanda o allega il documento.',
+      placeholder: 'Es. Quanto pago di tasse e INPS nel forfettario su 35.000 €? Oppure allega un F24…'
+    },
     lettera: {
       label: '📄 Leggi la mia lettera',
       hint: 'Allega la foto o il PDF della lettera/bolletta, oppure incolla il testo qui sotto.',
