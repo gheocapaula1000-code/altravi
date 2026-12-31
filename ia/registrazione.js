@@ -6,8 +6,10 @@
   'use strict';
   var API = (window.__ALTRAVIA_API) || 'https://jpunnzgixcghuydstdlt.supabase.co/functions/v1/altravi-ia';
   var MAX_MS = 30000;
-  var SILENCE_MS = 1400;
-  var NO_SPEECH_MS = 8000;
+  var SILENCE_MS = 1500;
+  var NO_SPEECH_MS = 9000;
+  var BASELINE_MS = 350;
+  var MIN_SPEECH_THRESHOLD = 0.012;
 
   function supported() {
     return !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
@@ -18,6 +20,11 @@
       try { if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(types[i])) return types[i]; } catch (_) {}
     }
     return '';
+  }
+  function normalizeMime(raw) {
+    var t = String(raw || '').split(';')[0].trim().toLowerCase();
+    if (!t || t === 'application/octet-stream' || /^audio\/mp4a/.test(t)) return 'audio/mp4';
+    return t;
   }
   function deviceId() {
     try {
@@ -31,12 +38,27 @@
   function record(stream, opts) {
     opts = opts || {};
     return new Promise(function (resolve, reject) {
+      var tracks = stream && stream.getAudioTracks ? stream.getAudioTracks() : [];
+      var hasLive = tracks.some(function (t) { return !t.readyState || t.readyState === 'live'; });
+      if (!tracks.length || !hasLive) {
+        var me = new Error('Microfono non attivo');
+        me.code = 'mic_ended';
+        reject(me);
+        return;
+      }
       var type = pickType();
       var mr;
-      try { mr = type ? new MediaRecorder(stream, { mimeType: type }) : new MediaRecorder(stream); } catch (e) { reject(e); return; }
+      try {
+        mr = type ? new MediaRecorder(stream, { mimeType: type }) : new MediaRecorder(stream);
+      } catch (e1) {
+        if (!type) { e1.code = 'mr_init'; reject(e1); return; }
+        try { mr = new MediaRecorder(stream); type = ''; } catch (e2) { e2.code = 'mr_init'; reject(e2); return; }
+      }
       var chunks = [];
       var ctx = null, analyser = null, buf = null, timer = null;
       var started = Date.now(), spoke = false, quietSince = 0, stopped = false;
+      var manualStop = false, stopReason = 'done';
+      var meterEverLive = false, maxLevel = 0, noiseFloor = 0.006, baseSum = 0, baseCount = 0;
       try {
         var C = window.AudioContext || window.webkitAudioContext;
         if (C) {
@@ -47,61 +69,128 @@
           buf = new Uint8Array(analyser.fftSize);
           if (ctx.state !== 'running' && ctx.resume) { var p = ctx.resume(); if (p && p.catch) p.catch(function () {}); }
         }
-      } catch (_) { analyser = null; }
+      } catch (_) { analyser = null; ctx = null; }
       function level() {
-        if (!analyser) return 1; // senza misura ci si ferma solo al tempo massimo o a mano
+        if (!analyser || !buf) return 0;
         analyser.getByteTimeDomainData(buf);
         var sum = 0;
         for (var i = 0; i < buf.length; i++) { var v = (buf[i] - 128) / 128; sum += v * v; }
         return Math.sqrt(sum / buf.length);
       }
-      function stop() {
+      function stop(reason) {
         if (stopped) return;
         stopped = true;
+        if (reason) stopReason = reason;
         clearInterval(timer);
         try { if (mr.state !== 'inactive') mr.stop(); } catch (_) {}
       }
       mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
-      mr.onerror = function (e) { stopped = true; clearInterval(timer); if (ctx) try { ctx.close(); } catch (_) {} reject(e.error || new Error('recorder')); };
-      mr.onstop = function () {
+      mr.onerror = function (e) {
+        stopped = true;
         clearInterval(timer);
         if (ctx) try { ctx.close(); } catch (_) {}
-        var blob = new Blob(chunks, { type: mr.mimeType || type || 'audio/mp4' });
-        blob.__seconds = (Date.now() - started) / 1000;
-        resolve({ blob: blob, spoke: spoke, cancelled: !!opts.cancelled });
+        var err = (e && e.error) || new Error('recorder');
+        if (!err.code) err.code = 'mr_error';
+        reject(err);
       };
-      try { mr.start(250); } catch (e) { reject(e); return; }
+      mr.onstop = function () {
+        clearInterval(timer);
+        var ctxState = ctx ? (ctx.state || 'unknown') : 'none';
+        if (ctx) try { ctx.close(); } catch (_) {}
+        var mime = normalizeMime(mr.mimeType || type || 'audio/mp4');
+        var blob = new Blob(chunks, { type: mime });
+        var durationMs = Date.now() - started;
+        blob.__seconds = durationMs / 1000;
+        resolve({
+          blob: blob,
+          spoke: spoke,
+          manual: manualStop,
+          meterUsed: meterEverLive,
+          maxLevel: maxLevel,
+          noiseFloor: noiseFloor,
+          ctxState: ctxState,
+          mime: mime,
+          blobSize: blob.size,
+          durationMs: durationMs,
+          reason: stopReason,
+          cancelled: !!opts.cancelled
+        });
+      };
+      try { mr.start(250); } catch (e3) {
+        try { mr.start(); } catch (e4) { e4.code = 'mr_start'; reject(e4); return; }
+      }
       timer = setInterval(function () {
-        if (opts.cancel && opts.cancel()) { opts.cancelled = true; stop(); return; }
+        if (opts.cancel && opts.cancel()) { opts.cancelled = true; stop('cancel'); return; }
         var now = Date.now();
-        var l = level();
-        if (opts.onLevel) opts.onLevel(l);
-        if (l > 0.035) { spoke = true; quietSince = 0; }
-        else if (spoke) { if (!quietSince) quietSince = now; else if (now - quietSince >= SILENCE_MS) stop(); }
-        if (!spoke && now - started >= NO_SPEECH_MS) stop();
-        if (now - started >= MAX_MS) stop();
+        var elapsed = now - started;
+        var live = !!(analyser && ctx && (!ctx.state || ctx.state === 'running'));
+        if (live) {
+          meterEverLive = true;
+          var l = level();
+          if (l > maxLevel) maxLevel = l;
+          if (opts.onLevel) opts.onLevel(l);
+          if (elapsed <= BASELINE_MS) {
+            baseSum += l;
+            baseCount++;
+            noiseFloor = Math.min(0.03, Math.max(0.004, baseSum / baseCount));
+          } else {
+            var threshold = Math.max(MIN_SPEECH_THRESHOLD, noiseFloor * 1.7);
+            if (l > threshold) {
+              spoke = true;
+              quietSince = 0;
+            } else if (spoke) {
+              if (!quietSince) quietSince = now;
+              else if (now - quietSince >= SILENCE_MS) stop('silence');
+            } else {
+              noiseFloor = Math.min(0.03, Math.max(0.004, noiseFloor * 0.92 + l * 0.08));
+            }
+          }
+        }
+        if (!spoke && elapsed >= NO_SPEECH_MS) stop(meterEverLive ? 'no_speech' : 'timeout_nometer');
+        if (elapsed >= MAX_MS) stop('max');
       }, 100);
-      if (opts.control) opts.control.stop = stop;
+      if (opts.control) {
+        opts.control.stop = function (manual) {
+          if (manual) manualStop = true;
+          stop(manual ? 'manual' : 'control');
+        };
+      }
     });
   }
 
   function transcribe(blob, lang) {
     var base = API.replace(/\/(ask)?$/, '');
+    var mime = normalizeMime(blob && blob.type);
     return fetch(base + '/transcribe', {
       method: 'POST',
-      headers: { 'Content-Type': (blob.type || 'audio/mp4').split(';')[0], 'X-Altravi-Device': deviceId(), 'X-Altravi-Lang': lang || 'it', 'X-Altravi-Seconds': String(Math.max(1, Math.round((blob.__seconds || 1)))) },
+      headers: {
+        'Content-Type': mime,
+        'X-Altravi-Device': deviceId(),
+        'X-Altravi-Lang': lang || 'it',
+        'X-Altravi-Seconds': String(Math.max(1, Math.round((blob && blob.__seconds) || 1)))
+      },
       body: blob
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) {
         if (!res.ok || !data || data.ok !== true) {
           var err = new Error((data && data.error && data.error.message) || 'Non sono riuscita a capire la voce. Riprova oppure scrivi la tua domanda.');
           err.status = res.status;
+          err.code = (data && data.error && data.error.code) || ('http_' + res.status);
+          err.mime = mime;
+          err.blobSize = blob ? blob.size : 0;
           throw err;
         }
         return String(data.text || '').trim();
       });
+    }, function (err) {
+      if (err) {
+        if (!err.code) err.code = err.name || 'network';
+        err.mime = mime;
+        err.blobSize = blob ? blob.size : 0;
+      }
+      throw err;
     });
   }
 
-  window.AltraviaRecorder = { supported: supported, record: record, transcribe: transcribe, pickType: pickType };
+  window.AltraviaRecorder = { supported: supported, record: record, transcribe: transcribe, pickType: pickType, normalizeMime: normalizeMime };
 })();

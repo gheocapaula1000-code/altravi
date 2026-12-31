@@ -14,6 +14,7 @@
   var SILENCE_MS = 1300;
   var SILENCE_LONG_MS = 2400;
   var BARGE_MS = 380;
+  var APP_VERSION = '0.1.22';
 
   /* ---------- Pulsante vicino alla barra di scrittura ---------- */
   var launch = document.createElement('button');
@@ -38,12 +39,14 @@
     '<div class="talk-stage">' +
       '<div class="talk-avatar" id="talk-avatar" aria-hidden="true">' +
         '<span class="talk-ring"></span><span class="talk-ring talk-ring2"></span>' +
-        '<span class="talk-face"><img src="/ia/icons/avatar-sfera-320.webp?v=0.1.20" alt="" /></span>' +
+        '<span class="talk-face"><img src="/ia/icons/avatar-sfera-320.webp?v=0.1.22" alt="" /></span>' +
       '</div>' +
       '<p class="talk-state" id="talk-state" role="status" aria-live="polite"></p>' +
       '<p class="talk-heard" id="talk-heard"></p>' +
       '<div class="talk-log" id="talk-log" aria-live="polite"></div>' +
+      '<button type="button" class="talk-done" id="talk-done" hidden>Ho finito di parlare</button>' +
       '<button type="button" class="talk-resume" id="talk-resume" hidden>Tocca per continuare a parlare</button>' +
+      '<details class="talk-diag" id="talk-diag" hidden><summary>Dettagli</summary><code id="talk-diag-text"></code></details>' +
     '</div>' +
     '<div class="talk-actions">' +
       '<button type="button" class="talk-btn talk-mute" id="talk-mute" aria-pressed="false">' +
@@ -82,7 +85,10 @@
   var stateEl = view.querySelector('#talk-state');
   var heardEl = view.querySelector('#talk-heard');
   var logEl = view.querySelector('#talk-log');
+  var doneBtn = view.querySelector('#talk-done');
   var resumeBtn = view.querySelector('#talk-resume');
+  var diagEl = view.querySelector('#talk-diag');
+  var diagText = view.querySelector('#talk-diag-text');
   var muteBtn = view.querySelector('#talk-mute');
   var muteLabel = view.querySelector('#talk-mute-label');
 
@@ -135,6 +141,36 @@
   function isIOS() {
     var ua = navigator.userAgent || '';
     return /iP(hone|ad|od)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+  function setAudioSession(type) {
+    try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (_) {}
+  }
+  function formatDiag(extra) {
+    var envTag = isIOS() ? (isStandalone() ? 'ios-app' : 'ios-safari') : 'other';
+    var pathTag = reserveMode ? 'rec' : (SR ? 'sr' : 'none');
+    var parts = ['v' + APP_VERSION, envTag, 'path=' + pathTag];
+    if (extra) {
+      if (extra.mime) parts.push('mime=' + extra.mime);
+      if (extra.blobSize != null) parts.push('size=' + extra.blobSize);
+      if (extra.maxLevel != null) parts.push('lvl=' + Number(extra.maxLevel).toFixed(3));
+      if (extra.ctxState) parts.push('ctx=' + extra.ctxState);
+      if (extra.reason) parts.push('stop=' + extra.reason);
+      if (extra.status) parts.push('http=' + extra.status);
+      if (extra.code) parts.push('code=' + extra.code);
+      if (extra.name) parts.push('err=' + extra.name);
+    }
+    return parts.join(' | ');
+  }
+  function showDiag(extra) {
+    if (!diagEl || !diagText) return;
+    diagText.textContent = formatDiag(extra);
+    diagEl.open = false;
+    diagEl.hidden = false;
+  }
+  function hideDiag() {
+    if (!diagEl) return;
+    diagEl.hidden = true;
+    diagEl.open = false;
   }
   function setPhase(p, text) {
     phase = p;
@@ -189,7 +225,7 @@
       var play = M.play;
       M.play = function () {
         var el = this;
-        if (/^blob:/.test(el.currentSrc || el.src || '')) {
+        if (/^blob:/.test(el.src || el.currentSrc || '')) {
           activeSources++;
           lastAudioAt = Date.now();
           var done = false;
@@ -218,7 +254,6 @@
   })();
 
   function unlockAudio() {
-    try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (_) {}
     try {
       var V = window.AltraviaVoice;
       // «Ascolta» sblocca l'audio dentro il tocco; con testo vuoto non legge nulla.
@@ -230,30 +265,39 @@
   /* ---------- Microfono: livello per interrompere Altravì ---------- */
   function askMic() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return null;
+    setAudioSession('play-and-record');
     try {
       return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     } catch (e) { return Promise.reject(e); }
   }
+  function hasLiveTrack(s) {
+    if (!s || !s.getAudioTracks) return false;
+    return s.getAudioTracks().some(function (t) { return !t.readyState || t.readyState === 'live'; });
+  }
   function openMic() {
-    if (stream) return Promise.resolve(stream);
+    if (stream && hasLiveTrack(stream)) { setAudioSession('play-and-record'); return Promise.resolve(stream); }
+    if (stream) closeMic();
     var p = micPending || askMic();
     micPending = null;
     if (!p) return Promise.resolve(null);
     return p.then(function (s) {
       if (!open) { try { s.getTracks().forEach(function (t) { t.stop(); }); } catch (_) {} return null; }
       stream = s;
-      try {
-        var C = window.AudioContext || window.webkitAudioContext;
-        if (C) {
-          audioCtx = new C();
-          var src = audioCtx.createMediaStreamSource(s);
-          analyser = audioCtx.createAnalyser();
-          analyser.fftSize = 1024;
-          src.connect(analyser);
-          levelBuf = new Uint8Array(analyser.fftSize);
-          if (audioCtx.state !== 'running') { var p = audioCtx.resume(); if (p && p.catch) p.catch(function () {}); }
-        }
-      } catch (_) { analyser = null; }
+      // Su iPhone non apriamo un secondo AudioContext: l'ascolto o la registrazione gestiscono già il microfono.
+      if (!isIOS()) {
+        try {
+          var C = window.AudioContext || window.webkitAudioContext;
+          if (C) {
+            audioCtx = new C();
+            var src = audioCtx.createMediaStreamSource(s);
+            analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 1024;
+            src.connect(analyser);
+            levelBuf = new Uint8Array(analyser.fftSize);
+            if (audioCtx.state !== 'running') { var rp = audioCtx.resume(); if (rp && rp.catch) rp.catch(function () {}); }
+          }
+        } catch (_) { analyser = null; }
+      }
       return s;
     });
   }
@@ -298,48 +342,115 @@
   var reserveMode = false;
   var reserveControl = null;
   var reserveCancel = false;
+  var emptyRecordings = 0;
   function recorder() { return window.AltraviaRecorder && window.AltraviaRecorder.supported() ? window.AltraviaRecorder : null; }
   function preferRecording() { return !!recorder() && ((isIOS() && isStandalone()) || !SR); }
-  function stopReserve() { reserveCancel = true; if (reserveControl && reserveControl.stop) reserveControl.stop(); reserveControl = null; }
-  function keyboardOnly(text) { reserveMode = false; problem(text || MSG_TASTIERA); }
+  function stopReserve() {
+    reserveCancel = true;
+    if (doneBtn) doneBtn.hidden = true;
+    if (reserveControl && reserveControl.stop) reserveControl.stop(false);
+    reserveControl = null;
+  }
+  function keyboardOnly(text, diag) {
+    if (doneBtn) doneBtn.hidden = true;
+    problem(text || MSG_TASTIERA, diag);
+    reserveMode = false;
+  }
+  function promptResume(msg) {
+    if (doneBtn) doneBtn.hidden = true;
+    resumeBtn.hidden = false;
+    setPhase('listening', msg || 'Tocca per continuare a parlare.');
+  }
   function startReserve() {
     var R = recorder();
     if (!open || muted) return;
-    if (!R) { keyboardOnly(); return; }
+    if (!R) { keyboardOnly(MSG_TASTIERA, { code: 'no_recorder' }); return; }
     reserveMode = true;
     reserveCancel = false;
+    hideDiag();
+    resumeBtn.hidden = true;
     stopRecognition();
+    setAudioSession('play-and-record');
     setPhase('listening', 'Accendo il microfono…');
-    var ready = stream ? Promise.resolve(stream) : openMic();
+    var ready = (stream && hasLiveTrack(stream)) ? Promise.resolve(stream) : openMic();
     ready.then(function (s) {
       if (!open || reserveCancel || muted) return;
-      if (!s) { keyboardOnly(); return; }
+      if (!s) { keyboardOnly(MSG_TASTIERA, { code: 'no_stream' }); return; }
       setTracksEnabled(true);
       setPhase('listening', 'Ti ascolto… parla pure.');
       heardEl.textContent = '';
+      if (doneBtn) doneBtn.hidden = false;
       reserveControl = {};
       var ctl = reserveControl;
       return R.record(s, { control: ctl, cancel: function () { return reserveCancel || !open; } }).then(function (out) {
         if (reserveControl === ctl) reserveControl = null;
+        if (doneBtn) doneBtn.hidden = true;
         if (!open || reserveCancel || out.cancelled) return;
-        // Chiude il microfono mentre Altravì risponde: sul telefono la voce registrata e la risposta si disturbano.
+        // Chiude il microfono e riporta l'audio in modalità altoparlante a volume pieno prima della risposta.
         closeMic();
-        if (!out.spoke || !out.blob || out.blob.size < 200) { if (!muted) startReserve(); return; }
+        setAudioSession('playback');
+        var hasAudio = out.blob && out.blob.size >= 400;
+        var shouldSend = hasAudio && (out.spoke || out.manual || !out.meterUsed);
+        if (!shouldSend) {
+          emptyRecordings++;
+          if (emptyRecordings >= 3) {
+            emptyRecordings = 0;
+            promptResume('Non ho sentito la voce. Tocca per riprovare.');
+            return;
+          }
+          if (!muted) startReserve();
+          return;
+        }
+        emptyRecordings = 0;
         setPhase('thinking', 'Sto capendo quello che hai detto…');
         return R.transcribe(out.blob, 'it').then(function (text) {
           if (!open) return;
-          if (!text) { if (!muted) startReserve(); return; }
+          if (!text) {
+            emptyRecordings++;
+            if (emptyRecordings >= 3) {
+              emptyRecordings = 0;
+              promptResume('Non ho sentito la voce. Tocca per riprovare.');
+              return;
+            }
+            if (!muted) startReserve();
+            return;
+          }
+          emptyRecordings = 0;
           submitSpoken(text.slice(0, 2000));
         }, function (err) {
           if (!open) return;
-          keyboardOnly((err && err.message) || MSG_TASTIERA);
+          var friendly = (err && err.status && err.message) ? err.message : 'Non riesco a raggiungere Altravì per trascrivere la voce. Controlla la connessione e riprova.';
+          keyboardOnly(friendly, {
+            mime: (err && err.mime) || out.mime,
+            blobSize: (err && err.blobSize != null) ? err.blobSize : out.blobSize,
+            maxLevel: out.maxLevel,
+            ctxState: out.ctxState,
+            reason: out.reason,
+            status: err && err.status,
+            code: err && err.code,
+            name: err && err.name
+          });
         });
-      }, function () { if (open) keyboardOnly(); });
+      }, function (err) {
+        if (doneBtn) doneBtn.hidden = true;
+        if (!open) return;
+        if (err && err.code === 'mic_ended') {
+          closeMic();
+          promptResume('Tocca per continuare a parlare.');
+          return;
+        }
+        keyboardOnly(MSG_TASTIERA, { code: (err && err.code) || 'record_err', name: err && err.name });
+      });
     }, function (err) {
+      if (doneBtn) doneBtn.hidden = true;
       if (!open) return;
       var name = err && err.name;
-      if (name === 'NotAllowedError' || name === 'SecurityError') { micDenied = true; reserveMode = false; problem(deniedMessage()); }
-      else keyboardOnly();
+      if (turn > 0) {
+        promptResume('Tocca per continuare a parlare.');
+        return;
+      }
+      if (name === 'NotAllowedError' || name === 'SecurityError') { micDenied = true; reserveMode = false; problem(deniedMessage(), { name: name }); }
+      else keyboardOnly(MSG_TASTIERA, { name: name || 'mic_err' });
     });
   }
   function startListening() {
@@ -353,6 +464,9 @@
     clearTimeout(deadTimer); deadTimer = null;
     heardEl.textContent = '';
     resumeBtn.hidden = true;
+    if (doneBtn) doneBtn.hidden = true;
+    hideDiag();
+    setAudioSession('play-and-record');
     var r;
     try { r = new SR(); } catch (_) { problem('Non riesco a usare il microfono adesso. Torna a scrivere la tua domanda.'); return; }
     rec = r;
@@ -432,9 +546,11 @@
     }
     restartTimer = setTimeout(function () { if (open && !muted && phase === 'listening') startListening(); }, 250);
   }
-  function problem(text) {
+  function problem(text, diag) {
     setPhase('problem', text);
     resumeBtn.hidden = true;
+    if (doneBtn) doneBtn.hidden = true;
+    showDiag(diag);
   }
 
   function endOfSentence() {
@@ -456,6 +572,8 @@
     }
     turn++;
     var myTurn = turn;
+    if (isIOS()) closeMic();
+    setAudioSession('playback');
     setPhase('thinking', 'Sto pensando…');
     addLog('Tu', text, 'user');
     heardEl.textContent = '';
@@ -620,7 +738,10 @@
     document.documentElement.classList.add('talk-open');
     logEl.innerHTML = '';
     heardEl.textContent = '';
+    if (doneBtn) doneBtn.hidden = true;
     resumeBtn.hidden = true;
+    hideDiag();
+    emptyRecordings = 0;
     updateMute();
     setPhase('listening', 'Accendo il microfono…');
     unlockAudio();
@@ -655,7 +776,9 @@
     if (wakeLock) { try { wakeLock.release(); } catch (_) {} wakeLock = null; }
     view.hidden = true;
     document.documentElement.classList.remove('talk-open');
-    try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (_) {}
+    if (doneBtn) doneBtn.hidden = true;
+    hideDiag();
+    setAudioSession('auto');
     try { (lastFocus && lastFocus.focus && lastFocus !== document.body ? lastFocus : input).focus({ preventScroll: true }); } catch (_) {}
     window.scrollTo({ top: document.body.scrollHeight });
   }
@@ -684,7 +807,19 @@
   view.querySelector('#talk-exit').addEventListener('click', closeView);
   view.querySelector('#talk-exit-top').addEventListener('click', closeView);
   muteBtn.addEventListener('click', toggleMute);
-  resumeBtn.addEventListener('click', function () { resumeBtn.hidden = true; restarts = 0; unlockAudio(); startListening(); });
+  if (doneBtn) doneBtn.addEventListener('click', function () {
+    if (reserveControl && reserveControl.stop) reserveControl.stop(true);
+  });
+  resumeBtn.addEventListener('click', function () {
+    resumeBtn.hidden = true;
+    restarts = 0;
+    emptyRecordings = 0;
+    unlockAudio();
+    if ((reserveMode || preferRecording()) && (!stream || !hasLiveTrack(stream))) {
+      micPending = askMic();
+    }
+    startListening();
+  });
   document.addEventListener('keydown', function (e) { if (open && e.key === 'Escape') closeView(); });
   document.addEventListener('visibilitychange', function () {
     if (!open) return;

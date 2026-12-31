@@ -14,6 +14,14 @@
   var toggle = document.getElementById('btn-voice');
   var nativeToggle = document.getElementById('voice-native');
   var status = document.getElementById('voice-status');
+  function isIOS() {
+    var ua = navigator.userAgent || '';
+    return /iP(hone|ad|od)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+  function useHtmlAudio() { return isIOS(); }
+  function setAudioSession(type) {
+    try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (_) {}
+  }
 
   try { native = localStorage.getItem('altravia_voice_native') === '1'; } catch (_) {}
   try { enabled = localStorage.getItem('altravia_voice_enabled') !== '0'; } catch (_) {}
@@ -32,22 +40,29 @@
   function norm(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
 
   function unlock() {
+    setAudioSession('playback');
+    if (!useHtmlAudio()) {
+      try {
+        var C = window.AudioContext || window.webkitAudioContext;
+        if (C) {
+          if (!ctx || ctx.state === 'closed') ctx = new C();
+          if (ctx.state !== 'running') { var p = ctx.resume(); if (p && p.catch) p.catch(function () {}); }
+          var b = ctx.createBuffer(1, 1, 22050);
+          var src = ctx.createBufferSource();
+          src.buffer = b; src.connect(ctx.destination); src.start(0);
+          return;
+        }
+      } catch (_) { ctx = null; }
+    }
     try {
-      if (navigator.audioSession) navigator.audioSession.type = 'playback';
-    } catch (_) {}
-    try {
-      var C = window.AudioContext || window.webkitAudioContext;
-      if (C) {
-        if (!ctx || ctx.state === 'closed') ctx = new C();
-        if (ctx.state !== 'running') { var p = ctx.resume(); if (p && p.catch) p.catch(function () {}); }
-        var b = ctx.createBuffer(1, 1, 22050);
-        var src = ctx.createBufferSource();
-        src.buffer = b; src.connect(ctx.destination); src.start(0);
-        return;
+      if (!htmlAudio) {
+        htmlAudio = new Audio();
+        htmlAudio.setAttribute('playsinline', '');
+        htmlAudio.playsInline = true;
+        htmlAudio.preload = 'auto';
       }
-    } catch (_) { ctx = null; }
-    try {
-      if (!htmlAudio) { htmlAudio = new Audio(); htmlAudio.setAttribute('playsinline', ''); }
+      htmlAudio.muted = false;
+      htmlAudio.volume = 1;
       htmlAudio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAABAAEA';
       var q = htmlAudio.play(); if (q && q.catch) q.catch(function () {});
     } catch (_) {}
@@ -94,7 +109,7 @@
     s.stopped = true;
     s.ctrl.abort();
     if (s.source) { try { s.source.onended = null; s.source.stop(); } catch (_) {} s.source = null; }
-    if (s.url) { try { htmlAudio.pause(); } catch (_) {} URL.revokeObjectURL(s.url); s.url = null; }
+    if (s.url) { try { if (htmlAudio) htmlAudio.pause(); } catch (_) {} URL.revokeObjectURL(s.url); s.url = null; }
     if (s.finishPlay) { var f = s.finishPlay; s.finishPlay = null; f(); }
   }
   function stop() {
@@ -129,7 +144,7 @@
     if (replay.has(cacheKey)) {
       item.promise = Promise.resolve().then(function () {
         var buf = decode(replay.get(cacheKey));
-        if (ctx) return new Promise(function (resolve, reject) { ctx.decodeAudioData(buf, resolve, reject); });
+        if (ctx && !useHtmlAudio()) return new Promise(function (resolve, reject) { ctx.decodeAudioData(buf, resolve, reject); });
         return { buffer: buf };
       });
       item.promise.catch(function () {});
@@ -175,7 +190,7 @@
       replay.set(cacheKey, d.audio);
       if (replay.size > 30) replay.delete(replay.keys().next().value);
       var buf = decode(d.audio);
-      if (ctx) return await new Promise(function (resolve, reject) { ctx.decodeAudioData(buf, resolve, reject); });
+      if (ctx && !useHtmlAudio()) return await new Promise(function (resolve, reject) { ctx.decodeAudioData(buf, resolve, reject); });
       return { buffer: buf };
     });
     item.promise.catch(function () {});
@@ -200,7 +215,8 @@
 
   async function play(s, audio) {
     if (s.stopped || current !== s) return;
-    if (ctx) {
+    setAudioSession('playback');
+    if (ctx && !useHtmlAudio()) {
       await new Promise(function (resolve) {
         var c = ctx;
         var src = c.createBufferSource();
@@ -260,10 +276,25 @@
       return;
     }
     await new Promise(function (resolve, reject) {
-      if (!htmlAudio) { htmlAudio = new Audio(); htmlAudio.setAttribute('playsinline', ''); }
+      if (!htmlAudio) {
+        htmlAudio = new Audio();
+        htmlAudio.setAttribute('playsinline', '');
+        htmlAudio.playsInline = true;
+      }
+      htmlAudio.muted = false;
+      htmlAudio.volume = 1;
+      if (s.url) { try { URL.revokeObjectURL(s.url); } catch (_) {} }
       s.url = URL.createObjectURL(new Blob([audio.buffer], { type: 'audio/mpeg' }));
       htmlAudio.src = s.url;
-      var done = function () { hideBlocked(retry); if (s.url) URL.revokeObjectURL(s.url); s.url = null; s.finishPlay = null; resolve(); };
+      var ended = false;
+      var done = function () {
+        if (ended) return;
+        ended = true;
+        hideBlocked(retry);
+        if (s.url) { try { URL.revokeObjectURL(s.url); } catch (_) {} s.url = null; }
+        if (s.finishPlay === done) s.finishPlay = null;
+        resolve();
+      };
       var retry = function () {
         if (s.stopped || current !== s) return;
         attempt();

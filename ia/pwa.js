@@ -27,6 +27,7 @@
 
 
   var waitingWorker = null;
+  var swRegistration = null;
   var updateBanner = $('upd');
   if (updateBanner && window.ResizeObserver) {
     new ResizeObserver(function () {
@@ -44,7 +45,12 @@
     });
     var registerWorker = function () {
       navigator.serviceWorker.register('/ia/sw.js', { scope: '/ia/', updateViaCache: 'none' }).then(function (reg) {
-        if (reg.waiting && ownController()) { waitingWorker = reg.waiting; $('upd').hidden = false; }
+        swRegistration = reg;
+        function checkWaiting() {
+          if (reg.waiting && ownController()) { waitingWorker = reg.waiting; $('upd').hidden = false; }
+        }
+        checkWaiting();
+        reg.update().then(checkWaiting, function () {});
         reg.addEventListener('updatefound', function () {
           var nw = reg.installing;
           if (!nw) return;
@@ -52,16 +58,35 @@
             if (nw.state === 'installed' && ownController()) { waitingWorker = nw; $('upd').hidden = false; }
           });
         });
-        setInterval(function () { reg.update().catch(function () {}); }, 30 * 60 * 1000);
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) reg.update().then(checkWaiting, function () {});
+        });
+        window.addEventListener('pageshow', function () {
+          reg.update().then(checkWaiting, function () {});
+        });
+        setInterval(function () { reg.update().then(checkWaiting, function () {}); }, 30 * 60 * 1000);
       }).catch(function () {});
     };
     if (document.readyState === 'complete') registerWorker();
     else document.addEventListener('DOMContentLoaded', registerWorker);
   }
-  $('upd-btn').addEventListener('click', function () {
-    if (waitingWorker) { try { waitingWorker.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {} }
-    setTimeout(function () { location.reload(); }, 1200);
-  });
+  function activateWaitingAndReload() {
+    var w = waitingWorker || (swRegistration && swRegistration.waiting);
+    if (w) {
+      try { w.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+      setTimeout(function () { location.reload(); }, 1200);
+      return;
+    }
+    if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistration) {
+      navigator.serviceWorker.getRegistration('/ia/').then(function (reg) {
+        if (reg && reg.waiting) { try { reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {} }
+        setTimeout(function () { location.reload(); }, 800);
+      }, function () { location.reload(); });
+      return;
+    }
+    location.reload();
+  }
+  $('upd-btn').addEventListener('click', activateWaitingAndReload);
 
   // ---------------- TRASCINA PER AGGIORNARE ----------------
   (function () {
@@ -95,7 +120,7 @@
       if (dist >= threshold && atTop()) {
         ptr.classList.add('show', 'loading');
         label.textContent = 'Aggiornamento…';
-        setTimeout(function () { location.reload(); }, 350);
+        setTimeout(activateWaitingAndReload, 350);
       } else ptr.classList.remove('show');
       dist = 0;
     }

@@ -62,3 +62,10 @@ html.talk-open .voice-blocked{z-index:95}
 @media(prefers-reduced-motion:reduce){
  .talk-avatar .talk-face,.talk-avatar .talk-face .avatar,.talk-avatar .talk-ring{animation:none!important}
 }
+
+/* Tasto «Ho finito di parlare» e riga discreta «Dettagli» sugli errori */
+.talk-done{margin-top:10px;padding:12px 22px;border-radius:999px;border:1.5px solid var(--em,#0f5c4d);background:var(--em,#0f5c4d);color:#fff;font:600 16px/1.2 inherit;cursor:pointer;min-height:46px}
+.talk-diag{margin-top:12px;max-width:92%;font-size:12px;color:var(--muted,#6b6258);text-align:center}
+.talk-diag summary{cursor:pointer;list-style:none;text-decoration:underline;text-underline-offset:3px}
+.talk-diag summary::-webkit-details-marker{display:none}
+.talk-diag code{display:block;margin-top:6px;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.06);font-size:11px;line-height:1.35;word-break:break-word;user-select:all}
