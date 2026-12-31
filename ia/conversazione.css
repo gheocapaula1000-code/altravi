@@ -1,0 +1,49 @@
+/* Altravì — conversazione a voce. Usa i colori dell'app (--em, --surface…) così il nuovo stile la può ritoccare. */
+.composer{flex-wrap:wrap}
+.talk-launch{order:-1;flex:0 0 100%;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:max-content;margin:0 0 2px auto;min-height:42px;padding:6px 16px;border-radius:999px;border:0;background:var(--em,#0f5c4d);color:#fff;font:inherit;font-size:16px;font-weight:700;box-shadow:0 4px 14px rgba(15,92,77,.22);cursor:pointer}
+.talk-launch:focus-visible{outline:3px solid var(--amber,#92400e);outline-offset:2px}
+body{padding-bottom:210px}
+
+.talk-view{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:var(--bg,#f6faf8);color:var(--ink,#0f172a);padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+.talk-view[hidden]{display:none!important}
+html.talk-open,html.talk-open body{overflow:hidden}
+.talk-head{display:flex;align-items:center;justify-content:space-between;padding:10px 16px}
+.talk-title{font-weight:800;font-size:1.3em;color:var(--em-dark,#0a4237)}
+.talk-exit-top{width:46px;height:46px;border-radius:50%;border:1px solid var(--border,#d9e6e0);background:var(--surface,#fff);color:var(--em-dark,#0a4237);font-size:20px;cursor:pointer}
+.talk-stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:8px 20px;min-height:0;text-align:center}
+.talk-avatar{position:relative;width:min(46vw,200px);height:min(46vw,200px);display:flex;align-items:center;justify-content:center}
+.talk-face{position:relative;width:72%;height:72%;border-radius:50%;overflow:hidden;background:var(--surface,#fff);box-shadow:0 10px 30px rgba(15,92,77,.22);display:flex;align-items:center;justify-content:center;transition:transform .3s}
+.talk-face img{width:100%;height:100%;object-fit:cover}
+.talk-ring{position:absolute;inset:0;border-radius:50%;border:3px solid var(--em,#0f5c4d);opacity:0}
+.talk-avatar[data-phase="listening"] .talk-ring{animation:talk-pulse 2s ease-out infinite}
+.talk-avatar[data-phase="listening"] .talk-ring2{animation-delay:1s}
+.talk-avatar[data-phase="speaking"] .talk-face{animation:talk-talk .6s ease-in-out infinite}
+.talk-avatar[data-phase="speaking"] .talk-ring{opacity:.5;animation:talk-pulse 1s ease-out infinite}
+.talk-avatar[data-phase="thinking"] .talk-face{animation:talk-think 1.6s ease-in-out infinite}
+.talk-avatar[data-phase="muted"] .talk-face,.talk-avatar[data-phase="problem"] .talk-face{filter:grayscale(.7);opacity:.75}
+@keyframes talk-pulse{0%{transform:scale(.72);opacity:.7}100%{transform:scale(1.15);opacity:0}}
+@keyframes talk-talk{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes talk-think{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.talk-ring,.talk-face{animation:none!important}}
+.talk-state{margin:0;font-size:1.2em;font-weight:700;color:var(--em-dark,#0a4237);max-width:560px}
+.talk-heard{margin:0;min-height:1.5em;font-size:1.05em;color:var(--ink,#0f172a);max-width:560px}
+.talk-log{width:100%;max-width:560px;max-height:26vh;overflow:auto;display:flex;flex-direction:column;gap:6px;text-align:left}
+.talk-line{margin:0;padding:8px 12px;border-radius:14px;background:var(--surface,#fff);border:1px solid var(--border,#d9e6e0);font-size:15px}
+.talk-line.talk-user{align-self:flex-end;background:var(--em-light,#e6f4ef)}
+.talk-line.talk-error{background:var(--red-bg,#fee2e2)}
+.talk-resume{min-height:48px;padding:10px 18px;border-radius:999px;border:0;background:var(--em,#0f5c4d);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.talk-actions{display:flex;gap:14px;justify-content:center;padding:12px 16px 18px}
+.talk-btn{flex:1 1 0;max-width:240px;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:22px;border:1px solid var(--border,#d9e6e0);background:var(--surface,#fff);color:var(--em-dark,#0a4237);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.talk-btn.talk-exit{background:var(--em,#0f5c4d);border-color:var(--em,#0f5c4d);color:#fff}
+.talk-btn.is-muted{background:var(--red-bg,#fee2e2);color:#7f1d1d;border-color:#fecaca}
+.talk-face-svg{background:transparent;box-shadow:none;overflow:visible}
+.talk-face-svg svg{width:100%;height:100%;border-radius:24%}
+.talk-avatar[data-phase="listening"] .talk-face-svg svg{animation:talk-bob 2.4s ease-in-out infinite}
+@keyframes talk-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+html.talk-open .voice-blocked{z-index:95}
+/* Computer: il pulsante sta nella riga di scrittura, così non copre gli esempi. */
+@media (min-width:700px) and (pointer:fine){
+  .composer{flex-wrap:nowrap;align-items:flex-end}
+  .talk-launch{order:0;flex:0 0 auto;width:auto;margin:0;min-height:46px;white-space:nowrap}
+  body{padding-bottom:160px}
+}

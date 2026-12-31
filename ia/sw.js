@@ -1,16 +1,18 @@
 /* Altravì — Service Worker (solo per /ia/), ripreso dall'Assistente */
-var VERSION = '0.1.14';
+var VERSION = '0.1.15';
 var CACHE = 'altravi-ia-v' + VERSION;
 var SHELL = [
   "/ia/",
-  "/ia/ia.css?v=0.1.14",
-  "/ia/ia.js?v=0.1.14",
-  "/ia/voce.js?v=0.1.14",
-  "/ia/microfono.js?v=0.1.14",
-  "/ia/pwa.js?v=0.1.14",
-  "/ia/pwa.css?v=0.1.14",
-  "/ia/nuovo.css?v=0.1.14",
-  "/ia/storico.js?v=0.1.14",
+  "/ia/ia.css?v=0.1.15",
+  "/ia/ia.js?v=0.1.15",
+  "/ia/voce.js?v=0.1.15",
+  "/ia/microfono.js?v=0.1.15",
+  "/ia/pwa.js?v=0.1.15",
+  "/ia/pwa.css?v=0.1.15",
+  "/ia/conversazione.js?v=0.1.15",
+  "/ia/conversazione.css?v=0.1.15",
+  "/ia/nuovo.css?v=0.1.15",
+  "/ia/storico.js?v=0.1.15",
   "/ia/avatar.svg",
   "/ia/manifest.webmanifest",
   "/ia/icons/AltraV_AI_icona-16.png",

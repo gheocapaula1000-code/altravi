@@ -1,0 +1,576 @@
+/* Altravì — conversazione a voce a mani libere, nella stessa conversazione del testo.
+   Modulo separato: usa il campo di scrittura e il pulsante Invia già esistenti,
+   quindi ogni frase detta compare nella chat come testo. */
+(function () {
+  'use strict';
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var form = document.getElementById('composer');
+  var input = document.getElementById('msg');
+  var send = document.getElementById('btn-send');
+  var chat = document.getElementById('chat');
+  var nativeToggle = document.getElementById('voice-native');
+  if (!form || !input || !send || !chat) return;
+
+  var SILENCE_MS = 1300;
+  var SILENCE_LONG_MS = 2400;
+  var BARGE_MS = 380;
+
+  /* ---------- Pulsante vicino alla barra di scrittura ---------- */
+  var launch = document.createElement('button');
+  launch.type = 'button';
+  launch.id = 'btn-talk';
+  launch.className = 'talk-launch';
+  launch.setAttribute('aria-label', 'Parla con Altravì: conversazione a voce');
+  launch.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 10v4"/></svg><span>Parla con Altravì</span>';
+  form.insertBefore(launch, form.firstChild);
+
+  /* ---------- Vista a tutto schermo ---------- */
+  var view = document.createElement('div');
+  view.id = 'talk-view';
+  view.className = 'talk-view';
+  view.setAttribute('role', 'dialog');
+  view.setAttribute('aria-modal', 'true');
+  view.setAttribute('aria-labelledby', 'talk-title');
+  view.hidden = true;
+  view.innerHTML =
+    '<div class="talk-head"><span id="talk-title" class="talk-title">Altravì</span>' +
+    '<button type="button" class="talk-exit-top" id="talk-exit-top" aria-label="Esci dalla conversazione a voce">✕</button></div>' +
+    '<div class="talk-stage">' +
+      '<div class="talk-avatar" id="talk-avatar" aria-hidden="true">' +
+        '<span class="talk-ring"></span><span class="talk-ring talk-ring2"></span>' +
+        '<span class="talk-face"><img src="/ia/icons/AltraV_AI_icona-192.png" alt="" /></span>' +
+      '</div>' +
+      '<p class="talk-state" id="talk-state" role="status" aria-live="polite"></p>' +
+      '<p class="talk-heard" id="talk-heard"></p>' +
+      '<div class="talk-log" id="talk-log" aria-live="polite"></div>' +
+      '<button type="button" class="talk-resume" id="talk-resume" hidden>Tocca per continuare a parlare</button>' +
+    '</div>' +
+    '<div class="talk-actions">' +
+      '<button type="button" class="talk-btn talk-mute" id="talk-mute" aria-pressed="false">' +
+        '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg>' +
+        '<span id="talk-mute-label">Spegni il microfono</span></button>' +
+      '<button type="button" class="talk-btn talk-exit" id="talk-exit">' +
+        '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>' +
+        '<span>Torna a scrivere</span></button>' +
+    '</div>';
+  document.body.appendChild(view);
+  // Se il nuovo stile ha già messo l'avatar simpatico di Altravì nella pagina, usa quello.
+  (function useNewAvatar() {
+    var src = document.querySelector('.brand svg.avatar') || document.querySelector('svg.avatar');
+    var face = view.querySelector('.talk-face');
+    if (!src || !face) return;
+    var copy = src.cloneNode(true);
+    var n = 0;
+    Array.prototype.forEach.call(copy.querySelectorAll('[id]'), function (el) {
+      var old = el.getAttribute('id');
+      var fresh = 'talk-' + old + '-' + (++n);
+      Array.prototype.forEach.call(copy.querySelectorAll('*'), function (x) {
+        Array.prototype.forEach.call(['fill', 'stroke', 'clip-path', 'mask', 'filter'], function (attr) {
+          if (x.getAttribute(attr) === 'url(#' + old + ')') x.setAttribute(attr, 'url(#' + fresh + ')');
+        });
+      });
+      el.setAttribute('id', fresh);
+    });
+    copy.removeAttribute('class');
+    copy.setAttribute('class', 'avatar talk-avatar-svg');
+    face.innerHTML = '';
+    face.appendChild(copy);
+    face.classList.add('talk-face-svg');
+  })();
+
+  var avatar = view.querySelector('#talk-avatar');
+  var stateEl = view.querySelector('#talk-state');
+  var heardEl = view.querySelector('#talk-heard');
+  var logEl = view.querySelector('#talk-log');
+  var resumeBtn = view.querySelector('#talk-resume');
+  var muteBtn = view.querySelector('#talk-mute');
+  var muteLabel = view.querySelector('#talk-mute-label');
+
+  /* ---------- Stato ---------- */
+  var open = false;
+  var phase = 'idle';
+  var muted = false;
+  var rec = null;
+  var recStarting = false;
+  var finalText = '';
+  var interimText = '';
+  var silenceTimer = null;
+  var restartTimer = null;
+  var restarts = 0;
+  var turn = 0;
+  var stream = null;
+  var audioCtx = null;
+  var analyser = null;
+  var levelBuf = null;
+  var bargeTimer = null;
+  var noiseFloor = 0.01;
+  var speakingSince = 0;
+  var savedDraft = '';
+  var lastFocus = null;
+  var wakeLock = null;
+  var activeSources = 0;
+  var lastAudioAt = 0;
+  var voiceRequestedAt = 0;
+  var pendingVoice = 0;
+  var answerDoneAt = 0;
+  var watchTimer = null;
+  var chatCountAtSend = 0;
+  var blockedNoted = false;
+
+  function isIOS() {
+    var ua = navigator.userAgent || '';
+    return /iP(hone|ad|od)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+  function setPhase(p, text) {
+    phase = p;
+    view.setAttribute('data-phase', p);
+    avatar.setAttribute('data-phase', p);
+    if (text != null) stateEl.textContent = text;
+  }
+  function language() {
+    if (!nativeToggle || !nativeToggle.checked) return 'it-IT';
+    var lang = navigator.language || (navigator.languages && navigator.languages[0]) || 'it-IT';
+    if (/^it$/i.test(lang)) lang = 'it-IT';
+    return lang || 'it-IT';
+  }
+
+  /* ---------- Voce: segue la lettura frase per frase già esistente ---------- */
+  function hookVoice() {
+    var V = window.AltraviaVoice;
+    if (V && !V.__talkWrapped && typeof V.begin === 'function') {
+      var begin = V.begin;
+      V.begin = function () {
+        var s = begin.apply(this, arguments);
+        // Nella conversazione a voce Altravì risponde sempre a voce, frase per frase mentre scrive.
+        if (open && s && typeof s === 'object') s.active = true;
+        return s;
+      };
+      V.__talkWrapped = true;
+    }
+  }
+  // Conta i pezzi audio in riproduzione, senza toccare voce.js.
+  (function hookAudioNodes() {
+    var P = window.AudioBufferSourceNode && window.AudioBufferSourceNode.prototype;
+    if (P && !P.__talkHooked) {
+      var start = P.start;
+      P.start = function () {
+        var d = this.buffer ? this.buffer.duration : 0;
+        if (d > 0.08) {
+          activeSources++;
+          lastAudioAt = Date.now();
+          var node = this, done = false;
+          node.addEventListener('ended', function () {
+            if (done) return; done = true;
+            activeSources = Math.max(0, activeSources - 1);
+            lastAudioAt = Date.now();
+          });
+        }
+        return start.apply(this, arguments);
+      };
+      P.__talkHooked = true;
+    }
+    var M = window.HTMLMediaElement && window.HTMLMediaElement.prototype;
+    if (M && !M.__talkHooked) {
+      var play = M.play;
+      M.play = function () {
+        var el = this;
+        if (/^blob:/.test(el.currentSrc || el.src || '')) {
+          activeSources++;
+          lastAudioAt = Date.now();
+          var done = false;
+          var fin = function () { if (done) return; done = true; activeSources = Math.max(0, activeSources - 1); lastAudioAt = Date.now(); };
+          el.addEventListener('ended', fin, { once: true });
+          el.addEventListener('pause', fin, { once: true });
+        }
+        return play.apply(this, arguments);
+      };
+      M.__talkHooked = true;
+    }
+  })();
+  (function hookFetch() {
+    var f = window.fetch;
+    if (!f || f.__talkHooked) return;
+    var wrapped = function (u) {
+      var url = typeof u === 'string' ? u : (u && u.url) || '';
+      var isVoice = /\/altravi-ia\/voice(\?|$)/.test(url);
+      if (isVoice) { pendingVoice++; voiceRequestedAt = Date.now(); }
+      var p = f.apply(this, arguments);
+      if (isVoice) p.then(function () { pendingVoice = Math.max(0, pendingVoice - 1); voiceRequestedAt = Date.now(); }, function () { pendingVoice = Math.max(0, pendingVoice - 1); voiceRequestedAt = Date.now(); });
+      return p;
+    };
+    wrapped.__talkHooked = true;
+    window.fetch = wrapped;
+  })();
+
+  function unlockAudio() {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (_) {}
+    try {
+      var V = window.AltraviaVoice;
+      // «Ascolta» sblocca l'audio dentro il tocco; con testo vuoto non legge nulla.
+      if (V && V.isEnabled && !V.isEnabled()) { V.read('', ''); V.stop(); }
+      else if (V && V.prepareSpeech) V.prepareSpeech();
+    } catch (_) {}
+  }
+
+  /* ---------- Microfono: livello per interrompere Altravì ---------- */
+  function openMic() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.resolve(null);
+    return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (s) {
+      stream = s;
+      try {
+        var C = window.AudioContext || window.webkitAudioContext;
+        if (C) {
+          audioCtx = new C();
+          var src = audioCtx.createMediaStreamSource(s);
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 1024;
+          src.connect(analyser);
+          levelBuf = new Uint8Array(analyser.fftSize);
+          if (audioCtx.state !== 'running') { var p = audioCtx.resume(); if (p && p.catch) p.catch(function () {}); }
+        }
+      } catch (_) { analyser = null; }
+      return s;
+    });
+  }
+  function closeMic() {
+    if (stream) { try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (_) {} }
+    stream = null;
+    if (audioCtx) { try { audioCtx.close(); } catch (_) {} }
+    audioCtx = null; analyser = null;
+  }
+  function setTracksEnabled(on) {
+    if (stream) { try { stream.getAudioTracks().forEach(function (t) { t.enabled = on; }); } catch (_) {} }
+  }
+  function level() {
+    if (!analyser || !levelBuf) return 0;
+    analyser.getByteTimeDomainData(levelBuf);
+    var sum = 0;
+    for (var i = 0; i < levelBuf.length; i++) { var v = (levelBuf[i] - 128) / 128; sum += v * v; }
+    return Math.sqrt(sum / levelBuf.length);
+  }
+
+  /* ---------- Riconoscimento vocale ---------- */
+  function stopRecognition() {
+    clearTimeout(silenceTimer); silenceTimer = null;
+    clearTimeout(restartTimer); restartTimer = null;
+    var r = rec;
+    rec = null;
+    recStarting = false;
+    if (r) {
+      r.onresult = r.onerror = r.onend = r.onstart = null;
+      try { r.abort(); } catch (_) {}
+    }
+  }
+  function scheduleSilence() {
+    clearTimeout(silenceTimer);
+    var t = (finalText + ' ' + interimText).trim();
+    if (!t) return;
+    var words = t.split(/\s+/).length;
+    silenceTimer = setTimeout(function () { endOfSentence(); }, words < 2 ? SILENCE_LONG_MS : SILENCE_MS);
+  }
+  function startListening() {
+    if (!open || muted) return;
+    if (rec || recStarting) return;
+    if (!SR) { problem('Questo browser non permette di parlare con Altravì. Torna a scrivere la tua domanda.'); return; }
+    finalText = ''; interimText = '';
+    heardEl.textContent = '';
+    resumeBtn.hidden = true;
+    var r;
+    try { r = new SR(); } catch (_) { problem('Non riesco a usare il microfono adesso. Torna a scrivere la tua domanda.'); return; }
+    rec = r;
+    recStarting = true;
+    r.lang = language();
+    r.interimResults = true;
+    r.continuous = !isIOS();
+    r.maxAlternatives = 1;
+    r.onstart = function () { if (rec === r) { recStarting = false; restarts = 0; } };
+    r.onresult = function (e) {
+      if (rec !== r) return;
+      var fin = '', inter = '';
+      for (var i = 0; i < e.results.length; i++) {
+        var t = e.results[i][0].transcript;
+        if (e.results[i].isFinal) fin += t + ' '; else inter += t + ' ';
+      }
+      finalText = fin.replace(/\s+/g, ' ').trim();
+      interimText = inter.replace(/\s+/g, ' ').trim();
+      heardEl.textContent = (finalText + ' ' + interimText).trim();
+      scheduleSilence();
+    };
+    r.onerror = function (e) {
+      if (rec !== r) return;
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+        stopRecognition();
+        problem('Il microfono non è permesso. Per parlare con Altravì, consenti il microfono nelle impostazioni del browser. Intanto puoi scrivere.');
+      } else if (e.error === 'audio-capture') {
+        stopRecognition();
+        problem('Non trovo un microfono su questo dispositivo. Puoi scrivere la tua domanda.');
+      } else if (e.error === 'language-not-supported') {
+        try { r.lang = 'it-IT'; } catch (_) {}
+      }
+    };
+    r.onend = function () {
+      if (rec !== r) return;
+      rec = null;
+      recStarting = false;
+      var t = (finalText + ' ' + interimText).trim();
+      if (phase === 'listening' && t) { endOfSentence(); return; }
+      if (open && !muted && phase === 'listening') restartSoon();
+    };
+    try {
+      r.start();
+      setPhase('listening', 'Ti ascolto… parla pure.');
+    } catch (_) {
+      rec = null; recStarting = false;
+      restartSoon();
+    }
+  }
+  function restartSoon() {
+    clearTimeout(restartTimer);
+    restarts++;
+    if (restarts > 6) {
+      restarts = 0;
+      resumeBtn.hidden = false;
+      setPhase('listening', 'Tocca per continuare a parlare.');
+      return;
+    }
+    restartTimer = setTimeout(function () { if (open && !muted && phase === 'listening') startListening(); }, 250);
+  }
+  function problem(text) {
+    setPhase('problem', text);
+    resumeBtn.hidden = true;
+  }
+
+  function endOfSentence() {
+    var text = (finalText + ' ' + interimText).replace(/\s+/g, ' ').trim();
+    stopRecognition();
+    if (!open) return;
+    if (!text || !/[\p{L}\p{N}]/u.test(text)) { if (!muted) startListening(); return; }
+    submitSpoken(text.slice(0, 2000));
+  }
+
+  /* ---------- Invio nella stessa conversazione ---------- */
+  function botMessages() {
+    return chat.querySelectorAll('.msg.bot:not(.attesa)');
+  }
+  function submitSpoken(text) {
+    if (send.disabled) {
+      setTimeout(function () { if (open) submitSpoken(text); }, 400);
+      return;
+    }
+    turn++;
+    var myTurn = turn;
+    setPhase('thinking', 'Sto pensando…');
+    addLog('Tu', text, 'user');
+    heardEl.textContent = '';
+    savedDraft = input.value;
+    chatCountAtSend = botMessages().length;
+    input.value = text;
+    try { form.requestSubmit(); } catch (_) { form.dispatchEvent(new Event('submit', { cancelable: true })); }
+    if (savedDraft) { input.value = savedDraft; input.dispatchEvent(new Event('input', { bubbles: true })); }
+    answerDoneAt = 0;
+    blockedNoted = false;
+    watchAnswer(myTurn);
+  }
+  function addLog(who, text, kind) {
+    var d = document.createElement('p');
+    d.className = 'talk-line talk-' + kind;
+    var b = document.createElement('strong');
+    b.textContent = who + ': ';
+    d.appendChild(b);
+    d.appendChild(document.createTextNode(text));
+    logEl.appendChild(d);
+    while (logEl.children.length > 4) logEl.removeChild(logEl.firstChild);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+  function lastBotText() {
+    var list = botMessages();
+    if (!list.length) return '';
+    var el = list[list.length - 1];
+    var clone = el.cloneNode(true);
+    Array.prototype.forEach.call(clone.querySelectorAll('.azioni,.sicura,.more,.nota'), function (n) { n.remove(); });
+    return (clone.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function watchAnswer(myTurn) {
+    clearInterval(watchTimer);
+    var started = Date.now();
+    var sawBusy = false;
+    var logged = false;
+    watchTimer = setInterval(function () {
+      if (!open || myTurn !== turn) { clearInterval(watchTimer); return; }
+      if (send.disabled) sawBusy = true;
+      var bots = botMessages();
+      if (!logged && bots.length > chatCountAtSend) {
+        var t = lastBotText();
+        if (t) heardEl.textContent = t.length > 220 ? '…' + t.slice(-220) : t;
+      }
+      if (activeSources > 0 && phase !== 'speaking') {
+        setPhase('speaking', 'Altravì sta rispondendo… Puoi parlare per interromperla.');
+        speakingSince = Date.now();
+        startBargeWatch();
+      }
+      var blocked = document.getElementById('voice-blocked');
+      if (blocked && !blocked.hidden && !blockedNoted) {
+        blockedNoted = true;
+        stateEl.textContent = 'Tocca «Tocca per ascoltare» per sentire la voce.';
+      }
+      if (!sawBusy || send.disabled) return;
+      if (!answerDoneAt) answerDoneAt = Date.now();
+      var now = Date.now();
+      var isError = bots.length > chatCountAtSend && bots[bots.length - 1].classList.contains('error');
+      if (!logged && bots.length > chatCountAtSend) {
+        logged = true;
+        var full = lastBotText();
+        if (full) addLog('Altravì', full, isError ? 'error' : 'bot');
+        heardEl.textContent = '';
+        logged = true;
+        if (isError) { clearInterval(watchTimer); stopBargeWatch(); afterAnswer(); return; }
+      }
+      if (activeSources > 0 || pendingVoice > 0) return;
+      var idleFor = now - Math.max(lastAudioAt, voiceRequestedAt, answerDoneAt);
+      var spoke = lastAudioAt >= started;
+      if ((spoke && idleFor > 700) || (!spoke && now - answerDoneAt > 6000) || now - started > 120000) {
+        clearInterval(watchTimer);
+        stopBargeWatch();
+        afterAnswer();
+      }
+    }, 120);
+  }
+  function afterAnswer() {
+    if (!open) return;
+    if (muted) { setPhase('muted', 'Microfono spento.'); return; }
+    startListening();
+  }
+
+  /* ---------- Interruzione mentre Altravì parla ---------- */
+  function startBargeWatch() {
+    stopBargeWatch();
+    if (!analyser || muted) return;
+    var loudSince = 0;
+    bargeTimer = setInterval(function () {
+      if (!open || phase !== 'speaking' || muted) return;
+      var l = level();
+      var now = Date.now();
+      if (now - speakingSince < 500) { noiseFloor = Math.max(noiseFloor * 0.9, l); return; }
+      var threshold = Math.max(0.045, noiseFloor * 3.2);
+      if (l > threshold) {
+        if (!loudSince) loudSince = now;
+        if (now - loudSince >= BARGE_MS) bargeIn();
+      } else {
+        loudSince = 0;
+        noiseFloor = noiseFloor * 0.95 + l * 0.05;
+      }
+    }, 60);
+  }
+  function stopBargeWatch() { clearInterval(bargeTimer); bargeTimer = null; }
+  function bargeIn() {
+    stopBargeWatch();
+    turn++;
+    clearInterval(watchTimer);
+    try { if (window.AltraviaVoice) window.AltraviaVoice.stop(); } catch (_) {}
+    if (muted) { setPhase('muted', 'Microfono spento.'); return; }
+    startListening();
+  }
+
+  /* ---------- Apertura e chiusura ---------- */
+  function keepAwake() {
+    try {
+      if (navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request('screen').then(function (w) { wakeLock = w; }, function () {});
+    } catch (_) {}
+  }
+  function openView() {
+    if (open) return;
+    hookVoice();
+    if (window.AltraviaMic) window.AltraviaMic.cancel();
+    open = true;
+    muted = false;
+    lastFocus = document.activeElement;
+    view.hidden = false;
+    document.documentElement.classList.add('talk-open');
+    logEl.innerHTML = '';
+    heardEl.textContent = '';
+    resumeBtn.hidden = true;
+    updateMute();
+    setPhase('listening', 'Accendo il microfono…');
+    unlockAudio();
+    keepAwake();
+    view.querySelector('#talk-exit').focus();
+
+    if (!SR) {
+      problem('Questo browser non permette di parlare con Altravì. Torna a scrivere la tua domanda.');
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      startListening();
+      return;
+    }
+    openMic().then(function () {
+      if (!open) { closeMic(); return; }
+      startListening();
+    }, function (err) {
+      if (!open) return;
+      var name = err && err.name;
+      if (name === 'NotAllowedError' || name === 'SecurityError' || name === 'PermissionDeniedError') {
+        problem('Il microfono non è permesso. Per parlare con Altravì, consenti il microfono nelle impostazioni del browser. Intanto puoi scrivere.');
+      } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+        problem('Non trovo un microfono su questo dispositivo. Puoi scrivere la tua domanda.');
+      } else {
+        startListening();
+      }
+    });
+  }
+  function closeView() {
+    if (!open) return;
+    open = false;
+    turn++;
+    stopRecognition();
+    stopBargeWatch();
+    clearInterval(watchTimer);
+    closeMic();
+    if (wakeLock) { try { wakeLock.release(); } catch (_) {} wakeLock = null; }
+    view.hidden = true;
+    document.documentElement.classList.remove('talk-open');
+    try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (_) {}
+    try { (lastFocus && lastFocus.focus && lastFocus !== document.body ? lastFocus : input).focus({ preventScroll: true }); } catch (_) {}
+    window.scrollTo({ top: document.body.scrollHeight });
+  }
+  function updateMute() {
+    muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    muteLabel.textContent = muted ? 'Riaccendi il microfono' : 'Spegni il microfono';
+    muteBtn.classList.toggle('is-muted', muted);
+  }
+  function toggleMute() {
+    muted = !muted;
+    updateMute();
+    setTracksEnabled(!muted);
+    if (muted) {
+      stopRecognition();
+      stopBargeWatch();
+      heardEl.textContent = '';
+      if (phase === 'listening' || phase === 'problem') setPhase('muted', 'Microfono spento.');
+    } else if (phase === 'muted' || phase === 'listening') {
+      startListening();
+    }
+  }
+
+  launch.addEventListener('click', openView);
+  view.querySelector('#talk-exit').addEventListener('click', closeView);
+  view.querySelector('#talk-exit-top').addEventListener('click', closeView);
+  muteBtn.addEventListener('click', toggleMute);
+  resumeBtn.addEventListener('click', function () { resumeBtn.hidden = true; restarts = 0; unlockAudio(); startListening(); });
+  document.addEventListener('keydown', function (e) { if (open && e.key === 'Escape') closeView(); });
+  document.addEventListener('visibilitychange', function () {
+    if (!open) return;
+    if (document.hidden) stopRecognition();
+    else if (!muted && phase === 'listening') { keepAwake(); startListening(); }
+  });
+  window.addEventListener('pagehide', function () { if (open) closeView(); });
+
+  window.AltraviaTalk = {
+    open: openView,
+    close: closeView,
+    isOpen: function () { return open; },
+    phase: function () { return phase; },
+    supported: function () { return !!SR; }
+  };
+})();
