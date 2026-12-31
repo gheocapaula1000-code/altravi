@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    Per cambiare nome si modifica SOLO questo file.
    «Altravì» resta soltanto il nome dell'intelligenza artificiale
-   (altravi.com/ia/): qui non va usato come nome dell'app.
+   (altravi.com/app/): qui non va usato come nome dell'app.
    Finché Max non sceglie, si usa il nome di lavoro neutro qui sotto.
    ===================================================================== */
 (function () {

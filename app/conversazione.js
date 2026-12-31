@@ -14,7 +14,7 @@
   var SILENCE_MS = 1300;
   var SILENCE_LONG_MS = 2400;
   var BARGE_MS = 380;
-  var APP_VERSION = '0.1.22';
+  var APP_VERSION = '0.1.28';
 
   /* ---------- Pulsante vicino alla barra di scrittura ---------- */
   var launch = document.createElement('button');
@@ -39,7 +39,7 @@
     '<div class="talk-stage">' +
       '<div class="talk-avatar" id="talk-avatar" aria-hidden="true">' +
         '<span class="talk-ring"></span><span class="talk-ring talk-ring2"></span>' +
-        '<span class="talk-face"><img src="/ia/icons/avatar-sfera-320.webp?v=0.1.22" alt="" /></span>' +
+        '<span class="talk-face"><img src="/app/icons/avatar-sfera-320.webp?v=0.1.28" alt="" /></span>' +
       '</div>' +
       '<p class="talk-state" id="talk-state" role="status" aria-live="polite"></p>' +
       '<p class="talk-heard" id="talk-heard"></p>' +

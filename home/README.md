@@ -22,3 +22,5 @@ Dal 29/12/2026 Altravì OS ha una pagina propria:
 - chi ha installato la vecchia app Altravì OS (`/?source=pwa`) e chi apre `/?app=os` trova ancora Altravì OS su `/`;
 - il vecchio manifest `/manifest.webmanifest` resta com'è (start_url `/?source=pwa`) per le app già installate; la home non propone installazioni;
 - i manifest delle lingue (`/en`, `/de`, …) hanno scope limitato alla loro lingua.
+
+Dal 31/12/2026 l'intelligenza artificiale Altravì è su /app/ (il vecchio /ia/ rimanda a /app/). La pagina iniziale / mostra per prima Altravì con un pulsante per /app/. Non rigenerare questa pagina con home/build-home.py senza riportare queste modifiche.

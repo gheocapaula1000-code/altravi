@@ -7,6 +7,20 @@
   function isStandalone() { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; }
   var dismissed = false;
   try { dismissed = localStorage.getItem('altravi-ia-install-no') === '1'; } catch (e) {}
+  var moved = document.getElementById('spostamento');
+  if (moved) {
+    try { if (isStandalone() && localStorage.getItem('altravia_da_vecchio_ia') === '1') moved.hidden = false; } catch (e) {}
+    document.getElementById('spostamento-close').addEventListener('click', function () {
+      moved.hidden = true;
+      try { localStorage.setItem('altravia_da_vecchio_ia', 'visto'); } catch (e) {}
+    });
+  }
+  if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistration) {
+    navigator.serviceWorker.getRegistration('/ia/').then(function (reg) {
+      if (reg && reg.scope === location.origin + '/ia/') reg.update().catch(function () {});
+    }).catch(function () {});
+  }
+
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     deferredPrompt = e;
@@ -37,14 +51,14 @@
   if ('serviceWorker' in navigator) {
     function ownController() {
       var c = navigator.serviceWorker.controller;
-      return !!c && new URL(c.scriptURL).pathname === '/ia/sw.js';
+      return !!c && new URL(c.scriptURL).pathname === '/app/sw.js';
     }
     var hadController = ownController();
     navigator.serviceWorker.addEventListener('controllerchange', function () {
       if (hadController && !window.__altraviIaReload) { window.__altraviIaReload = true; location.reload(); }
     });
     var registerWorker = function () {
-      navigator.serviceWorker.register('/ia/sw.js', { scope: '/ia/', updateViaCache: 'none' }).then(function (reg) {
+      navigator.serviceWorker.register('/app/sw.js', { scope: '/app/', updateViaCache: 'none' }).then(function (reg) {
         swRegistration = reg;
         function checkWaiting() {
           if (reg.waiting && ownController()) { waitingWorker = reg.waiting; $('upd').hidden = false; }
@@ -78,7 +92,7 @@
       return;
     }
     if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistration) {
-      navigator.serviceWorker.getRegistration('/ia/').then(function (reg) {
+      navigator.serviceWorker.getRegistration('/app/').then(function (reg) {
         if (reg && reg.waiting) { try { reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {} }
         setTimeout(function () { location.reload(); }, 800);
       }, function () { location.reload(); });

@@ -1,10 +1,10 @@
 {
   "name": "Altravì",
   "short_name": "Altravì",
-  "description": "La risposta giusta, non la più veloce! Altravì prepara la risposta e la ricontrolla prima di dartela.",
-  "start_url": "/ia/",
-  "scope": "/ia/",
-  "id": "/ia/",
+  "description": "L'intelligenza artificiale specializzata in tutto ciò che riguarda l'Italia, oltre a tutto quello che fanno le altre.",
+  "start_url": "/app/",
+  "scope": "/app/",
+  "id": "/app/",
   "display": "standalone",
   "background_color": "#fff8ef",
   "theme_color": "#48205e",
@@ -12,25 +12,25 @@
   "dir": "ltr",
   "icons": [
     {
-      "src": "/ia/icons/AltraV_AI_icona-180.png?v=0.1.22",
+      "src": "/app/icons/AltraV_AI_icona-180.png?v=0.1.28",
       "sizes": "180x180",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/ia/icons/AltraV_AI_icona-192.png?v=0.1.22",
+      "src": "/app/icons/AltraV_AI_icona-192.png?v=0.1.28",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/ia/icons/AltraV_AI_icona-512.png?v=0.1.22",
+      "src": "/app/icons/AltraV_AI_icona-512.png?v=0.1.28",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/ia/icons/icon-maskable-512.png?v=0.1.22",
+      "src": "/app/icons/icon-maskable-512.png?v=0.1.28",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

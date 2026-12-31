@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Assistente famiglia</title>
+  <title>Lostey, sempre con me!</title>
   <meta name="robots" content="noindex" />
   <link rel="canonical" href="https://lostey.app/" />
   <script>
   (function () {
-    var path = location.pathname.replace(/^\/assistente\/?/, '/');
-    if (path.charAt(0) !== '/') path = '/' + path;
-    if (path !== '/' && path.slice(-1) === '/') path = path.slice(0, -1);
-    var dest = 'https://lostey.app' + (path === '/' ? '/' : path) + location.search + location.hash;
+    var path = location.pathname.replace(/^\/assistente(?=\/|$)/, '');
+    if (!path || path === '/' || path === '/index.html') path = '/';
+    path = '/' + path.replace(/^\/+/, '');
+    var dest = 'https://lostey.app' + path + location.search + location.hash;
     try {
       var dati = {};
       for (var i = 0; i < localStorage.length; i++) {
@@ -29,6 +29,6 @@
   <meta http-equiv="refresh" content="0; url=https://lostey.app/" />
 </head>
 <body>
-  <p style="font-family: sans-serif; font-size: 22px; padding: 24px;">L'app si è spostata. <a href="https://lostey.app/">Apri Assistente famiglia</a>.</p>
+  <p style="font-family: sans-serif; font-size: 22px; padding: 24px;">L'app si è spostata. <a href="https://lostey.app/">Apri Lostey, sempre con me!</a>.</p>
 </body>
 </html>

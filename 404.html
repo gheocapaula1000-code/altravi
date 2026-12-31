@@ -1,6 +1,42 @@
 <!doctype html>
 <html lang="it">
   <head>
+<script>
+(function () {
+function altraviNuovoIndirizzo(raw) {
+  var u = new URL(raw, location.origin);
+  var rest = u.pathname.replace(/^\/ia(?=\/|$)/, '');
+  var target = '/app/';
+  if (["/ia/allegati.css","/ia/allegati.js","/ia/conversazione.css","/ia/conversazione.js","/ia/ia.css","/ia/ia.js","/ia/icons/AltraV_AI_icona-16.png","/ia/icons/AltraV_AI_icona-180.png","/ia/icons/AltraV_AI_icona-192.png","/ia/icons/AltraV_AI_icona-32.png","/ia/icons/AltraV_AI_icona-512.png","/ia/icons/AltraV_AI_icona.png","/ia/icons/avatar-sfera-192.webp","/ia/icons/avatar-sfera-320.webp","/ia/icons/avatar-sfera-96.webp","/ia/icons/avatar-sfera.png","/ia/icons/favicon.ico","/ia/icons/icon-maskable-512.png","/ia/manifest.webmanifest","/ia/microfono.js","/ia/nuovo.css","/ia/piani.css","/ia/piani.js","/ia/pwa.css","/ia/pwa.js","/ia/registrazione.js","/ia/storico.js","/ia/strumenti.css","/ia/strumenti.js","/ia/voce.js"].indexOf('/ia' + rest) >= 0) target = '/app' + rest;
+  return location.origin + target + u.search + u.hash;
+}
+function altraviSalvaLostey() {
+  try {
+    var dati = {};
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && (k.indexOf('altravi-assistente') === 0 || k.indexOf('unione-') === 0 || k.indexOf('lostey') === 0)) dati[k] = localStorage.getItem(k);
+    }
+    if (Object.keys(dati).length) window.name = 'unione-trasferimento-v1' + JSON.stringify(dati);
+  } catch (e) {}
+}
+function altraviLostey(raw) {
+  var u = new URL(raw, location.origin);
+  var rest = u.pathname.replace(/^\/assistente(?=\/|$)/, '');
+  if (!rest || rest === '/' || rest === '/index.html') rest = '/';
+  rest = '/' + rest.replace(/^\/+/, '');
+  return 'https://lostey.app' + rest + u.search + u.hash;
+}
+  var path = location.pathname;
+  if (/^\/ia(\/|$)/.test(path)) {
+    location.replace(altraviNuovoIndirizzo(location.href));
+  } else if (/^\/assistente(\/|$)/.test(path)) {
+    document.title = 'Lostey, sempre con me!';
+    altraviSalvaLostey();
+    location.replace(altraviLostey(location.href));
+  }
+})();
+</script>
     <meta charset="UTF-8" />
     <meta name="robots" content="noindex, follow" />
     <meta name="google-site-verification" content="OY_ax2BUA9IBOO_AhyvhOrnVYTDHSSLXreV3y1R_yz8" />

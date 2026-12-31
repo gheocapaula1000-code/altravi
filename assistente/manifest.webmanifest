@@ -1,6 +1,6 @@
 {
-  "name": "Assistente famiglia",
-  "short_name": "Assistente famiglia",
+  "name": "Lostey, sempre con me!",
+  "short_name": "Lostey",
   "description": "Aiuto per anziani e famiglie: lettere, medicine, Sto bene, QR di emergenza e Cura famiglia.",
   "start_url": "/assistente/",
   "scope": "/assistente/",
