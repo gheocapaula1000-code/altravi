@@ -214,6 +214,12 @@ section.cat { scroll-margin-top:76px; }
 #altravi .card-altravi .tag { margin-bottom: 2px; color: #ddd6fe; }
 #altravi .card-altravi h3 { margin: 0; font-size: 1.7rem; letter-spacing: -0.3px; }
 #altravi .card-altravi .go { background: linear-gradient(135deg, #7c3aed, #4f46e5); border-color: rgba(221, 214, 254, 0.7); }
+
+/* Icona propria di ogni app, così le schede si distinguono a colpo d'occhio */
+.card .card-testa { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+.card .card-icona { width: 56px; height: 56px; border-radius: 14px; flex: none; object-fit: cover; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
+.card .card-testa .tag { display: block; margin-bottom: 2px; }
+.card .card-testa h3 { margin: 0; }
 </style>
 </head>
 <body>
@@ -266,35 +272,55 @@ section.cat { scroll-margin-top:76px; }
       <div class="grid">
         <article class="card">
           <div>
-            <span class="tag">Anziani e famiglia</span>
-            <h3>Lostey, sempre con me!</h3>
+            <div class="card-testa">
+              <img class="card-icona" src="/app/icons/schede/lostey.webp" width="56" height="56" alt="" aria-hidden="true" decoding="async" />
+              <div>
+                <span class="tag">Anziani e famiglia</span>
+                <h3>Lostey, sempre con me!</h3>
+              </div>
+            </div>
             <p>Aiuto semplice per anziani e famiglie: contatti di emergenza sempre visibili, «Sto bene» ogni giorno e turni di cura condivisi tra parenti.</p>
           </div>
-          <a class="go" href="https://lostey.app/" target="_blank" rel="noopener"><span>Apri app →</span><span class="host">lostey.app</span></a>
+          <a class="go" href="https://lostey.app/" target="_blank" rel="noopener"><span>Apri Lostey →</span><span class="host">lostey.app</span></a>
         </article>
         <article class="card">
           <div>
-            <span class="tag">Casa, bollette e reclami</span>
-            <h3>Wyloni</h3>
+            <div class="card-testa">
+              <img class="card-icona" src="/app/icons/schede/wyloni.webp" width="56" height="56" alt="" aria-hidden="true" decoding="async" />
+              <div>
+                <span class="tag">Casa, bollette e reclami</span>
+                <h3>Wyloni</h3>
+              </div>
+            </div>
             <p>Tiene in ordine bollette, contratti, lettere di reclamo, oggetti prestati e scadenze della famiglia.</p>
           </div>
-          <a class="go" href="https://wyloni.com/" target="_blank" rel="noopener"><span>Apri app →</span><span class="host">wyloni.com</span></a>
+          <a class="go" href="https://wyloni.com/" target="_blank" rel="noopener"><span>Apri Wyloni →</span><span class="host">wyloni.com</span></a>
         </article>
         <article class="card">
           <div>
-            <span class="tag">Documenti sul telefono</span>
-            <h3>Filogik</h3>
+            <div class="card-testa">
+              <img class="card-icona" src="/app/icons/schede/filogik.webp" width="56" height="56" alt="" aria-hidden="true" decoding="async" />
+              <div>
+                <span class="tag">Documenti sul telefono</span>
+                <h3>Filogik</h3>
+              </div>
+            </div>
             <p>Salva PDF, foto, documenti e indirizzi di siti sul telefono: li mette in ordine da solo e ti ricorda le scadenze.</p>
           </div>
-          <a class="go" href="https://filogik.com/" target="_blank" rel="noopener"><span>Apri app →</span><span class="host">filogik.com</span></a>
+          <a class="go" href="https://filogik.com/" target="_blank" rel="noopener"><span>Apri Filogik →</span><span class="host">filogik.com</span></a>
         </article>
         <article class="card">
           <div>
-            <span class="tag">Cani e gatti</span>
-            <h3>Sqoober Pets</h3>
+            <div class="card-testa">
+              <img class="card-icona" src="/app/icons/schede/sqoober.webp" width="56" height="56" alt="" aria-hidden="true" decoding="async" />
+              <div>
+                <span class="tag">Cani e gatti</span>
+                <h3>Sqoober Pets</h3>
+              </div>
+            </div>
             <p>Prepara una medaglietta con codice QR per il tuo cane o gatto, così chi lo trova vede subito chi chiamare.</p>
           </div>
-          <a class="go" href="https://sqoober.com/" target="_blank" rel="noopener"><span>Apri app →</span><span class="host">sqoober.com</span></a>
+          <a class="go" href="https://sqoober.com/" target="_blank" rel="noopener"><span>Apri Sqoober Pets →</span><span class="host">sqoober.com</span></a>
         </article>
       </div>
     </section>
@@ -307,19 +333,29 @@ section.cat { scroll-margin-top:76px; }
       <div class="grid">
         <article class="card">
           <div>
-            <span class="tag">Bonus, ISEE e aiuti</span>
-            <h3>DirittiOk</h3>
+            <div class="card-testa">
+              <img class="card-icona" src="/app/icons/schede/dirittiok.webp" width="56" height="56" alt="" aria-hidden="true" decoding="async" />
+              <div>
+                <span class="tag">Bonus, ISEE e aiuti</span>
+                <h3>DirittiOk</h3>
+              </div>
+            </div>
             <p>Scopri quali bonus, aiuti e contributi pubblici puoi chiedere allo Stato in Italia (Assegno Unico, ADI, bonus sociali) e stima il tuo ISEE.</p>
           </div>
-          <a class="go" href="https://dirittiok.com/" target="_blank" rel="noopener"><span>Apri app →</span><span class="host">dirittiok.com</span></a>
+          <a class="go" href="https://dirittiok.com/" target="_blank" rel="noopener"><span>Apri DirittiOk →</span><span class="host">dirittiok.com</span></a>
         </article>
         <article class="card">
           <div>
-            <span class="tag">Famiglia dall'estero</span>
-            <h3>Ricongiungimenti</h3>
+            <div class="card-testa">
+              <img class="card-icona" src="/app/icons/schede/ricongiungimenti.webp" width="56" height="56" alt="" aria-hidden="true" decoding="async" />
+              <div>
+                <span class="tag">Famiglia dall'estero</span>
+                <h3>Ricongiungimenti</h3>
+              </div>
+            </div>
             <p>Controlla requisiti di reddito e casa, vedi cosa chiede la Prefettura e prepara la lista dei documenti per far arrivare i tuoi familiari in Italia.</p>
           </div>
-          <a class="go" href="https://ricongiungimenti.it/" target="_blank" rel="noopener"><span>Apri app →</span><span class="host">ricongiungimenti.it</span></a>
+          <a class="go" href="https://ricongiungimenti.it/" target="_blank" rel="noopener"><span>Apri Ricongiungimenti →</span><span class="host">ricongiungimenti.it</span></a>
         </article>
       </div>
     </section>
@@ -332,59 +368,94 @@ section.cat { scroll-margin-top:76px; }
       <div class="grid">
         <article class="card">
           <div>
-            <span class="tag">Partita IVA e fatture</span>
-            <h3>BastaUno</h3>
+            <div class="card-testa">
+              <img class="card-icona" src="/app/icons/schede/bastauno.webp" width="56" height="56" alt="" aria-hidden="true" decoding="async" />
+              <div>
+                <span class="tag">Partita IVA e fatture</span>
+                <h3>BastaUno</h3>
+              </div>
+            </div>
             <p>Fatturazione elettronica, spese, tasse e scadenze per forfettari, Partita IVA e piccole imprese, in parole semplici.</p>
           </div>
-          <a class="go" href="https://bastauno.com/" target="_blank" rel="noopener"><span>Apri app →</span><span class="host">bastauno.com</span></a>
+          <a class="go" href="https://bastauno.com/" target="_blank" rel="noopener"><span>Apri BastaUno →</span><span class="host">bastauno.com</span></a>
         </article>
         <article class="card">
           <div>
-            <span class="tag">Bandi e incentivi</span>
-            <h3>UEradar</h3>
+            <div class="card-testa">
+              <img class="card-icona" src="/app/icons/schede/ueradar.webp" width="56" height="56" alt="" aria-hidden="true" decoding="async" />
+              <div>
+                <span class="tag">Bandi e incentivi</span>
+                <h3>UEradar</h3>
+              </div>
+            </div>
             <p>Trova bandi, contributi e incentivi adatti alla tua attività e prepara una bozza per la domanda.</p>
           </div>
-          <a class="go" href="https://ueradar.com/" target="_blank" rel="noopener"><span>Apri app →</span><span class="host">ueradar.com</span></a>
+          <a class="go" href="https://ueradar.com/" target="_blank" rel="noopener"><span>Apri UEradar →</span><span class="host">ueradar.com</span></a>
         </article>
         <article class="card">
           <div>
-            <span class="tag">Clienti e lavoro in squadra</span>
-            <h3>Altravì OS</h3>
+            <div class="card-testa">
+              <img class="card-icona" src="/app/icons/schede/altravi-os.webp" width="56" height="56" alt="" aria-hidden="true" decoding="async" />
+              <div>
+                <span class="tag">Clienti e lavoro in squadra</span>
+                <h3>Altravì OS</h3>
+              </div>
+            </div>
             <p>Segui clienti, trattative, attività e note in un solo posto insieme alle persone con cui lavori.</p>
           </div>
-          <a class="go" href="https://altravi.com/os/" target="_blank" rel="noopener"><span>Apri app →</span><span class="host">altravi.com/os</span></a>
+          <a class="go" href="https://altravi.com/os/" target="_blank" rel="noopener"><span>Apri Altravì OS →</span><span class="host">altravi.com/os</span></a>
         </article>
         <article class="card">
           <div>
-            <span class="tag">Fiere e nuovi clienti</span>
-            <h3>B2B Finder</h3>
+            <div class="card-testa">
+              <img class="card-icona" src="/app/icons/schede/b2b-finder.webp" width="56" height="56" alt="" aria-hidden="true" decoding="async" />
+              <div>
+                <span class="tag">Fiere e nuovi clienti</span>
+                <h3>B2B Finder</h3>
+              </div>
+            </div>
             <p>Fotografa i biglietti da visita raccolti in fiera, salva il contatto e prepara subito il messaggio per scrivere ai nuovi clienti.</p>
           </div>
-          <a class="go" href="https://b2bfinder.eu/" target="_blank" rel="noopener"><span>Apri app →</span><span class="host">b2bfinder.eu</span></a>
+          <a class="go" href="https://b2bfinder.eu/" target="_blank" rel="noopener"><span>Apri B2B Finder →</span><span class="host">b2bfinder.eu</span></a>
         </article>
         <article class="card">
           <div>
-            <span class="tag">Case e agenzie immobiliari</span>
-            <h3>KeyDraft</h3>
+            <div class="card-testa">
+              <img class="card-icona" src="/app/icons/schede/keydraft.webp" width="56" height="56" alt="" aria-hidden="true" decoding="async" />
+              <div>
+                <span class="tag">Case e agenzie immobiliari</span>
+                <h3>KeyDraft</h3>
+              </div>
+            </div>
             <p>Prepara l'annuncio, la scheda tecnica e la descrizione di una casa partendo direttamente dalle sue foto.</p>
           </div>
-          <a class="go" href="https://keydraft.app/" target="_blank" rel="noopener"><span>Apri app →</span><span class="host">keydraft.app</span></a>
+          <a class="go" href="https://keydraft.app/" target="_blank" rel="noopener"><span>Apri KeyDraft →</span><span class="host">keydraft.app</span></a>
         </article>
         <article class="card">
           <div>
-            <span class="tag">Centri estetici</span>
-            <h3>NewFill Estetica</h3>
+            <div class="card-testa">
+              <img class="card-icona" src="/app/icons/schede/newfill.webp" width="56" height="56" alt="" aria-hidden="true" decoding="async" />
+              <div>
+                <span class="tag">Centri estetici</span>
+                <h3>NewFill Estetica</h3>
+              </div>
+            </div>
             <p>Gestisci appuntamenti, richiami su WhatsApp, lista d'attesa e buoni regalo per il tuo centro estetico.</p>
           </div>
-          <a class="go" href="https://newfill.app/" target="_blank" rel="noopener"><span>Apri app →</span><span class="host">newfill.app</span></a>
+          <a class="go" href="https://newfill.app/" target="_blank" rel="noopener"><span>Apri NewFill →</span><span class="host">newfill.app</span></a>
         </article>
         <article class="card">
           <div>
-            <span class="tag">Siti veloci e ristoranti</span>
-            <h3>OneQuix</h3>
+            <div class="card-testa">
+              <img class="card-icona" src="/app/icons/schede/onequix.webp" width="56" height="56" alt="" aria-hidden="true" decoding="async" />
+              <div>
+                <span class="tag">Siti veloci e ristoranti</span>
+                <h3>OneQuix</h3>
+              </div>
+            </div>
             <p>Velocizza il sito internet, migliora la presenza su Google Maps e semplifica le prenotazioni per aziende e ristoranti.</p>
           </div>
-          <a class="go" href="https://onequix.com/" target="_blank" rel="noopener"><span>Apri app →</span><span class="host">onequix.com</span></a>
+          <a class="go" href="https://onequix.com/" target="_blank" rel="noopener"><span>Apri OneQuix →</span><span class="host">onequix.com</span></a>
         </article>
       </div>
     </section>
@@ -397,8 +468,13 @@ section.cat { scroll-margin-top:76px; }
       <div class="grid">
         <article class="card">
           <div>
-            <span class="tag">Guide e consigli</span>
-            <h3>Altravì Blog</h3>
+            <div class="card-testa">
+              <img class="card-icona" src="/app/icons/schede/blog.webp" width="56" height="56" alt="" aria-hidden="true" decoding="async" />
+              <div>
+                <span class="tag">Guide e consigli</span>
+                <h3>Altravì Blog</h3>
+              </div>
+            </div>
             <p>Guide pratiche e indipendenti su risparmio in casa, diritti dei consumatori, piccole imprese e viaggi.</p>
           </div>
           <a class="go" href="https://blog.altravi.com/" target="_blank" rel="noopener"><span>Leggi le guide →</span><span class="host">blog.altravi.com</span></a>
