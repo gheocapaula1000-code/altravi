@@ -235,7 +235,7 @@
       if (camVideo) camVideo.hidden = true;
       if (camLiveControls) camLiveControls.hidden = true;
       if (camFallback) camFallback.hidden = false;
-      if (camFallbackMsg) camFallbackMsg.textContent = 'Apri la fotocamera del telefono per scattare una foto ad Altravì.';
+      if (camFallbackMsg) camFallbackMsg.textContent = 'Apri la fotocamera del telefono per scattare una foto da mostrare ad Altravì.';
       return;
     }
     if (camVideo) camVideo.hidden = false;

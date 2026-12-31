@@ -15,8 +15,8 @@
     },
     truffa: {
       label: '🛡️ È una truffa?',
-      hint: 'Incolla qui l’SMS, l’email, il link o allega uno screenshot del messaggio sospetto.',
-      placeholder: 'Incolla il messaggio o il link sospetto (oppure allega uno screenshot)…'
+      hint: 'Incolla qui l’SMS, l’email o il link, oppure allega una schermata del messaggio sospetto.',
+      placeholder: 'Incolla il messaggio o il link sospetto (oppure allega una schermata)…'
     },
     modulo: {
       label: '📝 Aiutami col modulo',
@@ -85,7 +85,7 @@
     var summary = (item.title || 'Scadenza Altravì').replace(/[\r\n]/g, ' ');
     var desc = ((item.sender ? 'Da: ' + item.sender + ' ' : '') + (item.amount ? 'Importo: ' + item.amount : '')).trim();
     var ics = [
-      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Altravi//Scadenze//IT',
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Altravì//Scadenze//IT',
       'BEGIN:VEVENT',
       'DTSTART;VALUE=DATE:' + d,
       'DTEND;VALUE=DATE:' + d,
