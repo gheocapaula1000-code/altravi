@@ -38,7 +38,7 @@
     '<div class="talk-stage">' +
       '<div class="talk-avatar" id="talk-avatar" aria-hidden="true">' +
         '<span class="talk-ring"></span><span class="talk-ring talk-ring2"></span>' +
-        '<span class="talk-face"><img src="/ia/icons/avatar-sfera-320.webp?v=0.1.18" alt="" /></span>' +
+        '<span class="talk-face"><img src="/ia/icons/avatar-sfera-320.webp?v=0.1.19" alt="" /></span>' +
       '</div>' +
       '<p class="talk-state" id="talk-state" role="status" aria-live="polite"></p>' +
       '<p class="talk-heard" id="talk-heard"></p>' +
@@ -116,7 +116,22 @@
   var watchTimer = null;
   var chatCountAtSend = 0;
   var blockedNoted = false;
+  var micAsked = false;
+  var micReady = false;
+  var micDenied = false;
+  var micPending = null;
+  var heardSomething = false;
+  var speechStarted = false;
+  var deadTimer = null;
 
+  var MSG_TASTIERA = 'Qui non riesco a sentirti con «Parla con Altravì». Tocca «Torna a scrivere», poi tocca il campo dove scrivi e usa il microfono della tastiera per dettare: ti rispondo lo stesso a voce.';
+  var MSG_NEGATO = 'Il microfono non è permesso. In Safari tocca «aA» accanto all\'indirizzo, poi Impostazioni sito web, Microfono, e scegli Consenti. Oppure detta con il microfono della tastiera.';
+  var MSG_NEGATO_APP = 'Il microfono non è permesso. Chiudi Altravì e riaprila da Safari, poi consenti il microfono quando te lo chiede. Oppure detta con il microfono della tastiera.';
+  var MSG_OCCUPATO = 'Il microfono adesso è occupato da un\'altra app. Chiudila e riprova, oppure detta con il microfono della tastiera.';
+  function isStandalone() {
+    try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; } catch (_) { return false; }
+  }
+  function deniedMessage() { return isIOS() && isStandalone() ? MSG_NEGATO_APP : MSG_NEGATO; }
   function isIOS() {
     var ua = navigator.userAgent || '';
     return /iP(hone|ad|od)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -213,9 +228,19 @@
   }
 
   /* ---------- Microfono: livello per interrompere Altravì ---------- */
+  function askMic() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return null;
+    try {
+      return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    } catch (e) { return Promise.reject(e); }
+  }
   function openMic() {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.resolve(null);
-    return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (s) {
+    if (stream) return Promise.resolve(stream);
+    var p = micPending || askMic();
+    micPending = null;
+    if (!p) return Promise.resolve(null);
+    return p.then(function (s) {
+      if (!open) { try { s.getTracks().forEach(function (t) { t.stop(); }); } catch (_) {} return null; }
       stream = s;
       try {
         var C = window.AudioContext || window.webkitAudioContext;
@@ -253,6 +278,7 @@
   function stopRecognition() {
     clearTimeout(silenceTimer); silenceTimer = null;
     clearTimeout(restartTimer); restartTimer = null;
+    clearTimeout(deadTimer); deadTimer = null;
     var r = rec;
     rec = null;
     recStarting = false;
@@ -271,8 +297,11 @@
   function startListening() {
     if (!open || muted) return;
     if (rec || recStarting) return;
-    if (!SR) { problem('Questo browser non permette di parlare con Altravì. Torna a scrivere la tua domanda.'); return; }
+    if (!SR) { problem(MSG_TASTIERA); return; }
     finalText = ''; interimText = '';
+    heardSomething = false;
+    speechStarted = false;
+    clearTimeout(deadTimer); deadTimer = null;
     heardEl.textContent = '';
     resumeBtn.hidden = true;
     var r;
@@ -284,6 +313,18 @@
     r.continuous = !isIOS();
     r.maxAlternatives = 1;
     r.onstart = function () { if (rec === r) { recStarting = false; restarts = 0; } };
+    r.onspeechstart = function () { if (rec === r) speechStarted = true; };
+    r.onaudiostart = function () {
+      if (rec !== r || !isIOS()) return;
+      // iPhone: a volte l'ascolto parte ma non sente nulla e non dà errori. Dopo qualche secondo lo dico.
+      clearTimeout(deadTimer);
+      deadTimer = setTimeout(function () {
+        if (rec !== r || phase !== 'listening' || heardSomething || speechStarted) return;
+        // Non fermo l'ascolto: se la persona parla più tardi, la frase viene presa lo stesso.
+        stateEl.dataset.hint = '1';
+        stateEl.textContent = 'Ti ascolto… Se parli e non ti sento, tocca «Torna a scrivere» e detta con il microfono della tastiera.';
+      }, 8000);
+    };
     r.onresult = function (e) {
       if (rec !== r) return;
       var fin = '', inter = '';
@@ -291,6 +332,8 @@
         var t = e.results[i][0].transcript;
         if (e.results[i].isFinal) fin += t + ' '; else inter += t + ' ';
       }
+      heardSomething = true;
+      if (stateEl.dataset.hint) { delete stateEl.dataset.hint; if (phase === 'listening') stateEl.textContent = 'Ti ascolto… parla pure.'; }
       finalText = fin.replace(/\s+/g, ' ').trim();
       interimText = inter.replace(/\s+/g, ' ').trim();
       heardEl.textContent = (finalText + ' ' + interimText).trim();
@@ -298,12 +341,16 @@
     };
     r.onerror = function (e) {
       if (rec !== r) return;
-      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+      if (e.error === 'service-not-allowed' && !(isIOS() && micDenied)) {
+        // Il telefono non offre l'ascolto automatico qui (per esempio nell'app dalla schermata Home).
         stopRecognition();
-        problem('Il microfono non è permesso. Per parlare con Altravì, consenti il microfono nelle impostazioni del browser. Intanto puoi scrivere.');
+        problem(MSG_TASTIERA);
+      } else if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+        stopRecognition();
+        problem(deniedMessage());
       } else if (e.error === 'audio-capture') {
         stopRecognition();
-        problem('Non trovo un microfono su questo dispositivo. Puoi scrivere la tua domanda.');
+        problem(micReady ? MSG_OCCUPATO : 'Non trovo un microfono su questo dispositivo. Puoi scrivere la tua domanda.');
       } else if (e.error === 'language-not-supported') {
         try { r.lang = 'it-IT'; } catch (_) {}
       }
@@ -478,8 +525,39 @@
       if (navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request('screen').then(function (w) { wakeLock = w; }, function () {});
     } catch (_) {}
   }
+  function releaseMeterOnIOS() {
+    // Su iPhone l'ascolto automatico e il microfono aperto dalla pagina si disturbano: tengo solo l'ascolto.
+    if (isIOS() && stream) closeMic();
+  }
+  function beginAfterMic() {
+    if (!open) return;
+    if (muted) { setPhase('muted', 'Microfono spento.'); return; }
+    if (!SR) { problem(MSG_TASTIERA); return; }
+    releaseMeterOnIOS();
+    startListening();
+  }
+  function micFailed(err) {
+    if (!open) return;
+    var name = err && err.name;
+    if (name === 'NotAllowedError' || name === 'SecurityError' || name === 'PermissionDeniedError') {
+      micDenied = true;
+      if (!SR) { problem(deniedMessage()); return; }
+      // L'ascolto automatico può chiedere il permesso per conto suo: provo comunque.
+      beginAfterMic();
+    } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+      if (!SR) { problem('Non trovo un microfono su questo dispositivo. Puoi scrivere la tua domanda.'); return; }
+      beginAfterMic();
+    } else {
+      beginAfterMic();
+    }
+  }
   function openView() {
     if (open) return;
+    // Prima di tutto, ancora dentro il tocco: così l'iPhone mostra la domanda «consentire il microfono?».
+    var asked = askMic();
+    micAsked = !!asked;
+    micReady = false;
+    micDenied = false;
     hookVoice();
     if (window.AltraviaMic) window.AltraviaMic.cancel();
     open = true;
@@ -496,28 +574,17 @@
     keepAwake();
     view.querySelector('#talk-exit').focus();
 
-    if (!SR) {
-      problem('Questo browser non permette di parlare con Altravì. Torna a scrivere la tua domanda.');
-      return;
-    }
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    if (!asked) {
+      if (!SR) { problem(MSG_TASTIERA); return; }
       startListening();
       return;
     }
-    openMic().then(function () {
+    micPending = asked;
+    openMic().then(function (s) {
       if (!open) { closeMic(); return; }
-      startListening();
-    }, function (err) {
-      if (!open) return;
-      var name = err && err.name;
-      if (name === 'NotAllowedError' || name === 'SecurityError' || name === 'PermissionDeniedError') {
-        problem('Il microfono non è permesso. Per parlare con Altravì, consenti il microfono nelle impostazioni del browser. Intanto puoi scrivere.');
-      } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-        problem('Non trovo un microfono su questo dispositivo. Puoi scrivere la tua domanda.');
-      } else {
-        startListening();
-      }
-    });
+      if (s) micReady = true;
+      beginAfterMic();
+    }, micFailed);
   }
   function closeView() {
     if (!open) return;
@@ -549,6 +616,7 @@
       heardEl.textContent = '';
       if (phase === 'listening' || phase === 'problem') setPhase('muted', 'Microfono spento.');
     } else if (phase === 'muted' || phase === 'listening') {
+      if (isIOS() && micAsked && !micReady && micDenied && !SR) { problem(deniedMessage()); return; }
       startListening();
     }
   }
