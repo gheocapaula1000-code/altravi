@@ -163,3 +163,46 @@
 .tool-btn .t-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .tool-btn .t-name { font-size: 0.96rem; font-weight: 700; line-height: 1.2; }
 .tool-btn .t-sub { font-size: 0.78rem; font-weight: 400; opacity: 0.78; line-height: 1.25; }
+
+.tools-general {
+  max-width: 720px;
+  margin: 0 auto 12px;
+  padding: 0 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.tools-bonus {
+  max-width: 720px;
+  margin: 14px auto 16px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(180, 120, 40, 0.28);
+  background: rgba(180, 120, 40, 0.05);
+}
+.tools-bonus-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0 0 4px;
+}
+.tools-bonus-badge {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(180, 120, 40, 0.16);
+}
+.tools-bonus-title {
+  font-size: 0.94rem;
+  font-weight: 700;
+  margin: 0;
+}
+.tools-bonus-sub {
+  font-size: 0.82rem;
+  opacity: 0.78;
+  margin: 0 0 10px;
+}
