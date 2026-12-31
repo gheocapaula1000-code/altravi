@@ -414,7 +414,7 @@
     var email = loginEmail.value.trim();
     if (!email) { loginMsg.textContent = 'Scrivi la tua email.'; return; }
     loginMsg.textContent = 'Sto mandando il codice…';
-    var r = await apiCall('/login', 'POST', { email: email });
+    var r = await apiCall('/login', 'POST', { email: email, source: 'ia' });
     if (r.ok) { document.getElementById('login-step-email').hidden = true; document.getElementById('login-step-code').hidden = false; loginMsg.textContent = r.data.message || 'Controlla la tua email.'; loginCode.focus(); }
     else loginMsg.textContent = (r.data.error && r.data.error.message) || (r.status === 404 ? 'L\'accesso non è ancora attivo.' : 'Non riesco a mandare il codice adesso.');
   }
@@ -565,4 +565,47 @@
     btnNew.hidden = true;
     input.focus();
   });
+
+  // Arrivo dal pulsante dell'email: il dato di accesso resta nel frammento,
+  // viene tolto subito dall'indirizzo e non viene salvato nella cache.
+  async function handleEmailLogin() {
+    var hash = String(location.hash || '').replace(/^#/, '');
+    if (!hash) return;
+    var params = new URLSearchParams(hash);
+    var linkToken = params.get('altravi_token');
+    var access = params.get('access_token');
+    var error = params.get('error') || params.get('error_code');
+    if (!linkToken && !access && !(error && (params.has('error_description') || params.has('error_code')))) return;
+    try { window.history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+
+    function failed(message) {
+      document.getElementById('login-step-email').hidden = false;
+      document.getElementById('login-step-code').hidden = true;
+      loginMsg.textContent = message || 'Questo link è già stato usato o è scaduto. Chiedi un nuovo codice.';
+      if (!dlgLogin.open) openDlg(dlgLogin);
+    }
+    try {
+      if (error) { failed(''); return; }
+      if (linkToken) {
+        var r = await apiCall('/verify', 'POST', { token_hash: linkToken, type: params.get('type') || 'magiclink' });
+        if (!r.ok || !r.data.access_token) {
+          failed(r.data.error && r.data.error.message);
+          return;
+        }
+        saveSession({ access_token: r.data.access_token, refresh_token: r.data.refresh_token || '', email: r.data.email || '' });
+      } else {
+        var me = await fetch(BASE + '/me', { headers: { Authorization: 'Bearer ' + access } });
+        var d = await me.json().catch(function () { return {}; });
+        if (!me.ok || !d.ok) { failed(''); return; }
+        saveSession({ access_token: access, refresh_token: params.get('refresh_token') || '', email: d.email || '' });
+      }
+      closeDlg(dlgLogin);
+      openMine();
+    } catch (_) {
+      failed('Non riesco a completare l’accesso adesso. Controlla la connessione e chiedi un nuovo codice.');
+    }
+  }
+  window.addEventListener('hashchange', handleEmailLogin);
+  handleEmailLogin();
+
 })();
