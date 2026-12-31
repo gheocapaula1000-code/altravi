@@ -284,6 +284,11 @@
         history.push({ role: 'user', text: text });
         history.push({ role: 'assistant', text: data.reply });
         if (data.conversationId) conversationId = data.conversationId;
+        if (window.AltraviaPiani) window.AltraviaPiani.refresh();
+      } else if (res.status === 402 || (data && data.error && /^plan_/.test(String(data.error.code || '')))) {
+        if (V) V.fail(vs);
+        if (window.AltraviaPiani) window.AltraviaPiani.showLimit(data && data.error);
+        addError((data && data.error && data.error.message) || 'Hai finito i punti del tuo piano.');
       } else if (res.status === 404) {
         if (V) V.fail(vs);
         addError('Altravì non è ancora attiva. Riprova più tardi.');

@@ -1,0 +1,74 @@
+/* Altravì 0.1.23 — Piani e schermata «Hai finito i punti» */
+.btn-plan {
+  background: rgba(180, 120, 40, 0.12);
+  border: 1px solid rgba(180, 120, 40, 0.35);
+  color: inherit;
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn-plan.low {
+  background: rgba(190, 60, 40, 0.14);
+  border-color: rgba(190, 60, 40, 0.45);
+}
+.plan-summary {
+  background: rgba(180, 120, 40, 0.08);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin: 12px 0;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+.plan-bars {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.plan-bar-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.88rem;
+}
+.plan-cards {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0;
+  text-align: left;
+}
+.plan-card {
+  border: 1px solid rgba(128, 128, 128, 0.28);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.plan-card.active {
+  border-color: #b46a1e;
+  background: rgba(180, 120, 40, 0.08);
+}
+.plan-card-title {
+  font-weight: 700;
+  font-size: 1rem;
+  margin: 0 0 3px;
+}
+.plan-card-meta {
+  font-size: 0.86rem;
+  opacity: 0.85;
+  margin: 0;
+}
+.plan-card-price {
+  font-weight: 700;
+  font-size: 0.96rem;
+  white-space: nowrap;
+}
+.plan-cta {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  margin: 12px 0 6px;
+}
