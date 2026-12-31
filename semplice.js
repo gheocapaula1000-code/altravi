@@ -162,6 +162,12 @@
   var talk = $('btn-talk');
   if (talk) talk.title = 'Parla con Altravì';
 
+  function pulisciNote() {
+    Array.prototype.forEach.call(chat.querySelectorAll('.msg.bot .nota'), function (n) {
+      if (/^\s*Sono sicura di questa risposta\.?\s*$/.test(n.textContent || '')) n.hidden = true;
+    });
+  }
+
   /* ---------- Dopo la domanda si vede la risposta, non il fondo della pagina ---------- */
   var ultimoUtente = null;
   function mostraRisposta() {
@@ -187,6 +193,7 @@
         window.scrollBy({ top: Math.min(fine - limite, 60 - inizio) > 0 ? fine - limite : 0, behavior: 'auto' });
       }
     }
+    pulisciNote();
   }).observe(chat, { childList: true, subtree: true, characterData: true });
 
   /* ---------- Menu laterale: voce, installazione ---------- */

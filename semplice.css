@@ -132,3 +132,5 @@ html body form#composer .mic { order: 3 !important; }
 html body form#composer .talk-launch { order: 4 !important; }
 html body form#composer .send { order: 5 !important; }
 html body .privacy-mini { display: none !important; }
+
+html body .msg.bot .nota[hidden] { display: none !important; }
