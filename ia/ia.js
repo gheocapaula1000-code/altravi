@@ -224,7 +224,10 @@
     try {
       if (window.AltraviaSession) await window.AltraviaSession.ensure();
       if (requestEpoch !== privateEpoch) return;
+      var curTool = window._altraviaOneShotTool || (window.AltraviaStrumenti && window.AltraviaStrumenti.getTool()) || null;
+      window._altraviaOneShotTool = null;
       var payload = { message: text, history: history.slice(-6), deviceId: deviceId(), conversationId: conversationId, documentId: activeDoc ? activeDoc.id : undefined, stream: true };
+      if (curTool) payload.tool = curTool;
       if (pendingFiles.length) payload.attachments = pendingFiles.map(function (f) { return { name: f.name, type: f.type, data: f.data }; });
       var requestBody = JSON.stringify(payload);
       var usedToken = session && session.access_token;
