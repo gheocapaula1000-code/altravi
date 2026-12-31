@@ -78,8 +78,10 @@
     }
     var rest = buffer.slice(start);
     // Una frase che finisce qui può partire subito, senza aspettare la parola successiva.
-    if (!flush && /[A-Za-zÀ-ÿ]{2,}[.!?]+[»”"']?$/.test(rest.trim()) &&
-        !/\b(?:ecc|sig|dott|art|pag|sigg|cfr|prof)\.$/i.test(rest.trim())) {
+    // Anche le frasi che finiscono con un numero («fa 96.») o con le virgolette («"gracias".») partono subito.
+    if (!flush && /(?:[A-Za-zÀ-ÿ]{2,}|\d|[»”"')\]])[.!?…]+[»”"')\]]*$/.test(rest.trim()) &&
+        !/\b(?:ecc|sig|dott|art|pag|sigg|cfr|prof)\.$/i.test(rest.trim()) &&
+        !/^\d+[.)]$/.test(rest.trim())) {
       out.push(rest.trim()); rest = '';
     }
     if (flush && rest.trim()) { out.push(rest.trim()); rest = ''; }

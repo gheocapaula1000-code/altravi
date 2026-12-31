@@ -73,9 +73,9 @@
   function addWaiting() {
     var d = document.createElement('div');
     d.className = 'msg bot attesa';
-    d.innerHTML = '<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="fase">Sto preparando la risposta…</span>';
+    d.innerHTML = '<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="fase">Altravì sta scrivendo…</span>';
     chat.appendChild(d);
-    var fasi = ['Sto preparando la risposta…', 'Sto ricontrollando…', 'Sto scrivendo la risposta finale…'];
+    var fasi = ['Altravì sta scrivendo…', 'Sto ricontrollando…', 'Sto scrivendo la risposta finale…'];
     var i = 0;
     var timer = setInterval(function () { i = Math.min(i + 1, fasi.length - 1); d.querySelector('.fase').textContent = fasi[i]; }, 4500);
     scrollDown();
