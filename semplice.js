@@ -463,7 +463,8 @@
       var finito = /Hai finito/.test(titolo);
       var p = periodoCorrente();
       rin.textContent = (p === 'week' ? 'I tuoi punti si rinnovano lunedì ' : 'I tuoi punti si rinnovano il ') + rinnovo(p).replace(/^lunedì /, '') + '.';
-      barra.hidden = false;
+      barra.hidden = !finito;
+      if (!finito) return;
       vedi.textContent = 'Vedi i piani';
       // i pulsanti originali in fondo restano, ma quelli in alto si vedono subito
       dlg.scrollTop = 0;
