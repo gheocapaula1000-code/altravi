@@ -574,6 +574,11 @@
     sistemaNomiProdotto();
     setTimeout(sistemaNomiProdotto, 1500);
     document.addEventListener('click', function () { setTimeout(sistemaNomiProdotto, 80); }, true);
+    var pianiBox = document.getElementById('screen-piani');
+    if (pianiBox && window.MutationObserver) {
+      new MutationObserver(function () { sistemaNomiProdotto(); }).observe(pianiBox, { childList: true, subtree: true, characterData: true });
+    }
+    setTimeout(sistemaNomiProdotto, 4000);
     var vaiParam = '';
     try { vaiParam = new URLSearchParams(location.search).get('vai') || ''; } catch (e) {}
     if (vaiParam === 'stobene') { var c = $('checkin'); if (c) c.scrollIntoView({ block: 'center' }); }

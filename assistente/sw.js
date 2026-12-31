@@ -1,20 +1,20 @@
 /* Altravì Assistente — Service Worker (solo per /assistente/) */
-var VERSION = '1.2.0';
+var VERSION = '1.2.1';
 var CACHE = 'altravi-assistente-v' + VERSION;
 var SHELL = [
   '/assistente/',
   '/assistente/index.html',
-  '/assistente/app.css?v=1.2.0',
-  '/assistente/app.js?v=1.2.0',
-  '/assistente/lingua.js?v=1.2.0',
-  '/assistente/engine.js?v=1.2.0',
-  '/assistente/aiuti.js?v=1.2.0',
+  '/assistente/app.css?v=1.2.1',
+  '/assistente/app.js?v=1.2.1',
+  '/assistente/lingua.js?v=1.2.1',
+  '/assistente/engine.js?v=1.2.1',
+  '/assistente/aiuti.js?v=1.2.1',
   '/assistente/manifest.webmanifest',
-  '/assistente/nome.js?v=1.2.0',
-  '/assistente/unione.css?v=1.2.0',
-  '/assistente/unione.js?v=1.2.0',
-  '/assistente/unione-dati.js?v=1.2.0',
-  '/assistente/qrcode.js?v=1.2.0',
+  '/assistente/nome.js?v=1.2.1',
+  '/assistente/unione.css?v=1.2.1',
+  '/assistente/unione.js?v=1.2.1',
+  '/assistente/unione-dati.js?v=1.2.1',
+  '/assistente/qrcode.js?v=1.2.1',
   '/assistente/icons/icon-192.png',
   '/assistente/icons/icon-512.png',
   '/assistente/icons/icon-maskable-512.png',
