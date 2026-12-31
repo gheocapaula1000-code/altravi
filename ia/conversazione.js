@@ -38,7 +38,7 @@
     '<div class="talk-stage">' +
       '<div class="talk-avatar" id="talk-avatar" aria-hidden="true">' +
         '<span class="talk-ring"></span><span class="talk-ring talk-ring2"></span>' +
-        '<span class="talk-face"><img src="/ia/icons/AltraV_AI_icona-192.png" alt="" /></span>' +
+        '<span class="talk-face"><img src="/ia/icons/avatar-sfera-320.webp?v=0.1.16" alt="" /></span>' +
       '</div>' +
       '<p class="talk-state" id="talk-state" role="status" aria-live="polite"></p>' +
       '<p class="talk-heard" id="talk-heard"></p>' +
@@ -54,9 +54,9 @@
         '<span>Torna a scrivere</span></button>' +
     '</div>';
   document.body.appendChild(view);
-  // Se il nuovo stile ha già messo l'avatar simpatico di Altravì nella pagina, usa quello.
+  // Usa l'avatar di Altravì presente nella pagina.
   (function useNewAvatar() {
-    var src = document.querySelector('.brand svg.avatar') || document.querySelector('svg.avatar');
+    var src = document.querySelector('.welcome-avatar .avatar') || document.querySelector('.avatar');
     var face = view.querySelector('.talk-face');
     if (!src || !face) return;
     var copy = src.cloneNode(true);

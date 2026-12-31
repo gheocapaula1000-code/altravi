@@ -1,19 +1,21 @@
 /* Altravì — Service Worker (solo per /ia/), ripreso dall'Assistente */
-var VERSION = '0.1.15';
+var VERSION = '0.1.16';
 var CACHE = 'altravi-ia-v' + VERSION;
 var SHELL = [
   "/ia/",
-  "/ia/ia.css?v=0.1.15",
-  "/ia/ia.js?v=0.1.15",
-  "/ia/voce.js?v=0.1.15",
-  "/ia/microfono.js?v=0.1.15",
-  "/ia/pwa.js?v=0.1.15",
-  "/ia/pwa.css?v=0.1.15",
-  "/ia/conversazione.js?v=0.1.15",
-  "/ia/conversazione.css?v=0.1.15",
-  "/ia/nuovo.css?v=0.1.15",
-  "/ia/storico.js?v=0.1.15",
-  "/ia/avatar.svg",
+  "/ia/ia.css?v=0.1.16",
+  "/ia/ia.js?v=0.1.16",
+  "/ia/voce.js?v=0.1.16",
+  "/ia/microfono.js?v=0.1.16",
+  "/ia/pwa.js?v=0.1.16",
+  "/ia/pwa.css?v=0.1.16",
+  "/ia/conversazione.js?v=0.1.16",
+  "/ia/conversazione.css?v=0.1.16",
+  "/ia/nuovo.css?v=0.1.16",
+  "/ia/storico.js?v=0.1.16",
+  "/ia/icons/avatar-sfera-96.webp?v=0.1.16",
+  "/ia/icons/avatar-sfera-192.webp?v=0.1.16",
+  "/ia/icons/avatar-sfera-320.webp?v=0.1.16",
   "/ia/manifest.webmanifest",
   "/ia/icons/AltraV_AI_icona-16.png",
   "/ia/icons/AltraV_AI_icona-180.png",
