@@ -14,7 +14,8 @@
 <link rel="icon" href="/assistente/icons/favicon-64.png" type="image/png" />
 <link rel="apple-touch-icon" href="/assistente/icons/apple-touch-icon.png" />
 <link rel="manifest" href="/assistente/manifest.webmanifest" />
-<link rel="stylesheet" href="/assistente/app.css?v=1.1.9" />
+<link rel="stylesheet" href="/assistente/app.css?v=1.2.0" />
+<link rel="stylesheet" href="/assistente/unione.css?v=1.2.0" />
 </head>
 <body>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
@@ -29,7 +30,7 @@
 <header class="top">
   <button type="button" class="brand" id="btn-home" aria-label="Altravì — torna all'inizio">
     <img src="/assistente/icons/icon-192.png" alt="" width="44" height="44" />
-    <span>Altravì</span>
+    <span data-nome>Assistente famiglia</span>
   </button>
   <button type="button" class="btn btn-ghost" id="btn-settings" aria-haspopup="dialog" aria-label="Impostazioni familiare" title="Impostazioni familiare"><svg class="ico ico-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span>Familiare</span></button>
 </header>
@@ -43,12 +44,12 @@
   <!-- INSTALLAZIONE -->
   <section id="install" class="install card" hidden aria-live="polite">
     <div id="install-android" hidden>
-      <p class="install-title">📲 Installa Altravì sul telefono</p>
-      <p class="muted">Un tocco e trovi l'icona Altravì sulla schermata principale.</p>
-      <button type="button" class="btn btn-primary btn-block" id="btn-install">Installa Altravì sul telefono</button>
+      <p class="install-title">📲 Installa <span data-nome>Assistente famiglia</span> sul telefono</p>
+      <p class="muted">Un tocco e trovi l'icona sulla schermata principale.</p>
+      <button type="button" class="btn btn-primary btn-block" id="btn-install">Installa sul telefono</button>
     </div>
     <div id="install-ios" hidden>
-      <p class="install-title">📲 Metti Altravì sulla schermata Home</p>
+      <p class="install-title">📲 Metti <span data-nome>Assistente famiglia</span> sulla schermata Home</p>
       <ol class="steps-mini"><li>Tocca <strong>Condividi</strong> <span aria-hidden="true">􀈂</span>(il quadrato con la freccia in su).</li><li>Tocca <strong>Aggiungi alla schermata Home</strong>.</li></ol>
     </div>
     <button type="button" class="link-btn" id="install-close">Non adesso</button>
@@ -63,8 +64,11 @@
 
     <div id="voice-notice" class="banner banner-upd" role="status" hidden></div>
 
-    <h1 id="home-title">Ciao, sono Altravì</h1>
-    <p class="lead">Ti aiuto con lettere, bollette, messaggi e bonus. Tocca un tasto:</p>
+    <div class="home-hero">
+      <p class="home-data" id="home-data"></p>
+      <h1 id="home-title">Ciao!</h1>
+      <p class="lead">Ti aiuto ogni giorno: lettere, medicine, «Sto bene» e aiuto ai familiari. Tocca un tasto:</p>
+    </div>
 
     <!-- MODALITÀ FACILE: testo grandissimo e solo 3 tasti grandi + SOS -->
     <section id="easy-mode-panel" class="easy-panel" hidden aria-label="Modalità facile">
@@ -147,6 +151,14 @@
       <span class="big-txt"><strong>Le mie medicine</strong><small id="home-meds-sub">Segna quelle di oggi e avvisa i familiari</small></span>
     </button>
 
+    <button type="button" class="big big-qr" id="home-btn-qr" data-vai="qr">
+      <span class="big-ico" aria-hidden="true">🪪</span>
+      <span class="big-txt"><strong>QR di emergenza</strong><small>Chi ti trova legge chi chiamare, anche senza internet</small></span>
+    </button>
+    <button type="button" class="big big-cura" id="home-btn-cura" data-vai="cura">
+      <span class="big-ico" aria-hidden="true">🤝</span>
+      <span class="big-txt"><strong>Cura famiglia</strong><small>Turni, agenda, medicine e spese tra chi assiste mamma o papà</small></span>
+    </button>
     <button type="button" class="big big-due" data-go="scadenze">
       <span class="big-ico" aria-hidden="true"><svg class="ico ico-big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="m9 16 2 2 4-4"/></svg></span>
       <span class="big-txt"><strong>Scadenze e visite</strong><small id="home-due-sub">Bollette, lettere e appuntamenti da ricordare</small></span>
@@ -187,14 +199,116 @@
       <span class="big-txt"><strong>Piani Altravì</strong><small>Gratis, Base e Completo: guarda i piani</small></span>
     </button>
 
+    <button type="button" class="big" id="home-btn-recupero" data-vai="recupero">
+      <span class="big-ico" aria-hidden="true">📥</span>
+      <span class="big-txt"><strong>Recupera i dati di Lostey</strong><small>Porta qui il QR e Cura famiglia salvati su Lostey</small></span>
+    </button>
     <p class="privacy">🔒 Le foto, i testi e le chiacchiere che mandi ad Altravì vengono letti dal servizio privato di Altravì solo per risponderti. Altravì non ti chiederà mai la password dello SPID o della banca. Aiuto informativo: non sostituisce CAF, patronato, medico o forze dell'ordine.</p>
+    </div>
+  </section>
+
+  <!-- QR DI EMERGENZA (da Lostey) -->
+  <section id="screen-qr" class="screen" hidden aria-labelledby="qr-title">
+    <button type="button" class="back" data-go="home">← Indietro</button>
+    <h1 id="qr-title">QR di emergenza</h1>
+    <p class="lead">Un codice da stampare e attaccare sul retro del telefono. Chi ti trova lo legge con la fotocamera e chiama subito un familiare.</p>
+    <form id="qr-form" class="card" autocomplete="off">
+      <div class="griglia-form">
+        <label class="label">Nome e cognome<input class="campo" id="qr-name" maxlength="30" /></label>
+        <label class="label">Numero da chiamare<input class="campo" id="qr-emergencyPhone" type="tel" inputmode="tel" /></label>
+        <label class="label">Nome del familiare (facoltativo)<input class="campo" id="qr-iceName" /></label>
+      </div>
+      <details class="qr-extra">
+        <summary>Altre informazioni (facoltative)</summary>
+        <div class="griglia-form">
+          <label class="label">Chi è il familiare (per esempio: figlio)<input class="campo" id="qr-iceRelation" /></label>
+          <label class="label">Secondo numero<input class="campo" id="qr-backupPhone" type="tel" inputmode="tel" /></label>
+          <label class="label">Anno di nascita<input class="campo" id="qr-birthYear" inputmode="numeric" maxlength="4" /></label>
+          <label class="label">Allergie<input class="campo" id="qr-allergie" /></label>
+          <label class="label">Farmaci<input class="campo" id="qr-farmaci" /></label>
+          <label class="label">Malattie<input class="campo" id="qr-patologie" /></label>
+          <label class="label">Altre note per chi soccorre<input class="campo" id="qr-altroMedico" /></label>
+        </div>
+      </details>
+      <p class="label">Cosa deve vedere chi legge il QR</p>
+      <div class="qr-modi">
+        <label class="qr-modo"><input type="radio" name="qr-modo" value="FULL_VCARD" checked /><span><strong>Scheda completa</strong><small>Nome, numero e note importanti</small></span></label>
+        <label class="qr-modo"><input type="radio" name="qr-modo" value="CALL_ONLY" /><span><strong>Solo il numero da chiamare</strong><small>Più riservato</small></span></label>
+        <label class="qr-modo"><input type="radio" name="qr-modo" value="EMERGENCY_TEXT" /><span><strong>Nome e numero scritti</strong><small>Si legge anche come testo</small></span></label>
+        <label class="qr-modo"><input type="radio" name="qr-modo" value="SMS_PRESET" /><span><strong>SMS già pronto</strong><small>Chi ti trova può mandare un SMS al familiare</small></span></label>
+      </div>
+    </form>
+    <p class="form-msg" id="qr-msg" role="status"></p>
+    <div class="card" id="qr-risultato" hidden>
+      <canvas id="qr-canvas" width="300" height="300" aria-label="QR di emergenza"></canvas>
+      <p id="qr-spiega" class="muted"></p>
+      <div class="qr-azioni">
+        <button type="button" class="btn btn-primary btn-block" id="qr-scarica">Salva l'immagine del QR</button>
+        <button type="button" class="btn btn-secondary btn-block" id="qr-stampa">Stampa le etichette</button>
+      </div>
+    </div>
+    <p class="privacy">Il QR contiene quello che scrivi: chiunque lo legga può vederlo. Le informazioni restano salvate solo su questo telefono. Non è un servizio medico: in caso di pericolo chiama il 112.</p>
+    <p><button type="button" class="link-btn" data-vai="recupero">Avevi già un QR su Lostey? Recupera i dati</button></p>
+  </section>
+
+  <!-- CURA FAMIGLIA (ex Sibkeep, da Lostey) -->
+  <section id="screen-cura" class="screen" hidden aria-labelledby="cura-title">
+    <button type="button" class="back" data-go="home">← Indietro</button>
+    <h1 id="cura-title">Cura famiglia</h1>
+    <div id="cura-inizio" class="card">
+      <p class="lead">Organizzate insieme l'assistenza di mamma o papà: turni, agenda, medicine, spese e diario.</p>
+      <form id="cura-inizio-form" class="griglia-form">
+        <label class="label">Nome del genitore<input class="campo" id="cura-genitore" placeholder="Mamma Rosa" required /></label>
+        <label class="label">Chi se ne occupa (nomi separati da virgola)<input class="campo" id="cura-persone" placeholder="Luca, Anna" /></label>
+        <button type="submit" class="btn btn-primary btn-block">Inizia</button>
+      </form>
+      <label class="label" for="cura-inizio-file">Hai un file di copia? Aprilo qui</label>
+      <input class="campo" type="file" id="cura-inizio-file" accept="application/json,.json" />
+      <p class="form-msg" id="cura-inizio-msg" role="status" hidden></p>
+      <p class="privacy">Gratis, senza account. I dati restano solo su questo telefono.</p>
+    </div>
+    <div id="cura-app" hidden>
+      <div class="cura-testa"><span class="cura-ico" aria-hidden="true">🤝</span><h2 id="cura-titolo-genitore"></h2></div>
+      <div class="cura-tabs" role="tablist" aria-label="Parti di Cura famiglia">
+        <button type="button" class="cura-tab" role="tab" data-cura-tab="oggi">Oggi</button>
+        <button type="button" class="cura-tab" role="tab" data-cura-tab="turni">Turni</button>
+        <button type="button" class="cura-tab" role="tab" data-cura-tab="agenda">Agenda</button>
+        <button type="button" class="cura-tab" role="tab" data-cura-tab="medicine">Medicine</button>
+        <button type="button" class="cura-tab" role="tab" data-cura-tab="spese">Spese</button>
+        <button type="button" class="cura-tab" role="tab" data-cura-tab="diario">Diario</button>
+        <button type="button" class="cura-tab" role="tab" data-cura-tab="copie">Copia</button>
+      </div>
+      <div id="cura-contenuto"></div>
+      <p class="privacy">Cura famiglia aiuta a organizzarsi: non dà consigli medici e non sostituisce il medico.</p>
+    </div>
+  </section>
+
+  <!-- RECUPERO DATI DA LOSTEY -->
+  <section id="screen-recupero" class="screen" hidden aria-labelledby="recupero-title">
+    <button type="button" class="back" data-go="home">← Indietro</button>
+    <h1 id="recupero-title">Recupera i dati di Lostey</h1>
+    <p class="lead">Se hai usato Lostey, il QR di emergenza e Cura famiglia sono salvati su quel telefono. Puoi portarli qui.</p>
+    <div class="card">
+      <ol class="passi-recupero">
+        <li><span>Apri <a href="https://lostey.app/?recupero=1">lostey.app</a> sullo stesso telefono.</span></li>
+        <li><span>Tocca <strong>Salva i miei dati</strong>: si scarica un file di copia.</span></li>
+        <li><span>Torna qui e scegli quel file qui sotto.</span></li>
+      </ol>
+      <label class="label" for="recupero-file">Scegli il file di copia</label>
+      <input class="campo" type="file" id="recupero-file" accept="application/json,.json" />
+      <p class="form-msg" id="recupero-msg" role="status" hidden></p>
+    </div>
+    <div class="card">
+      <h2>Cosa c'è già qui</h2>
+      <ul class="lista" id="recupero-stato"></ul>
+      <p class="privacy">I QR già stampati continuano a funzionare: contengono i dati dentro il codice.</p>
     </div>
   </section>
 
   <!-- PARLA -->
   <section id="screen-parla" class="screen" hidden aria-labelledby="parla-title">
     <button type="button" class="back" data-go="home">← Indietro</button>
-    <h1 id="parla-title">Parla con Altravì</h1>
+    <h1 id="parla-title">Parla con me</h1>
     <div class="card" id="parla-compagnia-card">
       <h2>Hai voglia di compagnia?</h2>
       <p class="muted">Raccontami la tua giornata o facciamo due chiacchiere. Non consuma le lettere e le domande del mese.</p>
@@ -798,7 +912,7 @@
   <!-- PIANI ALTRAVÌ (GRATIS / BASE / COMPLETO) -->
   <section id="screen-piani" class="screen" hidden aria-labelledby="piani-title">
     <button type="button" class="back" data-go="home">← Indietro</button>
-    <h1 id="piani-title">Piani Altravì</h1>
+    <h1 id="piani-title">Piani e prezzi</h1>
     <p class="lead">Per ora gli acquisti sono sospesi a causa di un problema del servizio. Puoi continuare a usare Altravì gratis.</p>
 
     <div id="plan-current-box" class="card" aria-live="polite"></div>
@@ -882,20 +996,15 @@
   </section>
 
 <section class="lostey-box" id="lostey" aria-labelledby="lostey-title">
-    <p class="lostey-kicker">Gruppo Altravì · settore anziani e persone fragili</p>
-    <h2 id="lostey-title">L'Assistente fa parte di Lostey</h2>
-    <p>Lostey è l'app per anziani e persone fragili. Da qui apri le altre parti di Lostey:</p>
-    <div class="lostey-links">
-      <a class="lostey-link" href="https://lostey.app/"><strong>QR emergenza</strong><small>Chi ti trova legge i tuoi contatti e le note importanti</small></a>
-      <a class="lostey-link" href="https://lostey.app/sto-bene"><strong>«Sto bene» di Lostey</strong><small>Se un giorno manca il tuo tocco, Lostey avvisa via email le persone di fiducia</small></a>
-      <a class="lostey-link" href="https://lostey.app/cura-famiglia"><strong>Cura famiglia</strong><small>Turni tra parenti, agenda, farmaci e spese per chi assiste mamma o papà</small></a>
-    </div>
-    <a class="btn btn-secondary btn-block" href="https://lostey.app/">Vai a Lostey <span aria-hidden="true">→</span></a>
+    <p class="lostey-kicker">Gruppo Altravì · anziani e famiglie</p>
+    <h2 id="lostey-title">Tutto in un'unica app</h2>
+    <p>QR di emergenza, «Sto bene» e Cura famiglia, che prima erano su Lostey, adesso sono qui dentro.</p>
+    <button type="button" class="btn btn-secondary btn-block" data-vai="recupero">Recupera i dati salvati su Lostey</button>
   </section>
 
 <footer class="foot">
   <p>Altravì · Le spiegazioni sono un aiuto semplice: per decisioni importanti chiedi conferma a un familiare, al CAF o all'ente.</p>
-  <p class="foot-lostey">L'Assistente Altravì fa parte di <a href="https://lostey.app/">Lostey</a> · <a href="https://altravi.com/">Gruppo Altravì</a></p>
+  <p class="foot-lostey"><span data-nome>Assistente famiglia</span> · fa parte del <a href="https://altravi.com/">Gruppo Altravì</a></p>
 </footer>
 
 <!-- IMPOSTAZIONI -->
@@ -968,10 +1077,14 @@
   </div>
 </dialog>
 
-<script src="/assistente/engine.js?v=1.1.9"></script>
-<script src="/assistente/lingua.js?v=1.1.9"></script>
-<script src="/assistente/app.js?v=1.1.9"></script>
-<script src="/assistente/completo.js?v=1.1.9"></script>
-<script src="/assistente/aiuti.js?v=1.1.9"></script>
+<script src="/assistente/nome.js?v=1.2.0"></script>
+<script src="/assistente/engine.js?v=1.2.0"></script>
+<script src="/assistente/lingua.js?v=1.2.0"></script>
+<script src="/assistente/app.js?v=1.2.0"></script>
+<script src="/assistente/completo.js?v=1.2.0"></script>
+<script src="/assistente/aiuti.js?v=1.2.0"></script>
+<script src="/assistente/unione-dati.js?v=1.2.0"></script>
+<script src="/assistente/qrcode.js?v=1.2.0"></script>
+<script src="/assistente/unione.js?v=1.2.0"></script>
 </body>
 </html>

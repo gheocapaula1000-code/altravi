@@ -26,7 +26,7 @@ test('nome Altravì sempre con accento e nessun numero di telefono di assistenza
 });
 
 test('pagina 1.1.9 con le tre nuove sezioni', () => {
-  assert.ok(html.includes('aiuti.js?v=1.1.9'));
+  assert.ok(html.includes('aiuti.js?v=1.2.0'));
   assert.ok(html.includes('id="screen-disdire"'));
   assert.ok(html.includes('id="bonus-lista"'));
   assert.ok(html.includes('id="anno-lista"'));
