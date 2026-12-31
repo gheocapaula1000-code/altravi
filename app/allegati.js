@@ -305,30 +305,34 @@
     if (window.AltraviaAsk) window.AltraviaAsk(q, !!spoken);
   }
 
-  function isIOSStandalone() {
+  function isIOSDevice() {
     var ua = navigator.userAgent || '';
-    var ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    var st = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
-    return ios && st;
+    return /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   }
 
   function askCameraByVoice() {
-    if (camListening) { stopCamVoice(); return; }
+    if (camListening) {
+      if (camRecCtl && camRecCtl.stop) { camRecCtl.stop(true); return; }
+      stopCamVoice();
+      return;
+    }
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     var R = window.AltraviaRecorder && window.AltraviaRecorder.supported() ? window.AltraviaRecorder : null;
     camListening = true;
     if (camVoiceBtn) { camVoiceBtn.classList.add('listening'); camVoiceBtn.textContent = '⏹️ Sto ascoltando…'; }
     if (camStatus) camStatus.textContent = 'Fai la tua domanda a voce…';
 
-    // Su app iPhone da schermata Home o senza SpeechRecognition: registra e trascrive sul server.
-    if ((isIOSStandalone() || !SR) && R) {
-      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
+    // Su iPhone (Safari e app da schermata Home) o senza SpeechRecognition: registra e trascrive sul server.
+    if ((isIOSDevice() || !SR) && R) {
+      if (R.primeAudioContext) R.primeAudioContext();
+      var micP = R.getMicStream ? R.getMicStream() : navigator.mediaDevices.getUserMedia({ audio: true });
+      micP.then(function (s) {
         if (!camListening) { try { s.getTracks().forEach(function (t) { t.stop(); }); } catch (_) {} return; }
         camMicStream = s;
         camRecCtl = {};
         return R.record(s, { control: camRecCtl, cancel: function () { return !camListening; } }).then(function (out) {
           stopCamVoice();
-          if (!out || !out.spoke || !out.blob || out.blob.size < 200) {
+          if (!out || !out.blob || out.blob.size < 200 || (!out.spoke && !out.manual && out.meterUsed)) {
             if (camStatus) camStatus.textContent = 'Non ho sentito nulla. Riprova o scrivi qui sopra.';
             return;
           }

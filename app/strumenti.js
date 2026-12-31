@@ -414,9 +414,56 @@
   var liveLookBtn = document.getElementById('live-look-btn');
   if (liveLookBtn) liveLookBtn.addEventListener('click', function () { askLive(''); });
 
+  var liveRecActive = false;
+  var liveRecCtl = null;
+  var liveMicStream = null;
+  function stopLiveMic() {
+    liveRecActive = false;
+    liveRecCtl = null;
+    if (liveMicStream) { try { liveMicStream.getTracks().forEach(function (t) { t.stop(); }); } catch (_) {} liveMicStream = null; }
+    if (liveAskBtn) liveAskBtn.textContent = '🎤 Chiedi a voce';
+  }
   if (liveAskBtn) {
     liveAskBtn.addEventListener('click', function () {
+      if (liveRecActive) {
+        if (liveRecCtl && liveRecCtl.stop) { liveRecCtl.stop(true); return; }
+        stopLiveMic();
+        return;
+      }
+      var ua = navigator.userAgent || '';
+      var ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      var R = window.AltraviaRecorder && window.AltraviaRecorder.supported() ? window.AltraviaRecorder : null;
+      if ((ios || !SR) && R) {
+        if (R.primeAudioContext) R.primeAudioContext();
+        var micP = R.getMicStream ? R.getMicStream() : navigator.mediaDevices.getUserMedia({ audio: true });
+        liveRecActive = true;
+        liveAskBtn.textContent = '⏹️ Ferma e chiedi';
+        if (liveStatus) liveStatus.textContent = '🎤 Ti ascolto… parla ora';
+        micP.then(function (s) {
+          if (!liveRecActive) { try { s.getTracks().forEach(function (t) { t.stop(); }); } catch (_) {} return; }
+          liveMicStream = s;
+          liveRecCtl = {};
+          return R.record(s, { control: liveRecCtl, cancel: function () { return !liveRecActive; } }).then(function (out) {
+            stopLiveMic();
+            if (!out || !out.blob || out.blob.size < 200 || (!out.spoke && !out.manual && out.meterUsed)) {
+              if (liveStatus) liveStatus.textContent = 'Non ho sentito bene. Tocca di nuovo o usa «Cosa vedi?».';
+              return;
+            }
+            if (liveStatus) liveStatus.textContent = 'Sto capendo la tua domanda…';
+            return R.transcribe(out.blob, 'it').then(function (text) {
+              if (text) askLive(text);
+              else if (liveStatus) liveStatus.textContent = 'Non ho sentito bene. Tocca di nuovo o usa «Cosa vedi?».';
+            }, function () {
+              if (liveStatus) liveStatus.textContent = 'Non sono riuscita a capire la voce. Riprova o usa «Cosa vedi?».';
+            });
+          });
+        }, function () {
+          stopLiveMic();
+          if (liveStatus) liveStatus.textContent = 'Microfono non disponibile. Usa «Cosa vedi?» oppure consenti il microfono.';
+        });
+        return;
+      }
       if (!SR) {
         var q = prompt('Cosa vuoi chiedere su quello che stai inquadrando?');
         if (q !== null) askLive(q.trim());

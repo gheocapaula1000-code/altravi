@@ -39,8 +39,8 @@
   function say(text) { if (status) { status.textContent = text || ''; status.hidden = !text; } }
   function norm(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
 
-  function unlock() {
-    setAudioSession('playback');
+  function unlock(keepSession) {
+    if (!keepSession) setAudioSession('playback');
     if (!useHtmlAudio()) {
       try {
         var C = window.AudioContext || window.webkitAudioContext;
@@ -561,7 +561,8 @@
     correct: function (s, t) { correct(resolve(s), t); },
     read: read,
     stop: stop,
-    prepareSpeech: function () { if (wantsVoice(true)) unlock(); },
+    prepareSpeech: function () { if (wantsVoice(true)) unlock(false); },
+    unlockKeepSession: function () { unlock(true); },
     fail: function (s) { s = resolve(s); if (s) { s.finished = true; if (current === s) stop(); } },
     reset: function () { stop(); latest = null; replay.clear(); say(''); clearButtons(); },
     isEnabled: function () { return enabled; },

@@ -14,7 +14,7 @@
   var SILENCE_MS = 1300;
   var SILENCE_LONG_MS = 2400;
   var BARGE_MS = 380;
-  var APP_VERSION = '0.1.28';
+  var APP_VERSION = '0.1.29';
 
   /* ---------- Pulsante vicino alla barra di scrittura ---------- */
   var launch = document.createElement('button');
@@ -39,7 +39,7 @@
     '<div class="talk-stage">' +
       '<div class="talk-avatar" id="talk-avatar" aria-hidden="true">' +
         '<span class="talk-ring"></span><span class="talk-ring talk-ring2"></span>' +
-        '<span class="talk-face"><img src="/app/icons/avatar-sfera-320.webp?v=0.1.28" alt="" /></span>' +
+        '<span class="talk-face"><img src="/app/icons/avatar-sfera-320.webp?v=0.1.29" alt="" /></span>' +
       '</div>' +
       '<p class="talk-state" id="talk-state" role="status" aria-live="polite"></p>' +
       '<p class="talk-heard" id="talk-heard"></p>' +
@@ -256,14 +256,17 @@
   function unlockAudio() {
     try {
       var V = window.AltraviaVoice;
-      // «Ascolta» sblocca l'audio dentro il tocco; con testo vuoto non legge nulla.
-      if (V && V.isEnabled && !V.isEnabled()) { V.read('', ''); V.stop(); }
+      // Sblocca l'audio dentro il tocco senza cambiare audioSession in 'playback' mentre il microfono si apre.
+      if (V && V.unlockKeepSession) V.unlockKeepSession();
+      else if (V && V.isEnabled && !V.isEnabled()) { V.read('', ''); V.stop(); }
       else if (V && V.prepareSpeech) V.prepareSpeech();
     } catch (_) {}
   }
 
   /* ---------- Microfono: livello per interrompere Altravì ---------- */
   function askMic() {
+    var R = recorder();
+    if (R && R.getMicStream) return R.getMicStream();
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return null;
     setAudioSession('play-and-record');
     try {
@@ -344,7 +347,7 @@
   var reserveCancel = false;
   var emptyRecordings = 0;
   function recorder() { return window.AltraviaRecorder && window.AltraviaRecorder.supported() ? window.AltraviaRecorder : null; }
-  function preferRecording() { return !!recorder() && ((isIOS() && isStandalone()) || !SR); }
+  function preferRecording() { return !!recorder() && (isIOS() || !SR); }
   function stopReserve() {
     reserveCancel = true;
     if (doneBtn) doneBtn.hidden = true;
@@ -505,7 +508,7 @@
     };
     r.onerror = function (e) {
       if (rec !== r) return;
-      if (e.error === 'service-not-allowed' && !(isIOS() && micDenied)) {
+      if ((e.error === 'service-not-allowed' || (e.error === 'not-allowed' && micReady)) && !(isIOS() && micDenied) && recorder()) {
         // Il telefono non offre l'ascolto automatico qui (per esempio nell'app dalla schermata Home).
         stopRecognition();
         startReserve();
@@ -724,7 +727,10 @@
   }
   function openView() {
     if (open) return;
-    // Prima di tutto, ancora dentro il tocco: così l'iPhone mostra la domanda «consentire il microfono?».
+    // Sblocca audio e AudioContext dentro il tocco, poi chiede il microfono tenendo audioSession='play-and-record'.
+    unlockAudio();
+    var R0 = recorder();
+    if (R0 && R0.primeAudioContext) R0.primeAudioContext();
     var asked = askMic();
     micAsked = !!asked;
     micReady = false;
@@ -744,7 +750,6 @@
     emptyRecordings = 0;
     updateMute();
     setPhase('listening', 'Accendo il microfono…');
-    unlockAudio();
     keepAwake();
     view.querySelector('#talk-exit').focus();
 
@@ -815,6 +820,8 @@
     restarts = 0;
     emptyRecordings = 0;
     unlockAudio();
+    var R1 = recorder();
+    if (R1 && R1.primeAudioContext) R1.primeAudioContext();
     if ((reserveMode || preferRecording()) && (!stream || !hasLiveTrack(stream))) {
       micPending = askMic();
     }
@@ -833,6 +840,6 @@
     close: closeView,
     isOpen: function () { return open; },
     phase: function () { return phase; },
-    supported: function () { return !!SR; }
+    supported: function () { return !!(SR || recorder()); }
   };
 })();

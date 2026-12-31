@@ -1,7 +1,7 @@
 /* Altravì — registrazione della voce
-   Per i telefoni dove l'ascolto automatico del browser non c'è o non sente nulla:
-   registra la voce con il microfono già consentito, la manda al servizio di Altravì
-   che la trasforma in testo, e consegna il testo alla conversazione. */
+   Per iPhone (Safari e app dalla schermata Home) e per tutti i browser dove l'ascolto
+   del browser non c'è o non funziona: registra la voce con il microfono consentito,
+   la manda al servizio di Altravì che la trasforma in testo, e consegna il testo. */
 (function () {
   'use strict';
   var API = (window.__ALTRAVIA_API) || 'https://jpunnzgixcghuydstdlt.supabase.co/functions/v1/altravi-ia';
@@ -10,7 +10,15 @@
   var NO_SPEECH_MS = 9000;
   var BASELINE_MS = 350;
   var MIN_SPEECH_THRESHOLD = 0.012;
+  var sharedCtx = null;
 
+  function isIOS() {
+    var ua = navigator.userAgent || '';
+    return /iP(hone|ad|od)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+  function setAudioSession(type) {
+    try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (_) {}
+  }
   function supported() {
     return !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
   }
@@ -34,6 +42,44 @@
     } catch (_) { return ''; }
   }
 
+  /* Va chiamata dentro il tocco dell'utente: così su iPhone AudioContext parte in stato "running"
+     e il rilevamento di quando smetti di parlare funziona subito senza aspettare il timeout. */
+  function primeAudioContext() {
+    try {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return null;
+      if (!sharedCtx || sharedCtx.state === 'closed') sharedCtx = new C();
+      if (sharedCtx.state !== 'running' && sharedCtx.resume) {
+        var p = sharedCtx.resume();
+        if (p && p.catch) p.catch(function () {});
+      }
+      return sharedCtx;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /* Chiede il microfono con audioSession 'play-and-record' e fallback a { audio: true }
+     nel caso il dispositivo non accetti i vincoli avanzati. */
+  function getMicStream() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return null;
+    setAudioSession('play-and-record');
+    var p;
+    try {
+      p = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    } catch (e) {
+      return Promise.reject(e);
+    }
+    return p.catch(function (err) {
+      var name = err && err.name;
+      if (name === 'OverconstrainedError' || name === 'TypeError' || name === 'ConstraintNotSatisfiedError') {
+        setAudioSession('play-and-record');
+        return navigator.mediaDevices.getUserMedia({ audio: true });
+      }
+      throw err;
+    });
+  }
+
   /* Registra finché la persona smette di parlare. onLevel facoltativo. */
   function record(stream, opts) {
     opts = opts || {};
@@ -55,21 +101,32 @@
         try { mr = new MediaRecorder(stream); type = ''; } catch (e2) { e2.code = 'mr_init'; reject(e2); return; }
       }
       var chunks = [];
-      var ctx = null, analyser = null, buf = null, timer = null;
+      var ctx = null, ownsCtx = false, sourceNode = null, analyser = null, buf = null, timer = null;
       var started = Date.now(), spoke = false, quietSince = 0, stopped = false;
       var manualStop = false, stopReason = 'done';
       var meterEverLive = false, maxLevel = 0, noiseFloor = 0.006, baseSum = 0, baseCount = 0;
       try {
-        var C = window.AudioContext || window.webkitAudioContext;
-        if (C) {
-          ctx = new C();
+        if (sharedCtx && sharedCtx.state !== 'closed') {
+          ctx = sharedCtx;
+          ownsCtx = false;
+        } else {
+          var C = window.AudioContext || window.webkitAudioContext;
+          if (C) { ctx = new C(); ownsCtx = true; }
+        }
+        if (ctx) {
           analyser = ctx.createAnalyser();
           analyser.fftSize = 1024;
-          ctx.createMediaStreamSource(stream).connect(analyser);
+          sourceNode = ctx.createMediaStreamSource(stream);
+          sourceNode.connect(analyser);
           buf = new Uint8Array(analyser.fftSize);
           if (ctx.state !== 'running' && ctx.resume) { var p = ctx.resume(); if (p && p.catch) p.catch(function () {}); }
         }
-      } catch (_) { analyser = null; ctx = null; }
+      } catch (_) { analyser = null; sourceNode = null; if (ownsCtx && ctx) { try { ctx.close(); } catch (__) {} } ctx = null; }
+      function cleanupAudio() {
+        if (sourceNode) { try { sourceNode.disconnect(); } catch (_) {} sourceNode = null; }
+        if (analyser) { try { analyser.disconnect(); } catch (_) {} analyser = null; }
+        if (ownsCtx && ctx) { try { ctx.close(); } catch (_) {} ctx = null; }
+      }
       function level() {
         if (!analyser || !buf) return 0;
         analyser.getByteTimeDomainData(buf);
@@ -88,7 +145,7 @@
       mr.onerror = function (e) {
         stopped = true;
         clearInterval(timer);
-        if (ctx) try { ctx.close(); } catch (_) {}
+        cleanupAudio();
         var err = (e && e.error) || new Error('recorder');
         if (!err.code) err.code = 'mr_error';
         reject(err);
@@ -96,7 +153,7 @@
       mr.onstop = function () {
         clearInterval(timer);
         var ctxState = ctx ? (ctx.state || 'unknown') : 'none';
-        if (ctx) try { ctx.close(); } catch (_) {}
+        cleanupAudio();
         var mime = normalizeMime(mr.mimeType || type || 'audio/mp4');
         var blob = new Blob(chunks, { type: mime });
         var durationMs = Date.now() - started;
@@ -116,8 +173,15 @@
           cancelled: !!opts.cancelled
         });
       };
-      try { mr.start(250); } catch (e3) {
-        try { mr.start(); } catch (e4) { e4.code = 'mr_start'; reject(e4); return; }
+      // Su iPhone (audio/mp4) mr.start() senza timeslice produce un unico contenitore MP4 pulito e valido.
+      if (isIOS()) {
+        try { mr.start(); } catch (e3) {
+          try { mr.start(250); } catch (e4) { cleanupAudio(); e4.code = 'mr_start'; reject(e4); return; }
+        }
+      } else {
+        try { mr.start(250); } catch (e3) {
+          try { mr.start(); } catch (e4) { cleanupAudio(); e4.code = 'mr_start'; reject(e4); return; }
+        }
       }
       timer = setInterval(function () {
         if (opts.cancel && opts.cancel()) { opts.cancelled = true; stop('cancel'); return; }
@@ -192,5 +256,13 @@
     });
   }
 
-  window.AltraviaRecorder = { supported: supported, record: record, transcribe: transcribe, pickType: pickType, normalizeMime: normalizeMime };
+  window.AltraviaRecorder = {
+    supported: supported,
+    primeAudioContext: primeAudioContext,
+    getMicStream: getMicStream,
+    record: record,
+    transcribe: transcribe,
+    pickType: pickType,
+    normalizeMime: normalizeMime
+  };
 })();
