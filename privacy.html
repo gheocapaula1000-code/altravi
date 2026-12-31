@@ -3,139 +3,196 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<!-- Altravì: pagine informative, versione 20261231-legale -->
 <meta name="robots" content="index, follow, max-image-preview:large" />
-<title>Privacy — Gruppo Altravì</title>
-<meta name="description" content="Informativa privacy del Gruppo Altravì: quali dati trattiamo, perché, per quanto tempo e i tuoi diritti." />
+<title>Privacy — Altravì</title>
+<meta name="description" content="Come Altravì tratta i tuoi dati: accesso con email, messaggi, voce, foto, documenti, fotocamera, pagamenti e i tuoi diritti." />
 <link rel="canonical" href="https://altravi.com/privacy" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Altravì" />
 <meta property="og:locale" content="it_IT" />
 <meta property="og:url" content="https://altravi.com/privacy" />
-<meta property="og:title" content="Privacy — Gruppo Altravì" />
-<meta property="og:description" content="Informativa privacy del Gruppo Altravì: quali dati trattiamo, perché, per quanto tempo e i tuoi diritti." />
-<meta property="og:image" content="https://altravi.com/icons/icon-512.png" />
-<meta name="twitter:card" content="summary" />
-<meta name="theme-color" content="#fff8ef" />
-<link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+<meta property="og:title" content="Privacy — Altravì" />
+<meta property="og:description" content="Come Altravì tratta i tuoi dati: accesso con email, messaggi, voce, foto, documenti, fotocamera, pagamenti e i tuoi diritti." />
+<meta property="og:image" content="https://altravi.com/home/og-altravi-ai.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Altravì — L'intelligenza artificiale specializzata in tutto ciò che riguarda l'Italia, oltre a tutto quello che fanno le altre." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Privacy — Altravì" />
+<meta name="twitter:description" content="Come Altravì tratta i tuoi dati: accesso con email, messaggi, voce, foto, documenti, fotocamera, pagamenti e i tuoi diritti." />
+<meta name="twitter:image" content="https://altravi.com/home/og-altravi-ai.png" />
+<meta name="theme-color" content="#48205e" />
+<link rel="icon" href="/favicon.ico?v=20261231-legale" sizes="any" />
+<link rel="icon" href="/app/icons/AltraV_AI_icona-192.png?v=20261231-legale" type="image/png" sizes="192x192" />
+<link rel="apple-touch-icon" href="/app/icons/AltraV_AI_icona-180.png?v=20261231-legale" />
+<link rel="manifest" href="/home/manifest-altravi.webmanifest" />
 <style>
-:root{--bg:#f6faf8;--surface:#fff;--ink:#0f172a;--muted:#475569;--em:#0f5c4d;--em-dark:#0a4237;--em-light:#e6f4ef;--border:#d9e6e0;--r:20px;--max:820px}
+:root{--bg:#fdf9f4;--ink:#2b2030;--muted:#574d5b;--viola:#48205e;--dark:#351746;--light:#f3e9f7;--border:#ecdfd0}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
-a{color:var(--em)}
-.wrap{max-width:var(--max);margin:0 auto;padding:0 18px}
-.skip{position:absolute;left:-999px;top:8px;background:#fff;padding:10px 14px;border-radius:10px;z-index:99}
-.skip:focus{left:8px}
-header.top{position:sticky;top:0;z-index:50;background:rgba(246,250,248,.94);border-bottom:1px solid var(--border)}
-.top-in{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
-.brand{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:1.2rem;color:var(--ink);text-decoration:none}
-.brand img{width:40px;height:40px}
-.back{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none}
-main{padding:28px 0 12px}
-.kicker{display:inline-block;font-weight:700;font-size:.85rem;letter-spacing:.04em;text-transform:uppercase;color:var(--em);background:var(--em-light);padding:4px 10px;border-radius:999px}
-h1{font-size:1.9rem;line-height:1.2;margin:12px 0 8px}
-h2{font-size:1.2rem;margin:26px 0 6px;color:var(--em-dark)}
-p,li{color:#1e293b}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+a{color:var(--viola);text-underline-offset:2px}
+a:focus-visible{outline:3px solid #c47b16;outline-offset:3px}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px}
+.skip{position:absolute;left:-999px;top:8px;background:#fff;padding:10px 14px;border-radius:10px;z-index:99}.skip:focus{left:8px}
+header.top{position:sticky;top:0;z-index:50;background:rgba(253,249,244,.95);border-bottom:1px solid var(--border)}
+.top-in{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px}
+.brand{display:inline-flex;align-items:center;gap:10px;font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:1.4rem;color:var(--viola);text-decoration:none;min-height:44px}
+.brand img{width:40px;height:40px;border-radius:50%}
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;text-align:right;font-size:.98rem}
+main.wrap{padding:28px 18px 12px}
+.kicker{display:inline-block;font-weight:700;font-size:.85rem;letter-spacing:.04em;text-transform:uppercase;color:var(--viola);background:var(--light);padding:4px 12px;border-radius:999px}
+h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(2rem,5vw,2.8rem);line-height:1.15;margin:12px 0 8px;color:var(--viola)}
+h2{font-size:1.25rem;line-height:1.35;margin:0 0 10px;color:var(--viola)}
+p,li{color:#2f2634}
 .updated{color:var(--muted);font-size:.95rem}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px 18px 6px;margin:18px 0;box-shadow:0 10px 28px rgba(15,92,77,.07)}
-.card p{margin-top:0}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 22px;border-radius:14px;font-weight:800;font-size:1.05rem;text-decoration:none}
-.btn-wa{background:#128c4a;color:#fff}
-.btn-primary{background:var(--em);color:#fff}
-.btn-secondary{background:#fff;color:var(--em);border:2px solid var(--em)}
-.acts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 18px}
-.next{background:var(--em-light);border-radius:var(--r);padding:16px 18px;margin:28px 0 8px}
-.next p{margin:0 0 10px;font-weight:700;color:var(--em-dark)}
-.nowrap{white-space:nowrap}
-footer{margin-top:32px;background:var(--em-dark);color:#e6f4ef;padding:28px 0 calc(24px + env(safe-area-inset-bottom,0px));font-size:.95rem}
-footer a{color:#e6f4ef}
+section{background:#fff;border:1px solid var(--border);border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 6px 20px rgba(72,32,94,.04)}
+section>:last-child{margin-bottom:0}
+ul{padding-left:22px}li{margin:7px 0}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.toc a{display:inline-flex;align-items:center;min-height:40px;padding:5px 12px;border:1px solid var(--border);background:#fff8ef;border-radius:999px;text-decoration:none;font-size:.93rem;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;max-width:100%;padding:12px 22px;border-radius:999px;font-weight:700;font-size:1.05rem;text-decoration:none;text-align:center}
+.btn-wa{background:#128c4a;color:#fff}.btn-wa:hover{background:#0e723c}
+.btn-primary{background:var(--viola);color:#fff}
+.btn-secondary{background:#fff;color:var(--viola);border:2px solid var(--viola)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 8px}
+.note{font-size:.94rem;color:var(--muted)!important}
+.next{background:#fff8ef;border:1px solid var(--border);border-radius:18px;padding:18px;margin:28px 0 8px}
+.next p:first-child{font-weight:700;color:var(--viola);margin-top:0}.next>:last-child{margin-bottom:0}
+.prices{width:100%;border-collapse:collapse;margin:10px 0 12px}
+.prices th,.prices td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--border)}
+.prices th{color:var(--viola)}.prices td:last-child,.prices th:last-child{text-align:right;white-space:nowrap}
+footer{margin-top:32px;background:var(--dark);color:#f1e6f6;padding:28px 0 calc(28px + env(safe-area-inset-bottom,0px));font-size:.95rem}
+footer a{color:#f1e6f6}
 .footer-links{display:flex;flex-wrap:wrap;gap:4px 18px;margin-bottom:12px}
-.footer-links a{display:inline-flex;align-items:center;min-height:44px}
-footer .small{font-size:.88rem;opacity:.95}
-
-/* Privacy: colori coordinati con Altravì */
-:root{--bg:#fff8ef;--surface:#fffdf9;--ink:#30203c;--muted:#68536f;--em:#6d2d80;--em-dark:#48205e;--em-light:#f5e9f7;--border:#efdfd3;--r:24px}
-body{background:radial-gradient(ellipse at 95% 0%,#ffdfc5,transparent 40%),radial-gradient(ellipse at 0% 40%,#f2e0f4,transparent 40%),var(--bg);font-family:"Nunito Sans","Albert Sans",Inter,system-ui,sans-serif;line-height:1.7}
-header.top{background:var(--bg);padding-top:env(safe-area-inset-top,0px)}
-.brand{font-family:Georgia,"Times New Roman",serif;font-size:1.5rem;color:var(--em-dark)}
-main{background:var(--surface);border:1px solid var(--border);border-radius:28px;padding:32px;margin-top:28px;box-shadow:0 12px 36px rgba(99,45,91,.08)}
-h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2rem,5vw,3rem);font-weight:500;line-height:1.15;letter-spacing:-.8px;margin:16px 0 12px}
-h2{font-size:1.3rem;margin-top:32px;color:var(--em-dark)}
-p,li{color:var(--ink)}
-p.updated{color:var(--muted)}
-.kicker{text-transform:none;letter-spacing:0;font-size:.9rem;border-radius:99px;padding:5px 13px}
-.next{background:linear-gradient(125deg,#fcebd8,#f3e5f6);border-radius:22px;padding:22px}
-.next p{color:#48205e}
-.btn-primary{background:linear-gradient(120deg,#74358d,#9e3e82)}
-.btn-secondary{background:#fffdf9;color:#48205e;border-color:#c9a4c9}
-footer{background:linear-gradient(135deg,#522763,#30183f);color:#fff5ed}
-footer a,footer p{color:#fff5ed}
-@media(max-width:600px){main{padding:22px 18px;border-radius:21px;margin-top:16px}.top-in{flex-wrap:wrap;padding-top:8px;padding-bottom:8px}}
-@media(prefers-color-scheme:dark){
-:root{--bg:#21152e;--surface:#30213e;--ink:#fff5ed;--muted:#d2bed9;--em:#f0b5df;--em-dark:#ffe1bc;--em-light:#493258;--border:#4d385d;color-scheme:dark}
-body{background:radial-gradient(ellipse at 95% 0%,#4a294a,transparent 40%),var(--bg)}
-}
-@media(max-width:600px){main{width:calc(100% - 24px);margin-left:12px;margin-right:12px;padding:20px 16px}header .top-in{display:flex} }
+.footer-links a,.small a{display:inline-flex;align-items:center;min-height:44px}
+footer .small{font-size:.92rem;margin-top:6px}
+.contact-link{overflow-wrap:anywhere}
+@media(max-width:420px){section{padding:16px}.brand{font-size:1.2rem;gap:7px}.brand img{width:34px;height:34px}.back{font-size:.9rem}}
 </style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Privacy — Altravì", "url": "https://altravi.com/privacy", "inLanguage": "it", "isPartOf": {"@id": "https://altravi.com/#sito"}, "publisher": {"@type": "Organization", "name": "Pi.Gi Service di Gheoca Paula", "address": {"@type": "PostalAddress", "addressLocality": "Padova", "addressCountry": "IT"}}}</script>
 </head>
 <body>
 <a class="skip" href="#contenuto">Vai al contenuto principale</a>
 <header class="top">
   <div class="wrap top-in">
-    <a class="brand" href="/" aria-label="Altravì, home del Gruppo Altravì"><img src="/home/simbolo-altravi.png" width="40" height="40" alt="" /> Altravì</a>
-    <a class="back" href="/">← Home del Gruppo Altravì</a>
+    <a class="brand" href="/" aria-label="Altravì, pagina iniziale"><img src="/app/icons/avatar-sfera-96.webp?v=20261231-legale" width="40" height="40" alt="" /> Altravì</a>
+    <a class="back" href="/">← Pagina iniziale</a>
   </div>
 </header>
 <main id="contenuto" class="wrap">
 <span class="kicker">Privacy</span>
-<h1>Informativa privacy del Gruppo Altravì</h1>
-<p class="updated">Ultimo aggiornamento: 29 dicembre 2026</p>
-<p>Questa informativa spiega, in parole semplici, come vengono trattati i dati personali di chi visita il sito <a href="/">altravi.com</a> e le app del Gruppo Altravì, o ci scrive per chiedere informazioni, ai sensi del Regolamento (UE) 2016/679 («GDPR») e del D.Lgs. 196/2003.</p>
-<h2>1. Chi tratta i tuoi dati</h2>
-<p>Il titolare è <strong>Paula Gheoca</strong>, titolare della ditta individuale <strong>Pi.Gi Service di Gheoca Paula</strong>, Via Guido Reni 8, 35133 Padova (PD), <span class="nowrap">P.IVA&nbsp;05770260288</span>, email <a href="mailto:info@pigiservice.com">info@pigiservice.com</a>, <a href="https://wa.me/393520966114?text=Ciao%20Paula%2C%20ti%20scrivo%20da%20Altrav%C3%AC">Chatta con noi!</a> su WhatsApp (solo messaggi).</p>
-<h2>2. Quali dati trattiamo</h2>
+<h1>Informativa privacy di Altravì</h1>
+<p class="updated">Ultimo aggiornamento: 31 dicembre 2026</p>
+<p>Questa informativa spiega, in parole semplici, come vengono trattati i dati personali di chi usa l'intelligenza artificiale Altravì su altravi.com, o ci scrive per chiedere informazioni. È scritta secondo il Regolamento (UE) 2016/679 («GDPR») e il D.Lgs. 196/2003.</p>
+<nav class="toc" aria-label="Indice della pagina"><a href="#titolare">Chi siamo</a><a href="#dati">Dati</a><a href="#perche">Perché</a><a href="#destinatari">Chi li riceve</a><a href="#estero">Fuori dall'UE</a><a href="#tempo">Conservazione</a><a href="#cancellare">Cancellazione</a><a href="#diritti">Diritti</a><a href="#minori">Minori</a><a href="#cookie">Cookie</a></nav>
+<section id="titolare"><h2>1. Chi tratta i tuoi dati</h2>
+<p>Il titolare del trattamento dei dati è <strong>Pi.Gi Service di Gheoca Paula</strong>, Via Guido Reni 8, 35133 Padova (PD), P.IVA&nbsp;05770260288. Email: <a href="mailto:info@pigiservice.com">info@pigiservice.com</a>. PEC: <a href="mailto:pigiservice@pec.it">pigiservice@pec.it</a>.</p>
+<p>Per qualsiasi domanda puoi scriverci anche su WhatsApp, solo con messaggi.</p><div class="acts"><a class="btn btn-wa" href="https://wa.me/393520966114?text=Ciao%2C%20ti%20scrivo%20da%20Altrav%C3%AC">Chatta con noi!</a></div>
+</section>
+<section id="dati"><h2>2. Quali dati trattiamo</h2>
 <ul>
-  <li><strong>Dati che ci scrivi:</strong> nome, email o numero WhatsApp e il contenuto dei messaggi, quando ci contatti.</li>
-  <li><strong>Dati di acquisto:</strong> se compri un Pass o una licenza, i dati del pagamento gestiti da Stripe, l'importo e la data. I dati completi della carta li tratta Stripe: noi non li riceviamo.</li>
-  <li><strong>Dati di fatturazione:</strong> nome, indirizzo, codice fiscale o P.IVA, solo se chiedi la fattura.</li>
-  <li><strong>Dati tecnici:</strong> i dati di navigazione registrati dal servizio che ospita il sito (per esempio l'indirizzo IP) e le preferenze salvate sul dispositivo per far funzionare le pagine.</li>
+<li><strong>Accesso con email:</strong> puoi usare Altravì senza creare un account. Se scegli di entrare, raccogliamo il tuo indirizzo email e ti mandiamo un codice o un link per accedere, senza password. Creiamo così il tuo account e salviamo i dati necessari per non dover ripetere l'accesso a ogni visita.</li>
+<li><strong>Messaggi:</strong> le domande che scrivi, i messaggi precedenti della stessa conversazione che servono a capire il contesto e le risposte di Altravì.</li>
+<li><strong>Voce:</strong> quando parli, il browser può trasformare in testo quello che dici usando un proprio servizio. In altri casi, per esempio dall'icona di Altravì sulla schermata Home dell'iPhone, la registrazione della tua voce viene mandata ad Altravì per trasformarla in testo. Quando ascolti una risposta, il testo della risposta viene trasformato in audio.</li>
+<li><strong>Foto e documenti:</strong> le foto, i PDF, i documenti Word, i file di testo e gli archivi ZIP che alleghi, e il contenuto che Altravì ne legge per rispondere.</li>
+<li><strong>Fotocamera di «Guarda con me»:</strong> quando usi «Guarda con me» e fai una domanda, Altravì riceve un'immagine presa in quel momento dalla fotocamera. Lo stesso vale per la foto che scatti con «Inquadra e chiedi». Non registriamo un video continuo. Microfono e fotocamera si attivano solo se dai il permesso al browser, che puoi togliere dalle sue impostazioni.</li>
+<li><strong>Immagini create:</strong> la descrizione che scrivi per creare un'immagine e l'immagine che Altravì ti restituisce. Scarica sul tuo dispositivo le immagini che vuoi conservare.</li>
+<li><strong>Cose che salvi nel tuo account:</strong> conversazioni, documenti di testo, note e promemoria. In «Le mie scadenze» salviamo il titolo della scadenza e, se li inserisci, il mittente, la data, l'importo e le note.</li>
+<li><strong>Pagamenti:</strong> quando saranno attivi i piani a pagamento e ne sceglierai uno, il pagamento avverrà tramite Stripe. Salveremo il piano scelto, il suo stato, la data di scadenza e i codici che collegano il tuo account al pagamento su Stripe. I dati completi della carta li tratta Stripe: noi non li riceviamo. Se chiedi la fattura, raccogliamo i dati necessari, come nome, indirizzo, codice fiscale o partita IVA.</li>
+<li><strong>Messaggi che ci mandi:</strong> se ci contatti via email, PEC o WhatsApp, trattiamo il tuo nome, l'indirizzo email o il numero WhatsApp e il contenuto dei messaggi.</li>
+<li><strong>Dati tecnici:</strong> l'indirizzo IP, registrato dal servizio che ospita il sito, e un codice casuale che distingue il tuo dispositivo. Usiamo questi dati e alcuni conteggi per evitare abusi e rispettare i limiti del tuo piano: numero di domande, tempo di ascolto e immagini create.</li>
 </ul>
-<h2>3. Perché li trattiamo</h2>
+<p>Cerca di non scrivere o mostrare dati personali non necessari, password, codici di accesso o numeri di carta. Prima di mandare foto o documenti, o di inquadrare qualcosa con la fotocamera, controlla che non contengano informazioni su altre persone che non vuoi condividere.</p>
+</section>
+<section id="perche"><h2>3. Perché li trattiamo e su quale base</h2>
 <ul>
-  <li>Per rispondere alle tue richieste.</li>
-  <li>Per gestire acquisti, attivazione e assistenza.</li>
-  <li>Per emettere fatture e conservare i documenti contabili, come chiede la legge.</li>
-  <li>Per la sicurezza del sito.</li>
+<li><strong>Per fornirti Altravì:</strong> creare il tuo account, risponderti, trascrivere la voce, leggere foto e documenti, creare immagini, salvare ciò che scegli di salvare e gestire i piani a pagamento. La base è il servizio che ci chiedi (articolo 6, paragrafo 1, lettera b del GDPR).</li>
+<li><strong>Per rispondere ai tuoi contatti:</strong> rispondiamo alle tue domande e ti diamo assistenza (articolo 6, paragrafo 1, lettere b e f).</li>
+<li><strong>Per la sicurezza:</strong> proteggiamo il servizio, limitiamo gli abusi e risolviamo gli errori. La base è il nostro legittimo interesse a far funzionare Altravì in modo sicuro (articolo 6, paragrafo 1, lettera f).</li>
+<li><strong>Per gli obblighi di legge:</strong> conserviamo i documenti di pagamento e fiscali quando la legge lo richiede (articolo 6, paragrafo 1, lettera c).</li>
+<li><strong>Con il tuo consenso,</strong> quando è richiesto: per esempio puoi revocare in qualsiasi momento il permesso di usare microfono o fotocamera.</li>
 </ul>
-<p>Non inviamo pubblicità senza il tuo consenso e non vendiamo i tuoi dati.</p>
-<h2>4. Chi può vedere i dati</h2>
-<p>Solo i fornitori necessari al servizio: Stripe per i pagamenti, GitHub per ospitare il sito, WhatsApp ed email se scegli di scriverci così, e chi si occupa della fatturazione per gli obblighi fiscali.</p>
-<h2>5. Per quanto tempo</h2>
-<p>Le richieste che non portano a un acquisto si conservano fino a 12 mesi dall'ultimo contatto. I dati di acquisto per il tempo necessario ad assistenza e garanzie. I documenti fiscali per 10 anni, come previsto dalla legge.</p>
-<h2>6. I tuoi diritti</h2>
-<p>Puoi chiedere di vedere, correggere o cancellare i tuoi dati, di limitarne l'uso o di opporti al trattamento. Scrivi a <a href="mailto:info@pigiservice.com">info@pigiservice.com</a>. Puoi anche fare reclamo al Garante per la protezione dei dati personali (garanteprivacy.it).</p>
-<h2>7. Cookie</h2>
-<p>Questo sito non usa cookie di profilazione né pubblicitari. I dettagli sono nella pagina <a href="/cookie">Cookie</a>.</p>
-<p>Per gli acquisti dei Pass vale anche l'informativa <a href="/sostieni/privacy/">Privacy e GDPR di Sostieni Altravì</a>.</p>
+<p>Se decidi di mandarci dati particolarmente delicati, per esempio sulla salute, li usiamo solo per risponderti. In questi casi li trattiamo perché li hai forniti tu in modo esplicito o negli altri casi previsti dall'articolo 9 del GDPR.</p>
+<p>Non usiamo i tuoi dati per pubblicità, non creiamo profili pubblicitari e non vendiamo i tuoi dati. Altravì dà risposte automatiche che ti aiutano a capire e a decidere, ma non prendiamo decisioni automatiche che producano effetti giuridici sulla tua persona.</p>
+<p>Non sei obbligato a fornirci i dati. Senza quelli necessari, però, non possiamo risponderti o offrire la funzione richiesta. Per esempio, senza email non puoi salvare le tue cose nel tuo account.</p>
+</section>
+<section id="destinatari"><h2>4. Chi riceve i dati</h2>
+<p>Le cose salvate nel tuo account sono visibili solo a te dopo l'accesso. Per far funzionare Altravì ci servono alcuni fornitori esterni:</p>
+<ul>
+<li>fornitori di servizi di intelligenza artificiale e di sintesi vocale con sede nell'UE/USA, che preparano e controllano le risposte, leggono foto e documenti, creano immagini, trasformano la voce in testo e leggono le risposte ad alta voce;</li>
+<li>il servizio online che gestisce l'accesso con email e conserva i dati del tuo account;</li>
+<li>il browser che usi e il suo eventuale servizio di riconoscimento vocale, quando parli al microfono;</li>
+<li>il servizio che pubblica e ospita il sito;</li>
+<li>Stripe, per i pagamenti, quando saranno attivi i piani a pagamento;</li>
+<li>WhatsApp e i servizi di posta elettronica, solo se scegli di scriverci in questo modo;</li>
+<li>chi ci aiuta con la contabilità e le fatture, e le autorità quando la legge lo richiede.</li>
+</ul>
+<p>Se nella domanda c'è un indirizzo internet, o serve una notizia aggiornata, Altravì può cercare informazioni sul web e aprire pagine pubbliche.</p>
+<p>Questi fornitori, di regola, trattano i dati per nostro conto. WhatsApp, Stripe e il servizio che ospita il sito possono trattare alcuni dati anche come titolari autonomi, secondo le proprie informative. Puoi chiederci l'elenco aggiornato dei fornitori scrivendo a <a href="mailto:info@pigiservice.com">info@pigiservice.com</a>.</p>
+</section>
+<section id="estero"><h2>5. Dati trasferiti fuori dall'Unione europea</h2>
+<p>Alcuni fornitori hanno sede negli Stati Uniti o possono trattare i dati fuori dall'Unione europea. In questi casi il trasferimento avviene secondo le regole europee: una decisione dell'Unione europea che riconosce adeguata la protezione del Paese (come il Quadro UE-USA per la protezione dei dati), le clausole contrattuali standard approvate dalla Commissione europea o un'altra garanzia prevista dal GDPR. Puoi scriverci per saperne di più e per chiedere una copia delle garanzie applicate.</p>
+</section>
+<section id="tempo"><h2>6. Per quanto tempo conserviamo i dati</h2>
+<ul>
+<li><strong>Se usi Altravì senza entrare,</strong> non salviamo le tue conversazioni nel nostro archivio.</li>
+<li><strong>Account e dati salvati:</strong> l'account, le conversazioni, i documenti, le note e le scadenze restano finché non li cancelli tu o non ci chiedi di cancellarli.</li>
+<li><strong>Foto, documenti allegati e immagini della fotocamera:</strong> li usiamo per preparare la risposta e non salviamo i file. Se hai fatto l'accesso, restano salvate la domanda e la risposta, che può riportare informazioni prese da ciò che hai mandato. I documenti restano salvati anche se scegli tu di salvarli in «Le mie cose».</li>
+<li><strong>Registrazioni della voce:</strong> le usiamo per trasformarle in testo e non le salviamo. Se hai fatto l'accesso, il testo della domanda resta nella conversazione.</li>
+<li><strong>Immagini create:</strong> te le mostriamo perché tu possa scaricarle e non le salviamo nel nostro archivio.</li>
+<li><strong>Risposte lette ad alta voce:</strong> gli audio di alcune risposte brevi vengono conservati per non ricrearli ogni volta, senza collegarli al tuo account. Vengono eliminati dopo 60 giorni dall'ultimo utilizzo.</li>
+<li><strong>Contatori contro gli abusi:</strong> usiamo un codice ricavato dall'indirizzo IP, dal dispositivo o dall'account, invece di salvare questi dati in chiaro. Questi contatori vengono eliminati dopo 2 giorni senza utilizzo. I conteggi del tuo piano restano collegati all'account finché l'account esiste.</li>
+<li><strong>Messaggi di assistenza:</strong> fino a 12 mesi dall'ultimo contatto.</li>
+<li><strong>Pagamenti:</strong> per il tempo necessario a gestire l'abbonamento e l'assistenza. I documenti fiscali si conservano per 10 anni, come previsto dalla legge.</li>
+</ul>
+<p>I fornitori esterni possono conservare alcuni dati per il tempo previsto dalle proprie regole, per esempio per motivi di sicurezza.</p>
+</section>
+<section id="cancellare"><h2>7. Come cancellare i tuoi dati</h2>
+<p>Dopo essere entrato in <a href="/app/">Altravì</a>, apri «Le mie cose». Qui puoi cancellare le conversazioni, i documenti e le note. Le scadenze si cancellano da «Le mie scadenze».</p>
+<p>Con «Cancella tutti i miei dati» cancelli le conversazioni, i documenti e le note e chiedi di eliminare il tuo account. Eliminando l'account vengono eliminate anche le scadenze e gli altri dati collegati. Se ricevi un messaggio che dice di scriverci per completare la cancellazione, scrivi a <a href="mailto:info@pigiservice.com">info@pigiservice.com</a>.</p>
+<p>Se hai un abbonamento a pagamento, disdillo scrivendoci prima di cancellare l'account, per evitare nuovi addebiti.</p>
+</section>
+<section id="diritti"><h2>8. I tuoi diritti</h2>
+<p>Secondo gli articoli da 15 a 22 del GDPR puoi chiedere in qualsiasi momento di:</p>
+<ul>
+<li>sapere quali dati trattiamo e riceverne una copia;</li>
+<li>correggere i dati sbagliati o incompleti;</li>
+<li>cancellare i tuoi dati;</li>
+<li>limitare l'uso dei tuoi dati;</li>
+<li>ricevere i dati che ci hai dato, in un formato leggibile, anche per passarli a un altro servizio;</li>
+<li>opporti all'uso dei tuoi dati basato sul nostro legittimo interesse.</li>
+</ul>
+<p>Se il trattamento si basa sul tuo consenso, puoi revocarlo quando vuoi: restano validi i trattamenti fatti prima.</p>
+<p>Per esercitare questi diritti scrivi a <a href="mailto:info@pigiservice.com">info@pigiservice.com</a> oppure alla PEC <a href="mailto:pigiservice@pec.it">pigiservice@pec.it</a>. Ti rispondiamo senza costi entro un mese, come prevede il GDPR.</p>
+<p>Puoi anche fare reclamo al <a href="https://www.garanteprivacy.it/">Garante per la protezione dei dati personali</a> o all'autorità del Paese europeo in cui vivi.</p>
+</section>
+<section id="minori"><h2>9. Minori</h2>
+<p>In Italia, per i servizi online offerti direttamente a un minore, il consenso ai dati personali deve essere dato dai genitori o da chi esercita la responsabilità genitoriale se il minore ha meno di 14 anni. Se un genitore vuole far controllare o cancellare i dati di un figlio, può scrivere a <a href="mailto:info@pigiservice.com">info@pigiservice.com</a>.</p>
+</section>
+<section id="cookie"><h2>10. Cookie e modifiche</h2>
+<p>Altravì non usa cookie per pubblicità né per seguirti su altri siti. I dettagli sono nella pagina <a href="/cookie">Cookie</a>.</p>
+<p>Se cambiano il servizio o il modo in cui trattiamo i dati, aggiorniamo questa pagina e la data in alto. Se le modifiche sono importanti, te lo comunichiamo anche su Altravì.</p>
+</section>
 <div class="next">
-  <p>E adesso? Se hai una domanda sui tuoi dati, scrivici.</p>
-  <div class="acts"><a class="btn btn-wa" href="https://wa.me/393520966114?text=Ciao%20Paula%2C%20ti%20scrivo%20da%20Altrav%C3%AC">Chatta con noi!</a><a class="btn btn-secondary" href="/contatti">Vai ai contatti</a></div>
+<p>Vuoi iniziare a usare Altravì?</p>
+<div class="acts"><a class="btn btn-primary" href="/app/">Apri Altravì →</a></div>
 </div>
 </main>
 <footer>
   <div class="wrap">
     <div class="footer-links">
-      <a href="/">Home del Gruppo Altravì</a>
-      <a href="/sostieni/">Sostieni Altravì</a>
-      <a href="/sostieni/condizioni/">Condizioni di vendita e recesso</a>
-      <a href="/licenza-aziende/termini/">Condizioni per le aziende</a>
-      <a href="/privacy">Privacy</a>
+      <a href="/">Pagina iniziale</a>
+      <a href="/app/">Apri Altravì</a>
+      <a href="/privacy" aria-current="page">Privacy</a>
       <a href="/termini">Termini</a>
       <a href="/cookie">Cookie</a>
       <a href="/contatti">Contatti</a>
+      <a href="https://wa.me/393520966114?text=Ciao%2C%20ti%20scrivo%20da%20Altrav%C3%AC">Chatta con noi! (solo WhatsApp)</a>
     </div>
-    <div>© 2026 <strong>Altravì</strong> · altravi.com · Paula Gheoca, Padova</div>
-    <div class="small">Dati legali e fiscali: Pi.Gi Service di Gheoca Paula · Via Guido Reni 8, 35133 Padova (PD) · <span class="nowrap">P.IVA&nbsp;05770260288</span> · <a href="mailto:info@pigiservice.com">info@pigiservice.com</a></div>
+    <div>© 2026 <strong>Altravì</strong> · altravi.com</div>
+    <div class="small">Pi.Gi Service di Gheoca Paula · Via Guido Reni 8, 35133 Padova (PD) · <span style="white-space:nowrap">P.IVA&nbsp;05770260288</span> · <a href="mailto:info@pigiservice.com">info@pigiservice.com</a></div>
   </div>
 </footer>
 </body>
