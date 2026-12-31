@@ -7,7 +7,7 @@
     stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
     bulb: '<path d="M9 18h6m-5 3h4M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 2H9s0-1-1-2z"/>',
     cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>',
-    share: '<path d="M12 15V3m-4 8 4-8 4 8"/><path d="M12 15V3m-4 4 4-4 4 4"/><path d="M8 10H5v10h14V10h-3"/>',
+    share: '<path d="M12 15V3m-4 4 4-4 4 4"/><path d="M8 10H5v10h14V10h-3"/>',
     tool: '<path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/>'
   };
   var re = /^(🔊|🔇|⏹\uFE0F?|💡|📅|📲|[\u2000-\u2BFF\u{1F000}-\u{1FAFF}][^\S\n\w]*[\u200D\uFE0F\u{1F000}-\u{1FAFF}]*)\s*/u;
@@ -61,7 +61,7 @@
     new MutationObserver(function () {
       if (pending) return;
       pending = true;
-      requestAnimationFrame(function () { pending = false; scan(); });
+      Promise.resolve().then(function () { pending = false; scan(); });
     }).observe(document.body, { childList:true, characterData:true, subtree:true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
