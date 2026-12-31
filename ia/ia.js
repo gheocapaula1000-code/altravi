@@ -125,7 +125,10 @@
         return '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.title || s.url) + '</a></li>';
       }).join('') + '</ul></details>';
     }
-    html += '<div class="azioni"><button type="button" class="copia">Copia la risposta</button><button type="button" class="ascolta">🔊 Ascolta</button></div>';
+    var extraBtns = '<button type="button" class="semplice">💡 Spiegamelo semplice</button>';
+    if (data.tool === 'lettera' && data.toolMeta) extraBtns += '<button type="button" class="salva-scadenza">📅 Salva nelle mie scadenze</button>';
+    if (data.tool === 'truffa') extraBtns += '<button type="button" class="condividi-famiglia">📲 Condividi con la famiglia</button>';
+    html += '<div class="azioni"><button type="button" class="copia">Copia la risposta</button><button type="button" class="ascolta">🔊 Ascolta</button>' + extraBtns + '</div>';
     d.innerHTML = html;
     d.querySelector('.copia').addEventListener('click', function (e) {
       var b = e.currentTarget;
@@ -149,6 +152,27 @@
       }
     });
     d._listen = listen;
+    var btnSemp = d.querySelector('.semplice');
+    if (btnSemp) {
+      btnSemp.addEventListener('click', function () {
+        window._altraviaOneShotTool = 'semplice';
+        input.value = 'Spiegami in parole semplicissime questa risposta:\n' + (data.reply || '').slice(0, 1500);
+        form.requestSubmit();
+      });
+    }
+    var btnScad = d.querySelector('.salva-scadenza');
+    if (btnScad && window.AltraviaStrumenti) {
+      btnScad.addEventListener('click', function () {
+        window.AltraviaStrumenti.openDeadlines(data.toolMeta || {});
+      });
+    }
+    var btnFam = d.querySelector('.condividi-famiglia');
+    if (btnFam) {
+      btnFam.addEventListener('click', function () {
+        var txt = 'Controllo Altravì («È una truffa?»):\n' + (data.reply || '').slice(0, 600);
+        window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+      });
+    }
     chat.appendChild(d);
     scrollDown();
   }

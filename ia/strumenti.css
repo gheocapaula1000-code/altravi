@@ -1,0 +1,160 @@
+/* Altravì 0.1.24 — Strumenti italiani (B–H): lettera, truffa, modulo, scadenze, semplice, guarda con me, immagini */
+.tools-section {
+  max-width: 720px;
+  margin: 0 auto 14px;
+  padding: 0 12px;
+}
+.tools-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  opacity: 0.8;
+  margin: 0 0 8px;
+}
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (min-width: 560px) {
+  .tools-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.tool-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  padding: 11px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  background: var(--card, rgba(255, 255, 255, 0.85));
+  color: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.08s ease, border-color 0.12s ease;
+}
+.tool-btn:active { transform: scale(0.98); }
+.tool-btn.active {
+  border-color: #b46a1e;
+  background: rgba(180, 120, 40, 0.14);
+}
+.tool-btn .t-ico { font-size: 1.25rem; line-height: 1; flex-shrink: 0; }
+.tool-banner {
+  max-width: 720px;
+  margin: 0 auto 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(180, 120, 40, 0.14);
+  border: 1px solid rgba(180, 120, 40, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+.tool-banner[hidden] { display: none; }
+.tool-banner-close {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+.azioni .semplice,
+.azioni .salva-scadenza,
+.azioni .condividi-famiglia,
+.azioni .scarica-img {
+  background: rgba(180, 120, 40, 0.12);
+  border: 1px solid rgba(180, 120, 40, 0.32);
+  color: inherit;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.gen-img-wrap {
+  margin: 8px 0;
+}
+.gen-img {
+  width: 100%;
+  max-width: 420px;
+  border-radius: 14px;
+  display: block;
+  border: 1px solid rgba(128, 128, 128, 0.22);
+}
+/* Scadenze */
+.dl-week-box {
+  background: rgba(180, 120, 40, 0.12);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 8px 0 12px;
+  font-size: 0.92rem;
+}
+.dl-list {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 14px;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+.dl-item {
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.dl-item.done { opacity: 0.55; text-decoration: line-through; }
+.dl-meta { font-size: 0.84rem; opacity: 0.82; margin-top: 2px; }
+.dl-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.dl-actions button {
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  background: transparent;
+  color: inherit;
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.dl-form { display: grid; gap: 8px; margin: 10px 0; }
+.dl-form input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  background: transparent;
+  color: inherit;
+  font-size: 0.95rem;
+}
+/* Guarda con me (dal vivo) */
+.live-reply {
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-size: 0.96rem;
+  line-height: 1.4;
+  margin-bottom: 10px;
+  max-height: 28vh;
+  overflow-y: auto;
+}
+.live-badge {
+  display: inline-block;
+  background: #c83232;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  margin-left: 8px;
+}

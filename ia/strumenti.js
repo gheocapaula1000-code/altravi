@@ -1,0 +1,442 @@
+(function () {
+  var API = 'https://jpunnzgixcghuydstdlt.supabase.co/functions/v1/altravi-ia';
+  var activeTool = null;
+
+  var TOOL_INFO = {
+    lettera: {
+      label: '📄 Leggi la mia lettera',
+      hint: 'Allega la foto o il PDF della lettera/bolletta, oppure incolla il testo qui sotto.',
+      placeholder: 'Incolla il testo della lettera o aggiungi una foto/PDF con la graffetta…'
+    },
+    truffa: {
+      label: '🛡️ È una truffa?',
+      hint: 'Incolla qui l’SMS, l’email, il link o allega uno screenshot del messaggio sospetto.',
+      placeholder: 'Incolla il messaggio o il link sospetto (oppure allega uno screenshot)…'
+    },
+    modulo: {
+      label: '📝 Aiutami col modulo',
+      hint: 'Fotografa o allega il modulo (ISEE, bonus, disdetta, iscrizione) o dimmi qual è.',
+      placeholder: 'Allega la foto/PDF del modulo o scrivi quale modulo devi compilare…'
+    }
+  };
+
+  var banner = document.getElementById('tool-banner');
+  var bannerText = document.getElementById('tool-banner-text');
+  var bannerClose = document.getElementById('tool-banner-close');
+  var input = document.getElementById('q');
+  var defaultPlaceholder = input ? input.placeholder : '';
+
+  function getToken() {
+    try {
+      var raw = localStorage.getItem('altravia_session');
+      if (!raw) return '';
+      var s = JSON.parse(raw);
+      return (s && s.access_token) || '';
+    } catch (_) { return ''; }
+  }
+
+  function setActiveTool(id) {
+    activeTool = TOOL_INFO[id] ? id : null;
+    Array.prototype.forEach.call(document.querySelectorAll('.tool-btn[data-tool]'), function (b) {
+      b.classList.toggle('active', b.getAttribute('data-tool') === activeTool);
+    });
+    if (banner && bannerText) {
+      if (activeTool) {
+        bannerText.textContent = TOOL_INFO[activeTool].label + ' — ' + TOOL_INFO[activeTool].hint;
+        banner.hidden = false;
+      } else {
+        banner.hidden = true;
+      }
+    }
+    if (input) {
+      input.placeholder = activeTool ? TOOL_INFO[activeTool].placeholder : defaultPlaceholder;
+      if (activeTool) input.focus();
+    }
+  }
+
+  if (bannerClose) bannerClose.addEventListener('click', function () { setActiveTool(null); });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.tool-btn[data-tool]'), function (b) {
+    b.addEventListener('click', function () {
+      var t = b.getAttribute('data-tool');
+      setActiveTool(activeTool === t ? null : t);
+    });
+  });
+
+  // ---- E) LE MIE SCADENZE ----
+  var dlgDl = document.getElementById('dlg-deadlines');
+  var dlList = document.getElementById('dl-list');
+  var dlWeek = document.getElementById('dl-week');
+  var dlMsg = document.getElementById('dl-msg');
+  var dlForm = document.getElementById('dl-form');
+  var dlTitle = document.getElementById('dl-title');
+  var dlSender = document.getElementById('dl-sender');
+  var dlDate = document.getElementById('dl-date');
+  var dlAmount = document.getElementById('dl-amount');
+  var dlClearAll = document.getElementById('dl-clear-all');
+
+  function makeIcs(item) {
+    var d = (item.due_date || new Date().toISOString().slice(0, 10)).replace(/-/g, '');
+    var summary = (item.title || 'Scadenza Altravì').replace(/[
+]/g, ' ');
+    var desc = ((item.sender ? 'Da: ' + item.sender + ' ' : '') + (item.amount ? 'Importo: ' + item.amount : '')).trim();
+    var ics = [
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Altravi//Scadenze//IT',
+      'BEGIN:VEVENT',
+      'DTSTART;VALUE=DATE:' + d,
+      'DTEND;VALUE=DATE:' + d,
+      'SUMMARY:' + summary,
+      'DESCRIPTION:' + desc,
+      'END:VEVENT', 'END:VCALENDAR'
+    ].join('\r\n');
+    var blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'scadenza-altravi-' + d + '.ics';
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000);
+  }
+
+  async function loadDeadlines() {
+    if (!dlList) return;
+    var tok = getToken();
+    if (!tok) {
+      dlWeek.hidden = true;
+      dlList.innerHTML = '<p class="muted">Entra con la tua email per salvare e vedere le tue scadenze su tutti i tuoi dispositivi.</p>';
+      return;
+    }
+    dlList.innerHTML = '<p class="muted">Carico le tue scadenze…</p>';
+    try {
+      var res = await fetch(API + '/deadlines', { headers: { Authorization: 'Bearer ' + tok } });
+      var data = await res.json();
+      if (!res.ok || !data.ok) {
+        dlList.innerHTML = '<p class="muted">' + ((data && data.error && data.error.message) || 'Non riesco a caricare le scadenze.') + '</p>';
+        return;
+      }
+      var items = data.deadlines || [];
+      var now = new Date();
+      var in7 = new Date(now.getTime() + 7 * 86400000).toISOString().slice(0, 10);
+      var today = now.toISOString().slice(0, 10);
+      var soon = items.filter(function (x) { return !x.done && x.due_date && x.due_date <= in7; });
+      if (soon.length) {
+        dlWeek.hidden = false;
+        dlWeek.innerHTML = '<strong>Questa settimana devi:</strong> ' + soon.map(function (x) {
+          return x.title + (x.due_date < today ? ' (scaduta il ' + x.due_date + ')' : ' (entro il ' + x.due_date + ')');
+        }).join(' · ');
+      } else {
+        dlWeek.hidden = false;
+        dlWeek.textContent = items.length ? 'Questa settimana non hai scadenze urgenti.' : 'Nessuna scadenza salvata. Quando Altravì legge una lettera o bolletta, puoi salvarla qui con un tocco.';
+      }
+      dlList.innerHTML = '';
+      items.forEach(function (it) {
+        var row = document.createElement('div');
+        row.className = 'dl-item' + (it.done ? ' done' : '');
+        var info = document.createElement('div');
+        info.innerHTML = '<strong>' + (it.title || '').replace(/</g, '&lt;') + '</strong>' +
+          '<div class="dl-meta">' +
+          [it.sender, it.due_date ? ('Scadenza: ' + it.due_date) : '', it.amount].filter(Boolean).join(' · ').replace(/</g, '&lt;') +
+          '</div>';
+        var acts = document.createElement('div');
+        acts.className = 'dl-actions';
+        var bDone = document.createElement('button');
+        bDone.type = 'button';
+        bDone.textContent = it.done ? '↩ Riapri' : '✓ Fatta';
+        bDone.addEventListener('click', async function () {
+          await fetch(API + '/deadlines', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
+            body: JSON.stringify({ id: it.id, done: !it.done })
+          });
+          loadDeadlines();
+        });
+        var bCal = document.createElement('button');
+        bCal.type = 'button';
+        bCal.textContent = '🔔 Promemoria';
+        bCal.addEventListener('click', function () { makeIcs(it); });
+        var bDel = document.createElement('button');
+        bDel.type = 'button';
+        bDel.textContent = '🗑';
+        bDel.setAttribute('aria-label', 'Elimina scadenza');
+        bDel.addEventListener('click', async function () {
+          await fetch(API + '/deadlines?id=' + encodeURIComponent(it.id), {
+            method: 'DELETE',
+            headers: { Authorization: 'Bearer ' + tok }
+          });
+          loadDeadlines();
+        });
+        acts.appendChild(bDone);
+        if (it.due_date) acts.appendChild(bCal);
+        acts.appendChild(bDel);
+        row.appendChild(info);
+        row.appendChild(acts);
+        dlList.appendChild(row);
+      });
+    } catch (_) {
+      dlList.innerHTML = '<p class="muted">Errore di connessione nel caricare le scadenze.</p>';
+    }
+  }
+
+  function openDeadlines(prefill) {
+    if (!dlgDl) return;
+    if (dlMsg) dlMsg.textContent = '';
+    if (prefill && dlTitle) {
+      dlTitle.value = prefill.title || '';
+      if (dlSender) dlSender.value = prefill.sender || '';
+      if (dlDate) dlDate.value = prefill.due_date || '';
+      if (dlAmount) dlAmount.value = prefill.amount || '';
+    }
+    try { if (!dlgDl.open) dlgDl.showModal(); } catch (_) { dlgDl.setAttribute('open', ''); }
+    loadDeadlines();
+  }
+
+  var btnDeadlines = document.getElementById('btn-tool-deadlines');
+  if (btnDeadlines) btnDeadlines.addEventListener('click', function () { openDeadlines(); });
+
+  if (dlForm) {
+    dlForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var tok = getToken();
+      if (!tok) { if (dlMsg) dlMsg.textContent = 'Prima entra con la tua email (tasto Accedi in alto).'; return; }
+      var title = (dlTitle.value || '').trim();
+      if (!title) return;
+      if (dlMsg) dlMsg.textContent = 'Salvo…';
+      var res = await fetch(API + '/deadlines', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
+        body: JSON.stringify({
+          title: title,
+          sender: (dlSender && dlSender.value.trim()) || undefined,
+          due_date: (dlDate && dlDate.value) || undefined,
+          amount: (dlAmount && dlAmount.value.trim()) || undefined
+        })
+      });
+      if (res.ok) {
+        dlTitle.value = ''; if (dlSender) dlSender.value = ''; if (dlDate) dlDate.value = ''; if (dlAmount) dlAmount.value = '';
+        if (dlMsg) dlMsg.textContent = 'Scadenza salvata!';
+        loadDeadlines();
+      } else {
+        if (dlMsg) dlMsg.textContent = 'Non riesco a salvare adesso.';
+      }
+    });
+  }
+
+  if (dlClearAll) {
+    dlClearAll.addEventListener('click', async function () {
+      var tok = getToken();
+      if (!tok) return;
+      if (!confirm('Vuoi cancellare tutte le tue scadenze salvate?')) return;
+      await fetch(API + '/deadlines?id=all', { method: 'DELETE', headers: { Authorization: 'Bearer ' + tok } });
+      loadDeadlines();
+    });
+  }
+
+  // ---- H) CREA UN'IMMAGINE ----
+  var dlgImg = document.getElementById('dlg-image');
+  var imgForm = document.getElementById('img-form');
+  var imgPrompt = document.getElementById('img-prompt');
+  var imgMsg = document.getElementById('img-msg');
+  var imgBtn = document.getElementById('img-submit');
+  var btnToolImg = document.getElementById('btn-tool-image');
+  var chat = document.getElementById('chat');
+
+  if (btnToolImg && dlgImg) {
+    btnToolImg.addEventListener('click', function () {
+      if (imgMsg) imgMsg.textContent = '';
+      try { if (!dlgImg.open) dlgImg.showModal(); } catch (_) { dlgImg.setAttribute('open', ''); }
+      if (imgPrompt) imgPrompt.focus();
+    });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.img-chip'), function (c) {
+    c.addEventListener('click', function () {
+      if (imgPrompt) { imgPrompt.value = c.textContent; imgPrompt.focus(); }
+    });
+  });
+
+  if (imgForm) {
+    imgForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var p = (imgPrompt && imgPrompt.value || '').trim();
+      if (!p) return;
+      if (imgBtn) imgBtn.disabled = true;
+      if (imgMsg) imgMsg.textContent = 'Sto creando la tua immagine (ci vuole qualche secondo)…';
+      try {
+        var headers = { 'Content-Type': 'application/json' };
+        var tok = getToken();
+        if (tok) headers.Authorization = 'Bearer ' + tok;
+        var res = await fetch(API + '/image', { method: 'POST', headers: headers, body: JSON.stringify({ prompt: p }) });
+        var data = await res.json();
+        if (res.status === 402 && window.AltraviaPiani) {
+          try { dlgImg.close(); } catch (_) {}
+          window.AltraviaPiani.showLimit(data && data.error);
+          return;
+        }
+        if (!res.ok || !data.ok || !data.image) {
+          if (imgMsg) imgMsg.textContent = (data && data.error && data.error.message) || 'Non riesco a creare l’immagine adesso.';
+          return;
+        }
+        try { dlgImg.close(); } catch (_) {}
+        if (imgPrompt) imgPrompt.value = '';
+        if (window.AltraviaPiani) window.AltraviaPiani.refresh();
+        // Mostra l'immagine nella chat con tasto Scarica
+        var intro = document.getElementById('intro');
+        if (intro) intro.hidden = true;
+        var ex = document.getElementById('examples');
+        if (ex) ex.hidden = true;
+        if (chat) {
+          var u = document.createElement('div');
+          u.className = 'msg user';
+          u.textContent = '🎨 Crea un’immagine: ' + p;
+          chat.appendChild(u);
+          var b = document.createElement('div');
+          b.className = 'msg bot';
+          b.innerHTML = '<div class="sicura alta">🎨 Immagine pronta</div>' +
+            '<div class="gen-img-wrap"><img class="gen-img" src="' + data.image + '" alt="Immagine creata da Altravì" /></div>' +
+            '<div class="azioni"><a class="scarica-img" href="' + data.image + '" download="altravi-immagine.png">⬇ Scarica immagine</a></div>';
+          chat.appendChild(b);
+          b.scrollIntoView({ behavior: 'smooth', block: 'end' });
+        }
+      } catch (_) {
+        if (imgMsg) imgMsg.textContent = 'Errore di connessione. Riprova tra poco.';
+      } finally {
+        if (imgBtn) imgBtn.disabled = false;
+      }
+    });
+  }
+
+  // ---- G) GUARDA CON ME (FOTOCAMERA DAL VIVO + VOCE, MAX 1 FRAME OGNI 3 SECONDI) ----
+  var liveView = document.getElementById('live-view');
+  var liveVideo = document.getElementById('live-video');
+  var liveStatus = document.getElementById('live-status');
+  var liveReply = document.getElementById('live-reply');
+  var liveAskBtn = document.getElementById('live-ask-btn');
+  var liveCloseBtn = document.getElementById('live-close');
+  var btnToolLive = document.getElementById('btn-tool-live');
+  var liveStream = null;
+  var lastFrameTs = 0;
+  var liveBusy = false;
+
+  function stopLive() {
+    if (liveStream) {
+      liveStream.getTracks().forEach(function (t) { try { t.stop(); } catch (_) {} });
+      liveStream = null;
+    }
+    if (liveView) liveView.hidden = true;
+    if (window.AltraviaVoice) window.AltraviaVoice.stop();
+  }
+
+  async function startLive() {
+    if (!liveView || !liveVideo) return;
+    liveView.hidden = false;
+    if (liveReply) liveReply.hidden = true;
+    if (liveStatus) liveStatus.textContent = 'Apro la fotocamera…';
+    try {
+      liveStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false
+      });
+      liveVideo.srcObject = liveStream;
+      await liveVideo.play();
+      if (liveStatus) liveStatus.textContent = 'Inquadra e tocca «Chiedi a voce» (oppure «Cosa vedi?»).';
+    } catch (_) {
+      if (liveStatus) liveStatus.textContent = 'Non riesco ad aprire la fotocamera dal vivo su questo dispositivo. Usa «Inquadra e chiedi».';
+    }
+  }
+
+  function grabLiveFrame() {
+    if (!liveVideo || !liveVideo.videoWidth) return null;
+    var now = Date.now();
+    if (now - lastFrameTs < 3000) return 'RATE_LIMIT';
+    lastFrameTs = now;
+    var c = document.createElement('canvas');
+    var scale = Math.min(1, 960 / Math.max(liveVideo.videoWidth, liveVideo.videoHeight));
+    c.width = Math.round(liveVideo.videoWidth * scale);
+    c.height = Math.round(liveVideo.videoHeight * scale);
+    c.getContext('2d').drawImage(liveVideo, 0, 0, c.width, c.height);
+    var dataUrl = c.toDataURL('image/jpeg', 0.78);
+    return dataUrl.split(',')[1];
+  }
+
+  async function askLive(spokenQuestion) {
+    if (liveBusy) return;
+    var b64 = grabLiveFrame();
+    if (b64 === 'RATE_LIMIT') {
+      if (liveStatus) liveStatus.textContent = 'Aspetta un attimo (al massimo una foto ogni 3 secondi).';
+      return;
+    }
+    if (!b64) {
+      if (liveStatus) liveStatus.textContent = 'Fotocamera non pronta.';
+      return;
+    }
+    liveBusy = true;
+    if (liveStatus) liveStatus.textContent = 'Sto guardando e preparo la risposta…';
+    try {
+      var headers = { 'Content-Type': 'application/json' };
+      var tok = getToken();
+      if (tok) headers.Authorization = 'Bearer ' + tok;
+      var res = await fetch(API, {
+        method: 'POST',
+        headers: headers,
+        body: JSON.stringify({
+          tool: 'live',
+          message: spokenQuestion || 'Cosa stai vedendo in questo momento? Dimmi la cosa più utile.',
+          attachments: [{ name: 'live.jpg', type: 'image/jpeg', data: b64 }]
+        })
+      });
+      var data = await res.json();
+      if (res.status === 402 && window.AltraviaPiani) {
+        stopLive();
+        window.AltraviaPiani.showLimit(data && data.error);
+        return;
+      }
+      if (res.ok && data && data.ok && data.reply) {
+        if (liveReply) { liveReply.textContent = data.reply; liveReply.hidden = false; }
+        if (liveStatus) liveStatus.textContent = 'Pronto per la prossima domanda.';
+        if (window.AltraviaVoice) window.AltraviaVoice.read(data.reply, spokenQuestion || '');
+        if (window.AltraviaPiani) window.AltraviaPiani.refresh();
+      } else {
+        if (liveStatus) liveStatus.textContent = (data && data.error && data.error.message) || 'Non riesco a rispondere adesso.';
+      }
+    } catch (_) {
+      if (liveStatus) liveStatus.textContent = 'Errore di connessione. Riprova.';
+    } finally {
+      liveBusy = false;
+    }
+  }
+
+  if (btnToolLive) btnToolLive.addEventListener('click', startLive);
+  if (liveCloseBtn) liveCloseBtn.addEventListener('click', stopLive);
+
+  var liveLookBtn = document.getElementById('live-look-btn');
+  if (liveLookBtn) liveLookBtn.addEventListener('click', function () { askLive(''); });
+
+  if (liveAskBtn) {
+    liveAskBtn.addEventListener('click', function () {
+      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        var q = prompt('Cosa vuoi chiedere su quello che stai inquadrando?');
+        if (q !== null) askLive(q.trim());
+        return;
+      }
+      var rec = new SR();
+      rec.lang = 'it-IT';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      if (liveStatus) liveStatus.textContent = '🎤 Ti ascolto… parla ora';
+      rec.onresult = function (ev) {
+        var txt = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : '';
+        askLive(txt);
+      };
+      rec.onerror = function () {
+        if (liveStatus) liveStatus.textContent = 'Non ho sentito bene. Tocca di nuovo o usa «Cosa vedi?».';
+      };
+      try { rec.start(); } catch (_) { askLive(''); }
+    });
+  }
+
+  window.AltraviaStrumenti = {
+    getTool: function () { return activeTool; },
+    setTool: setActiveTool,
+    openDeadlines: openDeadlines
+  };
+})();
