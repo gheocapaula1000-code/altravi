@@ -399,4 +399,77 @@
       }
     }, 1000);
   })();
+
+  /* ---------- Schermata «Hai finito i punti»: pulsanti sempre visibili e data del rinnovo ---------- */
+  (function () {
+    var dlg = document.getElementById('dlg-plan');
+    if (!dlg) return;
+    var inner = dlg.querySelector('.sheet-inner');
+    var WA = 'https://wa.me/393520966114?text=' + encodeURIComponent('Ciao, vorrei attivare o cambiare piano su Altravì');
+    function rinnovo(periodo) {
+      var now = new Date();
+      var d;
+      if (periodo === 'week') {
+        var dow = now.getUTCDay() || 7; // lunedì = 1
+        d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + (8 - dow)));
+      } else {
+        d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
+      }
+      return d.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Rome' });
+    }
+    function periodoCorrente() {
+      var t = (document.getElementById('plan-title') || {}).textContent || '';
+      var intro = (document.getElementById('plan-intro') || {}).textContent || '';
+      if (/settimana/.test(t + ' ' + intro)) return 'week';
+      return 'month';
+    }
+    var barra = el('div', 'limite-azioni');
+    barra.id = 'limite-azioni';
+    var rin = el('p', 'limite-rinnovo');
+    rin.id = 'limite-rinnovo';
+    var vedi = el('button', 'btn btn-primary limite-vedi', 'Vedi i piani');
+    vedi.type = 'button';
+    vedi.id = 'limite-vedi';
+    var chiudi = el('button', 'limite-chiudi', 'Chiudi');
+    chiudi.type = 'button';
+    chiudi.id = 'limite-chiudi';
+    var riga = el('div', 'limite-riga');
+    riga.appendChild(vedi);
+    riga.appendChild(chiudi);
+    barra.appendChild(rin);
+    barra.appendChild(riga);
+    var wa = el('p', 'limite-wa');
+    var waLink = el('a', 'wa', 'Chatta con noi!');
+    waLink.href = WA; waLink.target = '_blank'; waLink.rel = 'noopener';
+    wa.appendChild(document.createTextNode('Per cambiare piano: '));
+    wa.appendChild(waLink);
+    wa.appendChild(el('small', '', ' (solo WhatsApp)'));
+    barra.appendChild(wa);
+    var intro = document.getElementById('plan-intro');
+    intro.parentNode.insertBefore(barra, intro.nextSibling);
+    vedi.addEventListener('click', function () {
+      var cards = document.getElementById('plan-cards');
+      if (cards) {
+        cards.hidden = false;
+        cards.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        cards.classList.add('limite-evidenza');
+        setTimeout(function () { cards.classList.remove('limite-evidenza'); }, 1600);
+      }
+    });
+    chiudi.addEventListener('click', function () { try { dlg.close(); } catch (_) { dlg.removeAttribute('open'); } });
+    function aggiorna() {
+      if (!dlg.open) return;
+      var titolo = (document.getElementById('plan-title') || {}).textContent || '';
+      var finito = /Hai finito/.test(titolo);
+      var p = periodoCorrente();
+      rin.textContent = (p === 'week' ? 'I tuoi punti si rinnovano lunedì ' : 'I tuoi punti si rinnovano il ') + rinnovo(p).replace(/^lunedì /, '') + '.';
+      barra.hidden = false;
+      vedi.textContent = 'Vedi i piani';
+      // i pulsanti originali in fondo restano, ma quelli in alto si vedono subito
+      dlg.scrollTop = 0;
+      inner.scrollTop = 0;
+    }
+    new MutationObserver(aggiorna).observe(dlg, { attributes: true, attributeFilter: ['open'] });
+    aggiorna();
+  })();
 })();
