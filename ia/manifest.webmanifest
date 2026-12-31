@@ -1,7 +1,7 @@
 {
   "name": "Altravì",
   "short_name": "Altravì",
-  "description": "La risposta giusta, non la più veloce! Altravì prepara la risposta, la ricontrolla e ti dice quanto è sicura.",
+  "description": "La risposta giusta, non la più veloce! Altravì prepara la risposta e la ricontrolla prima di dartela.",
   "start_url": "/ia/",
   "scope": "/ia/",
   "id": "/ia/",

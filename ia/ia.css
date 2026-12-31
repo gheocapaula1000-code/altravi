@@ -134,3 +134,6 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 @media (max-width:420px){.top{padding-left:calc(10px + env(safe-area-inset-left,0px));padding-right:calc(10px + env(safe-area-inset-right,0px))}}
 
 .privacy-small{font-size:12px;color:var(--muted);margin-top:10px}
+/* Etichetta più discreta: un piccolo aiuto, non una promessa */
+.sicura{font-size:12.5px;font-weight:500;padding:2px 8px;background:transparent!important;color:var(--muted)!important;border:1px solid rgba(128,128,128,.35)}
+.sicura.bassa{color:var(--red)!important;border-color:rgba(200,60,60,.45)}
