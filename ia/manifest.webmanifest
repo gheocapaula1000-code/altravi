@@ -1,7 +1,7 @@
 {
   "name": "Altravì",
   "short_name": "Altravì",
-  "description": "Altravì è un'intelligenza artificiale che prepara la risposta, la ricontrolla e ti dice quanto è sicura. In italiano semplice, dal telefono.",
+  "description": "La risposta giusta, non la più veloce! Altravì prepara la risposta, la ricontrolla e ti dice quanto è sicura.",
   "start_url": "/ia/",
   "scope": "/ia/",
   "id": "/ia/",
