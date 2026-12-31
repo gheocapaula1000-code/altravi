@@ -473,4 +473,24 @@
     new MutationObserver(aggiorna).observe(dlg, { attributes: true, attributeFilter: ['open'] });
     aggiorna();
   })();
+
+  /* ---------- Barra in alto: il nome del piano non copre mai «Altravì» ---------- */
+  (function () {
+    var pill = document.getElementById('btn-plan');
+    if (!pill) return;
+    var dentro = false;
+    function corto() {
+      if (dentro) return;
+      var t = (pill.textContent || '').trim();
+      var m = t.match(/^(.+?)\s*·\s*(\d+\s*\/\s*\d+)$/);
+      if (!m) return;
+      dentro = true;
+      pill.textContent = m[1];
+      pill.setAttribute('title', t + ' — punti rimasti');
+      pill.setAttribute('aria-label', 'Piano ' + m[1] + ', punti rimasti ' + m[2].replace(/\s/g, '') + '. Tocca per vedere il piano');
+      dentro = false;
+    }
+    new MutationObserver(corto).observe(pill, { childList: true, characterData: true, subtree: true });
+    corto();
+  })();
 })();

@@ -153,3 +153,25 @@ html body #limite-chiudi { border: 1px solid rgba(167,139,250,.55); background: 
 html body .limite-wa { margin: 8px 0 0; font-size: 14px; text-align: center; }
 html body .limite-wa a { color: #86efac; font-weight: 700; }
 html body #plan-cards.limite-evidenza { outline: 2px solid #a78bfa; outline-offset: 4px; border-radius: 14px; }
+
+/* --- Barra in alto 0.1.44: logo «Altravì» e sfera sempre interi, mai coperti dal piano --- */
+html body header.top .top-left { flex: 0 0 auto !important; min-width: auto !important; }
+html body header.top .brand { flex: 0 0 auto !important; min-width: auto !important; }
+html body header.top .brand span { white-space: nowrap !important; overflow: visible !important; }
+html body header.top .top-actions { flex: 0 1 auto; min-width: 0; margin-left: auto; }
+html body header.top #btn-plan { white-space: nowrap; }
+@media (max-width: 380px) {
+  html body header.top .brand .avatar { display: block !important; width: 28px !important; height: 28px !important; border-radius: 50%; }
+  html body header.top .brand { font-size: 20px !important; gap: 5px !important; }
+  html body header.top .top-left { gap: 5px !important; }
+}
+@media (max-width: 340px) {
+  html body header.top .brand .avatar { width: 24px !important; height: 24px !important; }
+  html body header.top .brand { font-size: 18px !important; }
+  html body header.top .top-actions .btn-small, html body header.top #btn-plan { padding-left: 7px !important; padding-right: 7px !important; font-size: 12px !important; }
+}
+/* Dopo una domanda compare «Nuova domanda» in alto: sul telefono spingerebbe «Le mie cose» fuori dallo schermo.
+   Si nasconde: «Nuova conversazione» resta nel menu laterale. */
+@media (max-width: 600px) {
+  html body header.top #btn-new { display: none !important; }
+}

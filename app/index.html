@@ -201,6 +201,19 @@ section.cat { scroll-margin-top:76px; }
 @media(max-width:360px){ .brand { font-size:1rem; gap:6px; } .btn-ai{padding:9px 10px;font-size:.85rem;} }
 @media(prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} *{transition:none!important;animation:none!important;} }
 
+
+/* Altravì in evidenza rispetto alle app dell'archivio */
+#altravi .card-altravi {
+  border: 2px solid rgba(167, 139, 250, 0.85);
+  background: linear-gradient(135deg, rgba(109, 40, 217, 0.42), rgba(30, 27, 75, 0.85) 55%, rgba(14, 116, 144, 0.28));
+  box-shadow: 0 0 0 1px rgba(196, 181, 253, 0.25), 0 0 34px rgba(139, 92, 246, 0.45);
+  padding: 22px;
+}
+#altravi .card-altravi .altravi-testa { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+#altravi .card-altravi .altravi-sfera { width: 64px; height: 64px; border-radius: 50%; flex: none; filter: drop-shadow(0 0 14px rgba(167, 139, 250, 0.8)); }
+#altravi .card-altravi .tag { margin-bottom: 2px; color: #ddd6fe; }
+#altravi .card-altravi h3 { margin: 0; font-size: 1.7rem; letter-spacing: -0.3px; }
+#altravi .card-altravi .go { background: linear-gradient(135deg, #7c3aed, #4f46e5); border-color: rgba(221, 214, 254, 0.7); }
 </style>
 </head>
 <body>
@@ -229,10 +242,15 @@ section.cat { scroll-margin-top:76px; }
 
     <section id="altravi" class="cat">
       <div class="grid">
-        <article class="card">
+        <article class="card card-altravi">
           <div>
-            <span class="tag">Intelligenza artificiale</span>
-            <h3>Altravì</h3>
+            <div class="altravi-testa">
+              <img class="altravi-sfera" src="/app/icons/avatar-sfera-192.webp" width="64" height="64" alt="" aria-hidden="true" decoding="async" />
+              <div>
+                <span class="tag">Intelligenza artificiale</span>
+                <h3>Altravì</h3>
+              </div>
+            </div>
             <p>Altravì fa tutto quello che fanno le altre intelligenze artificiali, e in più ha una parte specifica per l'Italia: tasse, partite IVA, burocrazia, lettere dall'INPS o dall'Agenzia delle Entrate, bandi, contributi, ricongiungimenti familiari, bollette, reclami.</p>
           </div>
           <a class="go" href="/"><span>Apri Altravì →</span><span class="host">altravi.com</span></a>
