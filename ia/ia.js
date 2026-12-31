@@ -415,7 +415,7 @@
     if (!email) { loginMsg.textContent = 'Scrivi la tua email.'; return; }
     loginMsg.textContent = 'Sto mandando il codice…';
     var r = await apiCall('/login', 'POST', { email: email, source: 'ia' });
-    if (r.ok) { document.getElementById('login-step-email').hidden = true; document.getElementById('login-step-code').hidden = false; loginMsg.textContent = r.data.message || 'Controlla la tua email.'; loginCode.focus(); }
+    if (r.ok) { document.getElementById('login-step-email').hidden = true; document.getElementById('login-step-code').hidden = false; loginMsg.textContent = 'Ti abbiamo mandato un’email con un codice. Scrivilo qui sotto.'; loginCode.focus(); }
     else loginMsg.textContent = (r.data.error && r.data.error.message) || (r.status === 404 ? 'L\'accesso non è ancora attivo.' : 'Non riesco a mandare il codice adesso.');
   }
   document.getElementById('btn-send-code').addEventListener('click', sendCode);
