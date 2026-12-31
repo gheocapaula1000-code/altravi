@@ -1,0 +1,176 @@
+/* Altravì — allegati (foto, PDF, Word, testo, ZIP) e «Inquadra e chiedi». */
+
+.composer-tools{
+  display:flex;align-items:center;gap:6px;flex:none;
+}
+.btn-tool{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:42px;height:42px;border-radius:14px;border:1px solid var(--border);
+  background:var(--surface);color:var(--em-dark);cursor:pointer;padding:0;flex:none;
+  transition:transform .16s ease,background .16s ease,box-shadow .16s ease;
+}
+.btn-tool:hover{background:var(--em-light);transform:translateY(-1px);box-shadow:0 4px 12px rgba(110,45,128,.12)}
+.btn-tool:active{transform:scale(.96)}
+
+/* Pulsante «Inquadra e chiedi» nella barra azioni accanto a «Parla con Altravì» */
+.quick-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;
+  max-width:880px;margin:0 auto 12px;padding:0 16px;
+}
+.btn-camera-main{
+  display:inline-flex;align-items:center;gap:9px;
+  min-height:46px;padding:10px 18px;border-radius:999px;
+  border:1px solid var(--border);
+  background:linear-gradient(120deg,var(--em-light),var(--soft));
+  color:var(--em-dark);font-size:15px;font-weight:700;cursor:pointer;
+  box-shadow:0 4px 14px rgba(99,45,91,.08);
+  transition:transform .16s ease,box-shadow .16s ease,background .16s ease;
+}
+.btn-camera-main:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(99,45,91,.14)}
+.btn-camera-main svg{flex:none}
+
+/* Striscia anteprima allegati sopra il campo di testo */
+.attach-strip{
+  position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(82px + env(safe-area-inset-bottom,0px));
+  width:min(840px,calc(100% - 24px));
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  padding:8px 10px;border-radius:18px;
+  background:color-mix(in srgb,var(--surface) 94%,transparent);
+  border:1px solid var(--border);
+  box-shadow:0 8px 24px rgba(72,32,94,.12);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  z-index:25;
+}
+.attach-strip[hidden]{display:none}
+.attach-chip{
+  display:inline-flex;align-items:center;gap:8px;max-width:240px;
+  padding:5px 8px 5px 6px;border-radius:12px;
+  background:var(--em-light);color:var(--em-dark);
+  border:1px solid var(--border);font-size:13px;font-weight:600;
+}
+.attach-chip img{
+  width:34px;height:34px;border-radius:8px;object-fit:cover;flex:none;
+}
+.attach-chip .attach-ico{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:30px;height:30px;border-radius:8px;background:var(--surface);
+  font-size:16px;flex:none;
+}
+.attach-chip .attach-name{
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;
+}
+.attach-chip .attach-rm{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:24px;height:24px;border-radius:50%;border:0;
+  background:rgba(72,32,94,.12);color:var(--em-dark);cursor:pointer;
+  font-size:15px;line-height:1;flex:none;padding:0;
+}
+.attach-chip .attach-rm:hover{background:rgba(173,41,70,.18);color:var(--red)}
+.attach-err{
+  width:100%;margin:2px 4px 0;font-size:13px;color:var(--red);font-weight:600;
+}
+
+/* Miniature allegati dentro il messaggio della persona */
+.user-attachments{
+  display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;
+}
+.user-att-img{
+  width:128px;max-height:128px;border-radius:12px;object-fit:cover;
+  border:1px solid rgba(255,255,255,.35);display:block;
+}
+.user-att-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 10px;border-radius:10px;font-size:13px;font-weight:600;
+  background:rgba(255,255,255,.22);color:inherit;
+}
+
+/* Schermata «Inquadra e chiedi» */
+.camera-view{
+  position:fixed;inset:0;z-index:120;
+  background:#140d1a;color:#fff;
+  display:flex;flex-direction:column;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+.camera-view[hidden]{display:none}
+.camera-top{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 16px;background:rgba(20,13,26,.72);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+.camera-title{font-family:Georgia,"Times New Roman",serif;font-size:20px;font-weight:700;margin:0}
+.camera-close{
+  min-height:40px;padding:6px 14px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);
+  color:#fff;font-size:15px;font-weight:600;cursor:pointer;
+}
+.camera-stage{
+  position:relative;flex:1;min-height:0;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;background:#0a060e;
+}
+.camera-stage video,.camera-stage img{
+  width:100%;height:100%;object-fit:contain;display:block;
+}
+.camera-fallback{
+  text-align:center;padding:24px;max-width:360px;
+}
+.camera-fallback p{margin:0 0 14px;color:rgba(255,255,255,.88);font-size:15px;line-height:1.5}
+.camera-controls{
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  padding:16px 18px 20px;background:rgba(20,13,26,.92);
+}
+.camera-shutter-row{
+  display:flex;align-items:center;justify-content:center;gap:18px;width:100%;
+}
+.camera-shutter{
+  width:72px;height:72px;border-radius:50%;
+  border:4px solid #fff;background:var(--gradiente);
+  color:#fff;font-size:13px;font-weight:700;cursor:pointer;
+  box-shadow:0 6px 24px rgba(176,68,128,.45);
+  transition:transform .12s ease;
+}
+.camera-shutter:active{transform:scale(.92)}
+.camera-native-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  min-height:42px;padding:8px 16px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);
+  color:#fff;font-size:14px;font-weight:600;cursor:pointer;
+}
+.camera-ask-box{
+  width:min(640px,100%);display:flex;flex-direction:column;gap:10px;
+}
+.camera-ask-row{
+  display:flex;gap:8px;align-items:center;width:100%;
+}
+.camera-ask-input{
+  flex:1;min-height:46px;padding:10px 14px;border-radius:14px;
+  border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.1);
+  color:#fff;font-size:16px;
+}
+.camera-ask-input::placeholder{color:rgba(255,255,255,.65)}
+.camera-ask-actions{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;
+}
+.camera-btn-primary{
+  min-height:46px;padding:10px 20px;border-radius:999px;border:0;
+  background:var(--gradiente);color:#fff;font-size:15px;font-weight:700;cursor:pointer;
+}
+.camera-btn-voice{
+  display:inline-flex;align-items:center;gap:8px;
+  min-height:46px;padding:10px 18px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.14);
+  color:#fff;font-size:15px;font-weight:700;cursor:pointer;
+}
+.camera-btn-voice.listening{
+  background:#c95070;border-color:#fff;
+}
+.camera-status{
+  margin:0;font-size:14px;color:rgba(255,255,255,.88);text-align:center;min-height:20px;
+}
+
+@media (max-width:600px){
+  .btn-camera-main{padding:9px 14px;font-size:14px}
+  .attach-strip{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+}

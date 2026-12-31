@@ -62,10 +62,33 @@
     window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
   }
 
-  function addUser(text) {
+  function addUser(text, files) {
     var d = document.createElement('div');
     d.className = 'msg user';
-    d.textContent = text;
+    if (files && files.length) {
+      var wrap = document.createElement('div');
+      wrap.className = 'user-attachments';
+      files.forEach(function (f) {
+        if (f.isImage && f.previewUrl) {
+          var img = document.createElement('img');
+          img.className = 'user-att-img';
+          img.src = f.previewUrl;
+          img.alt = f.name || 'Foto allegata';
+          wrap.appendChild(img);
+        } else {
+          var b = document.createElement('span');
+          b.className = 'user-att-badge';
+          b.textContent = '📎 ' + (f.name || 'File');
+          wrap.appendChild(b);
+        }
+      });
+      d.appendChild(wrap);
+    }
+    if (text) {
+      var p = document.createElement('div');
+      p.textContent = text;
+      d.appendChild(p);
+    }
     chat.appendChild(d);
     scrollDown();
   }
@@ -153,18 +176,22 @@
 
   async function ask(text, spoken) {
     if (busy) return;
+    var attApi = window.AltraviaAttachments;
+    var pendingFiles = attApi ? attApi.getPending() : [];
     text = String(text || '').trim();
-    if (!text) { input.focus(); return; }
+    if (!text && !pendingFiles.length) { input.focus(); return; }
+    if (attApi && pendingFiles.length) attApi.clear();
+    var displayText = text || (pendingFiles.some(function (f) { return f.isImage; }) ? 'Cosa vedi in questa foto?' : 'Leggi e riassumi questi file.');
     if (window.AltraviaStorico) window.AltraviaStorico.accountChanged();
     var requestEpoch = privateEpoch;
     if (window.AltraviaMic) window.AltraviaMic.cancel();
     busy = true;
     var V = window.AltraviaVoice;
-    var vs = V ? V.begin(text, spoken === true) : null;
+    var vs = V ? V.begin(displayText, spoken === true) : null;
     send.disabled = true;
     examples.hidden = true;
     btnNew.hidden = false;
-    addUser(text);
+    addUser(text, pendingFiles);
     input.value = '';
     autosize();
     var w = addWaiting();
@@ -173,7 +200,9 @@
     try {
       if (window.AltraviaSession) await window.AltraviaSession.ensure();
       if (requestEpoch !== privateEpoch) return;
-      var requestBody = JSON.stringify({ message: text, history: history.slice(-6), deviceId: deviceId(), conversationId: conversationId, documentId: activeDoc ? activeDoc.id : undefined, stream: true });
+      var payload = { message: text, history: history.slice(-6), deviceId: deviceId(), conversationId: conversationId, documentId: activeDoc ? activeDoc.id : undefined, stream: true };
+      if (pendingFiles.length) payload.attachments = pendingFiles.map(function (f) { return { name: f.name, type: f.type, data: f.data }; });
+      var requestBody = JSON.stringify(payload);
       var usedToken = session && session.access_token;
       var sendQuestion = function () {
         usedToken = session && session.access_token;
@@ -188,6 +217,7 @@
       if (res.status === 401 && usedToken && window.AltraviaSession && await window.AltraviaSession.refresh(usedToken)) res = await sendQuestion();
       var data = null;
       var shown = '';
+      var mayReplace = false;
       var streaming = res.ok && /text\/event-stream/i.test(res.headers.get('content-type') || '') && res.body && res.body.getReader;
       if (streaming) {
         var liveEl = null;
@@ -210,12 +240,14 @@
           if (!lines.length) return;
           var d;
           try { d = JSON.parse(lines.join('\n')); } catch (_) { return; }
-          if (event === 'delta' && d.text) {
+          if (event === 'start' && d && typeof d.mayReplace === 'boolean') {
+            mayReplace = d.mayReplace;
+          } else if (event === 'delta' && d.text) {
             shown += d.text; showLive();
-            if (V) V.append(vs, d.text);
+            if (V && !mayReplace) V.append(vs, d.text);
           } else if (event === 'replace' && typeof d.text === 'string') {
             shown = d.text; showLive();
-            if (V) V.correct(vs, d.text);
+            if (V && !mayReplace) V.correct(vs, d.text);
           } else if (event === 'done' || event === 'error') {
             data = d;
           }
@@ -564,6 +596,7 @@
   });
   document.getElementById('btn-logout').addEventListener('click', function () { saveSession(null); setActiveDoc(null); closeDlg(dlgMine); });
 
+  window.AltraviaAsk = ask;
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var spoken = !!(window.AltraviaMic && window.AltraviaMic.active());
