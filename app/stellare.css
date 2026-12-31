@@ -102,18 +102,10 @@ body::after {
   }
 }
 
-/* Porta tutto il contenuto sopra lo sfondo stellato */
-header.top,
-nav.all-apps,
+/* Il contenuto resta sopra lo sfondo stellato, mantenendo barra e intestazione al loro posto. */
 main#contenuto,
 .quick-bar,
-.attach-strip,
-.mic-status,
-form#composer,
-footer.foot,
-.banner,
-.voice-blocked,
-#ptr {
+footer.foot {
   position: relative;
   z-index: 2;
 }
@@ -546,3 +538,238 @@ form#composer.composer::before {
 }
 
 .install-title, .install strong, .steps-mini strong { color: #ffffff !important; }
+
+
+/* === 0.1.34 — contrasto, icone e barra di scrittura === */
+html:root, html:root[data-tema] {
+  --bg:#050614 !important;
+  --surface:#141530 !important;
+  --ink:#f8fafc !important;
+  --muted:#d5dced !important;
+  --border:rgba(167,139,250,.32) !important;
+  --em:#c4b5fd !important;
+  --em-dark:#f5f3ff !important;
+  --em-light:#29234f !important;
+  --green:#86efac !important;
+  --green-bg:#10352e !important;
+  --amber:#fde68a !important;
+  --amber-bg:#3b2c13 !important;
+  --red:#fecdd3 !important;
+  --red-bg:#431d30 !important;
+  --shadow:0 10px 28px rgba(2,4,16,.35) !important;
+  --header:rgba(8,9,28,.92) !important;
+  --campo:#1b1b3d !important;
+  --soft:#211a48 !important;
+  --bot-end:#101b38 !important;
+  --chip1:#211a48 !important;
+  --chip2:#1d234b !important;
+  --chip3:#192a43 !important;
+  --chip4:#281d46 !important;
+  --linea:rgba(167,139,250,.23) !important;
+  color-scheme:dark !important;
+}
+html, body { color:#f8fafc; }
+html body { background-attachment:scroll; isolation:isolate; }
+body::before, body::after { z-index:-1; }
+
+.ico-svg { display:inline-block; vertical-align:-.22em; flex:none; }
+.tool-btn .t-ico { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:11px; color:#c4e9ff; background:linear-gradient(145deg,rgba(124,58,237,.32),rgba(14,165,233,.15)); border:1px solid rgba(167,139,250,.25); }
+.tool-btn .t-ico .ico-svg { width:20px; height:20px; }
+.tool-btn { align-items:center; }
+html body .tool-btn .t-sub { color:#d5dced !important; }
+#tools-general { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.share-inline { display:inline-flex; align-items:center; justify-content:center; vertical-align:-.3em; color:#a5e3ff; }
+.share-inline .ico-svg { width:20px; height:20px; }
+.install-title { display:flex !important; align-items:center; gap:10px; }
+.ai-badge .ico-svg { width:18px; height:18px; margin:1px 7px 0 0; color:#c4b5fd; }
+.tools-bonus-badge .ico-svg, button .ico-svg { width:18px; height:18px; }
+dialog h2 .ico-svg { margin-right:8px; color:#c4b5fd; }
+
+html body #install,
+html body #spostamento {
+ background:linear-gradient(145deg,#211a48,#121735) !important;
+ border:1px solid rgba(196,181,253,.38) !important;
+ color:#f8fafc !important;
+}
+html body #install *, html body #spostamento * { color:#f8fafc !important; }
+html body .install-title { color:#ffffff !important; }
+html body .install-title .ico-svg { color:#c4b5fd !important; }
+
+html body a { color:#bae6fd; }
+html body .brand { color:#fff !important; }
+html body .link-btn,
+html body button.link-btn,
+html body .privacy-mini .link-btn,
+html body dialog .link-btn,
+html body #install-close {
+ color:#d8ccff !important;
+ text-decoration-thickness:1px;
+ text-underline-offset:4px;
+ opacity:1;
+}
+html body .link-btn.danger { color:#fecdd3 !important; }
+html body #install #install-close {
+ display:block;
+ width:100%;
+ min-height:44px;
+ margin-top:10px;
+ padding:9px 14px;
+ border:1px solid rgba(196,181,253,.5);
+ border-radius:12px;
+ background:rgba(167,139,250,.12);
+ color:#ffffff !important;
+ text-decoration:none;
+}
+html body .skip:focus { background:#fff; color:#17112f !important; }
+html body .privacy-mini { color:#d5dced !important; }
+html body footer.foot {
+ background:rgba(6,7,22,.7) !important;
+ color:#d5dced !important;
+ border-top:1px solid rgba(167,139,250,.24);
+ padding-top:18px;
+ padding-bottom:18px;
+}
+html body footer.foot p { color:#d5dced !important; }
+html body footer.foot a {
+ color:#d8ccff !important;
+ text-decoration:underline;
+ text-underline-offset:3px;
+ display:inline-block;
+ margin:4px 3px;
+ font-size:14px;
+ line-height:1.8;
+}
+html body footer.foot a.wa { color:#86efac !important; font-weight:700; }
+html body footer.foot small { color:#d5dced !important; }
+
+form#composer.composer {
+ background:rgba(15,16,40,.96) !important;
+ border:1px solid rgba(196,181,253,.42) !important;
+ box-shadow:0 -4px 28px rgba(2,4,16,.65),0 0 20px rgba(124,58,237,.18);
+ z-index:30;
+}
+form#composer.composer:focus-within { border-color:#7dd3fc !important; }
+form#composer.composer::before {
+ background:linear-gradient(to top,rgba(5,6,20,.98) 55%,rgba(5,6,20,.85) 78%,rgba(5,6,20,0) 100%) !important;
+}
+form#composer textarea#msg {
+ color:#fff !important;
+ background:transparent !important;
+ caret-color:#7dd3fc;
+ min-width:0;
+}
+form#composer textarea#msg::placeholder { color:#cbd5e1 !important; opacity:1; }
+form#composer .btn-tool,
+form#composer .mic {
+ background:#272449 !important;
+ color:#f8fafc !important;
+ border:1px solid rgba(196,181,253,.3) !important;
+ flex:none;
+}
+form#composer .mic.listening { background:#be123c !important; color:#fff !important; }
+form#composer .send {
+ background:linear-gradient(135deg,#6d28d9,#4338ca) !important;
+ color:#fff !important;
+ flex:none;
+}
+form#composer .send:disabled { opacity:.75; }
+#btn-talk { background:linear-gradient(120deg,#5b21b6,#3730a3) !important; color:#fff !important; }
+@media(max-width:480px){
+ form#composer.composer { gap:5px; padding:7px; }
+ form#composer .composer-tools { gap:4px; }
+ form#composer .btn-tool { width:36px; height:42px; border-radius:12px; }
+ form#composer .mic { width:40px; height:42px; border-radius:12px; }
+ form#composer .send { width:40px; height:42px; border-radius:12px; }
+ form#composer textarea#msg { padding:9px 3px; font-size:16px; line-height:1.35; }
+}
+
+html body .voice-controls button { color:#fff !important; }
+html body .voice-controls button[aria-pressed="true"] { background:linear-gradient(120deg,#6d28d9,#4338ca) !important; color:#fff !important; }
+html body .voice-native input { background:#514b75 !important; box-shadow:0 0 0 1px #a5b4cf; flex:none; }
+html body .voice-native input:checked { background:#6d28d9 !important; }
+html body .voice-native, html body .voice-native span { color:#fff !important; }
+html body .mic-status, html body #mic-status { background:#171631 !important; color:#fff !important; border-color:rgba(196,181,253,.4) !important; }
+html body #ptr { background:#1b183d !important; color:#fff !important; border-color:rgba(196,181,253,.4) !important; }
+html body #upd .btn-light { background:#fff !important; color:#211347 !important; }
+
+html body .chip { color:#f1f5f9 !important; line-height:1.4; }
+html body .chip:before { background:#a78bfa !important; }
+
+html body #chat .msg.user {
+ background:linear-gradient(135deg,#6d28d9,#4338ca) !important;
+ color:#fff !important;
+ border:1px solid rgba(196,181,253,.35);
+}
+html body #chat .msg.bot:not(.error) {
+ background:rgba(16,17,43,.95) !important;
+ color:#f8fafc !important;
+ border:1px solid rgba(167,139,250,.32) !important;
+}
+html body #chat .msg.user *, html body #chat .msg.bot:not(.error) { color:#f8fafc; }
+html body #chat .msg.bot p, html body #chat .msg.bot li, html body #chat .msg.bot strong { color:#f8fafc; }
+html body #chat .msg.error { background:#431d30 !important; color:#ffe4e6 !important; border:1px solid #9f4965 !important; }
+html body #chat .msg.error * { color:#ffe4e6 !important; }
+html body #chat .azioni button {
+ background:#29244e !important;
+ color:#f1f5f9 !important;
+ border:1px solid rgba(196,181,253,.3) !important;
+}
+html body #chat a { color:#a5e3ff !important; }
+
+html body dialog,
+html body dialog[open] {
+ background:#11122d !important;
+ color:#f8fafc !important;
+ border:1px solid rgba(196,181,253,.35) !important;
+}
+html body dialog .sheet-inner { background:linear-gradient(180deg,#211a48 0%,#11122d 170px) !important; color:#f8fafc !important; }
+html body dialog h2, html body dialog h3, html body dialog h4,
+html body dialog p, html body dialog li, html body dialog label,
+html body dialog .camera-title { color:#f8fafc !important; }
+html body dialog p.muted, html body dialog small, html body dialog .privacy-small { color:#d5dced !important; }
+html body dialog a { color:#a5e3ff !important; }
+html body dialog input:not([type=checkbox]):not([type=radio]):not([type=file]),
+html body dialog textarea,
+html body dialog select {
+ background:#1c1b3d !important;
+ color:#fff !important;
+ border:1px solid rgba(196,181,253,.5) !important;
+ -webkit-text-fill-color:#fff;
+}
+html body dialog input::placeholder,
+html body dialog textarea::placeholder { color:#cbd5e1 !important; -webkit-text-fill-color:#cbd5e1; opacity:1; }
+html body .btn-primary, html body #install .btn-primary {
+ background:linear-gradient(135deg,#6d28d9,#4338ca) !important;
+ color:#fff !important;
+}
+dialog::backdrop { background:rgba(2,4,16,.76) !important; }
+
+html body aside#storico {
+ background:radial-gradient(circle at 100% 0%,rgba(14,165,233,.18),transparent 40%),radial-gradient(circle at 0% 100%,rgba(124,58,237,.25),transparent 45%),linear-gradient(165deg,#171333,#0b1029) !important;
+ color:#f8fafc !important;
+}
+html body #storico .storico-new {
+ background:linear-gradient(120deg,#6d28d9,#4338ca) !important;
+ color:#fff !important;
+ border-color:rgba(196,181,253,.45) !important;
+}
+html body #storico-account:before { border-color:#d8ccff; }
+html body #storico a.storico-archivio { color:#e9e5ff !important; text-decoration:none; }
+html body #storico a.storico-archivio svg { width:20px; height:20px; }
+html body #btn-tema { display:none !important; }
+
+@media(max-width:380px){
+ #tools-general { grid-template-columns:1fr !important; }
+}
+@media(prefers-reduced-motion:reduce){
+ html body *, html body *::before, html body *::after { animation:none !important; transition:none !important; }
+}
+
+.ico-dinamica { display:inline-flex; align-items:center; vertical-align:-.22em; margin-right:5px; }
+.ico-dinamica svg { width:18px; height:18px; }
+@media(max-width:560px){
+ #tools-general { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+ #tools-general .tool-btn { flex-direction:column; align-items:flex-start; gap:8px; padding:12px; }
+ #tools-general .t-name { overflow-wrap:normal; word-break:normal; hyphens:none; }
+}
+html body #install { scroll-margin-top:90px; }
