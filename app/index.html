@@ -1,7 +1,18 @@
 <!doctype html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8" />
+  <!-- https-subito -->
+<script>
+(function () {
+  try {
+    var h = location.hostname;
+    if (location.protocol === 'http:' && (h === 'altravi.com' || h === 'www.altravi.com')) {
+      location.replace('https://altravi.com' + location.pathname + location.search + location.hash);
+    }
+  } catch (e) {}
+})();
+</script>
+<meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <script>
     /* Migrazione automatica senza installazioni rotte:
@@ -37,11 +48,11 @@
   <meta property="og:url" content="https://altravi.com/app/" />
   <meta property="og:title" content="Archivio app — Altravì e Pi.Gi Service" />
   <meta property="og:description" content="Tutte le app semplici per la casa, i diritti, le pratiche e il lavoro. Si aprono subito dal telefono o dal computer." />
-  <meta property="og:image" content="https://altravi.com/home/og-altravi-ai.png?v=0.1.36" />
+  <meta property="og:image" content="https://altravi.com/home/og-altravi-ai.png?v=0.1.37" />
   <meta name="theme-color" content="#0c0a24" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
-  <link rel="icon" href="/app/icons/AltraV_AI_icona-32.png?v=0.1.36" type="image/png" sizes="32x32" />
-  <link rel="apple-touch-icon" href="/app/icons/AltraV_AI_icona-180.png?v=0.1.36" sizes="180x180" />
+  <link rel="icon" href="/app/icons/AltraV_AI_icona-32.png?v=0.1.37" type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="/app/icons/AltraV_AI_icona-180.png?v=0.1.37" sizes="180x180" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Archivio delle app Pi.Gi Service","url":"https://altravi.com/app/","itemListElement":[{"@type":"ListItem","position":1,"name":"Lostey, sempre con me!","url":"https://lostey.app/"},{"@type":"ListItem","position":2,"name":"Wyloni","url":"https://wyloni.com/"},{"@type":"ListItem","position":3,"name":"Filogik","url":"https://filogik.com/"},{"@type":"ListItem","position":4,"name":"Sqoober Pets","url":"https://sqoober.com/"},{"@type":"ListItem","position":5,"name":"DirittiOk","url":"https://dirittiok.com/"},{"@type":"ListItem","position":6,"name":"Ricongiungimenti","url":"https://ricongiungimenti.it/"},{"@type":"ListItem","position":7,"name":"BastaUno","url":"https://bastauno.com/"},{"@type":"ListItem","position":8,"name":"UEradar","url":"https://ueradar.com/"},{"@type":"ListItem","position":9,"name":"Altravì OS","url":"https://altravi.com/os/"},{"@type":"ListItem","position":10,"name":"B2B Finder","url":"https://b2bfinder.eu/"},{"@type":"ListItem","position":11,"name":"KeyDraft","url":"https://keydraft.app/"},{"@type":"ListItem","position":12,"name":"NewFill Estetica","url":"https://newfill.app/"},{"@type":"ListItem","position":13,"name":"OneQuix","url":"https://onequix.com/"},{"@type":"ListItem","position":14,"name":"Altravì Blog","url":"https://blog.altravi.com/"}]}</script>
   <style>
@@ -196,7 +207,7 @@ section.cat { scroll-margin-top:76px; }
   <header class="top">
     <div class="wrap top-in">
       <a class="brand" href="/">
-        <img src="/app/icons/avatar-sfera-96.webp?v=0.1.36" width="36" height="36" alt="" aria-hidden="true" />
+        <img src="/app/icons/avatar-sfera-96.webp?v=0.1.37" width="36" height="36" alt="" aria-hidden="true" />
         <span>Altravì</span>
       </a>
       <a class="btn-ai" href="/" aria-label="Apri Altravì su altravi.com">← Apri Altravì</a>

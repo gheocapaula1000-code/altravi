@@ -1,7 +1,18 @@
 <!doctype html>
 <html lang="pt">
   <head>
-    <meta charset="UTF-8" />
+    <!-- https-subito -->
+<script>
+(function () {
+  try {
+    var h = location.hostname;
+    if (location.protocol === 'http:' && (h === 'altravi.com' || h === 'www.altravi.com')) {
+      location.replace('https://altravi.com' + location.pathname + location.search + location.hash);
+    }
+  } catch (e) {}
+})();
+</script>
+<meta charset="UTF-8" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta name="google-site-verification" content="OY_ax2BUA9IBOO_AhyvhOrnVYTDHSSLXreV3y1R_yz8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

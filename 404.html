@@ -1,6 +1,17 @@
 <!doctype html>
 <html lang="it">
   <head>
+<!-- https-subito -->
+<script>
+(function () {
+  try {
+    var h = location.hostname;
+    if (location.protocol === 'http:' && (h === 'altravi.com' || h === 'www.altravi.com')) {
+      location.replace('https://altravi.com' + location.pathname + location.search + location.hash);
+    }
+  } catch (e) {}
+})();
+</script>
 <script>
 (function () {
 function altraviNuovoIndirizzo(raw) {
@@ -37,6 +48,44 @@ function altraviLostey(raw) {
   }
 })();
 </script>
+    <script>
+    /* Indirizzi di Altravì OS che non sono file veri: restano gestiti da Altravì OS.
+       Tutti gli altri indirizzi inesistenti mostrano «Pagina non trovata» di Altravì. */
+    (function () {
+      var path = location.pathname;
+      var os = /^\/os(\/|$)/.test(path)
+        || /^\/(en|es|fr|de|pt)(\/|$)/.test(path)
+        || /^\/(dashboard|accounts|deal|pipeline|plans|settings|tasks)(\/|$)/.test(path);
+      if (os || /^\/ia(\/|$)/.test(path) || /^\/assistente(\/|$)/.test(path)) return;
+      window.__altraviNonTrovata = true;
+      document.write('<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Pagina non trovata — Altravì<\/title>'
+        + '<meta name="robots" content="noindex, follow"><meta name="theme-color" content="#0c0a24">'
+        + '<link rel="icon" href="/app/icons/AltraV_AI_icona-32.png" type="image/png">'
+        + '<link rel="apple-touch-icon" href="/app/icons/AltraV_AI_icona-180.png">'
+        + '<style>'
+        + 'html,body{margin:0;min-height:100%;background:#060714;color:#f3f1ff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}'
+        + 'body{background:radial-gradient(ellipse at 50% -10%,#2a1d5c 0%,#0c0a24 45%,#060714 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}'
+        + '.nf{max-width:26rem;width:100%;text-align:center;background:rgba(20,18,50,.72);border:1px solid rgba(150,130,255,.28);border-radius:24px;padding:32px 22px;box-shadow:0 20px 60px rgba(0,0,0,.45)}'
+        + '.nf img{width:96px;height:96px;border-radius:50%;box-shadow:0 0 40px rgba(140,110,255,.55)}'
+        + '.nf h1{font-size:28px;margin:18px 0 10px;color:#f3f1ff !important;-webkit-text-fill-color:#f3f1ff !important}'
+        + '.nf p{font-size:18px;line-height:1.5;margin:0 0 22px;color:#d6d1f5}'
+        + '.nf a.b{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:16px;font-weight:700;font-size:19px;text-decoration:none;margin-top:12px}'
+        + '.nf a.p{background:linear-gradient(135deg,#7c4dff,#3f8cff);color:#fff}'
+        + '.nf a.s{border:2px solid rgba(170,150,255,.6);color:#e6e1ff}'
+        + '.nf a.w{color:#b9f5c8;font-size:17px}'
+        + '</style>');
+      document.addEventListener('DOMContentLoaded', function () {
+        document.body.innerHTML = '<main class="nf"><img src="/app/icons/avatar-sfera-192.webp" alt="Altravì" width="96" height="96">'
+          + '<h1>Pagina non trovata</h1>'
+          + '<p>Questa pagina non esiste o è stata spostata.</p>'
+          + '<a class="b p" href="/">Apri Altravì</a>'
+          + '<a class="b s" href="/app/">Vedi tutte le app</a>'
+          + '<a class="b w" href="https://wa.me/393520966114?text=Ciao%2C%20ti%20scrivo%20da%20Altrav%C3%AC">Chatta con noi!</a>'
+          + '</main>';
+        document.title = 'Pagina non trovata — Altravì';
+      });
+    })();
+    </script>
     <meta charset="UTF-8" />
     <meta name="robots" content="noindex, follow" />
     <meta name="google-site-verification" content="OY_ax2BUA9IBOO_AhyvhOrnVYTDHSSLXreV3y1R_yz8" />
@@ -86,7 +135,7 @@ function altraviLostey(raw) {
         if (mf) mf.setAttribute('href', m ? '/manifest.' + m[1] + '.webmanifest' : '/manifest.webmanifest');
       } catch (e) {}
     </script>
-    <script type="module" crossorigin src="/assets/index-WoxDHV9F.js"></script>
+    <script>if (!window.__altraviNonTrovata) document.write('<script type="module" crossorigin src="/assets/index-WoxDHV9F.js"><\/script>');</script>
     <link rel="modulepreload" crossorigin href="/assets/rolldown-runtime-XKyaHtl9.js">
     <link rel="modulepreload" crossorigin href="/assets/react-DJstovfA.js">
     <link rel="modulepreload" crossorigin href="/assets/dexie-C417Ubne.js">

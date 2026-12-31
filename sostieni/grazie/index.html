@@ -1,6 +1,17 @@
 <!doctype html>
 <html lang="it">
 <head>
+<!-- https-subito -->
+<script>
+(function () {
+  try {
+    var h = location.hostname;
+    if (location.protocol === 'http:' && (h === 'altravi.com' || h === 'www.altravi.com')) {
+      location.replace('https://altravi.com' + location.pathname + location.search + location.hash);
+    }
+  } catch (e) {}
+})();
+</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Grazie — Altravì</title>
