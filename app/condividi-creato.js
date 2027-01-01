@@ -133,6 +133,24 @@
     }).catch(function () { btn.textContent = old; window.open(url, '_blank', 'noopener'); });
   }
 
+  function condividiAudio(audio, btn) {
+    var url = audio.currentSrc || audio.src;
+    var fname = audio.getAttribute('data-filename') || 'altravi-canzone.mp3';
+    var old = btn.textContent;
+    btn.textContent = 'Preparo…';
+    fetch(url).then(function (r) { return r.blob(); }).then(function (blob) {
+      btn.textContent = old;
+      var file = null;
+      try { file = new File([blob], fname, { type: 'audio/mpeg' }); } catch (_) {}
+      if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+        return navigator.share({ files: [file], title: 'Canzone creata con Altravì', text: FIRMA }).catch(function () {});
+      }
+      scaricaBlob(blob, fname);
+      copiaTesto(FIRMA).catch(function () {});
+      flash(btn, 'Canzone salvata');
+    }).catch(function () { btn.textContent = old; flash(btn, 'Non riesco a prepararla'); });
+  }
+
   function bottone() {
     var b = document.createElement('button');
     b.type = 'button';
@@ -148,6 +166,7 @@
     if (!azioni || azioni.querySelector('.condividi-altravi')) return;
     var img = msg.querySelector('img.gen-img');
     var video = msg.querySelector('video.gen-video');
+    var audio = msg.querySelector('audio.gen-audio');
     var vecchio = azioni.querySelector('.condividi-video');
     if (vecchio) vecchio.remove();
     var b = bottone();
@@ -159,6 +178,10 @@
       b.addEventListener('click', function () { condividiVideo(video, b); });
       var dv = azioni.querySelector('.scarica-video');
       if (dv && dv.nextSibling) azioni.insertBefore(b, dv.nextSibling); else azioni.appendChild(b);
+    } else if (audio) {
+      b.addEventListener('click', function () { condividiAudio(audio, b); });
+      var da = azioni.querySelector('.scarica-song');
+      if (da && da.nextSibling) azioni.insertBefore(b, da.nextSibling); else azioni.appendChild(b);
     } else {
       if (msg.querySelector('.gen-img-wrap, .gen-video-wrap')) return;
       b.addEventListener('click', function () { condividiTesto(testoRisposta(msg), b); });

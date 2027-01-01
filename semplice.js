@@ -99,6 +99,7 @@
   }, 'riassumi-voce'));
   menu.appendChild(voce('🌍', 'Interprete dal vivo', 'Due persone, due lingue, Altravì traduce a voce', function () { click('btn-tool-interprete'); }, 'interprete-voce'));
   menu.appendChild(voce('📰', 'Le notizie del giorno', 'Altravì ti legge le notizie di oggi a voce', function () { click('btn-tool-notizie'); }, 'notizie-voce'));
+  menu.appendChild(voce('🎵', 'Crea una canzone', 'Testo su misura e stile a scelta (30 s)', function () { click('btn-tool-canzone'); }, 'canzone-voce'));
   menu.appendChild(voce('👀', 'Guarda con me', 'Fotocamera dal vivo, mentre parli', function () { click('btn-tool-live'); }));
   menu.appendChild(voce('🖼️', 'Crea un\'immagine', '', function () { click('btn-tool-image'); }));
   menu.appendChild(voce('✨', 'Ritocca una foto', 'Rendi nitida, ripara vecchie foto o cambia sfondo', function () { click('btn-tool-ritocca'); }, 'ritocca-voce'));
