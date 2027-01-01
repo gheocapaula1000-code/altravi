@@ -257,7 +257,7 @@
         method: 'POST',
         headers: headers,
         keepalive: false,
-        body: JSON.stringify({ text: item.text, enabled: true, answerId: s.id, deviceId: device(), native: s.native, question: s.question.slice(0, 500), voice: voceScelta, lang: (s.spoken && !s.manual) ? requestLang() : '', replyLang: s.replyLang || '', uiLang: requestLang() }),
+        body: JSON.stringify({ text: item.text, enabled: true, answerId: s.id, deviceId: device(), native: s.native, question: s.question.slice(0, 500), voice: voceScelta, lang: (!s.manual && (s.spoken || (window.AltraviaTalk && window.AltraviaTalk.isOpen && window.AltraviaTalk.isOpen()))) ? requestLang() : '', replyLang: s.replyLang || '', uiLang: requestLang() }),
         signal: s.ctrl.signal
       });
     };
@@ -600,7 +600,7 @@
     var n = {
       id: s.id, question: s.question, pending: '', text: text, finalText: text, queue: [], chars: 0,
       playing: false, stopped: false, ctrl: new AbortController(), limited: false,
-      manual: s.manual, active: true, native: s.native, budget: budget, finished: true, corrected: true
+      manual: s.manual, spoken: s.spoken, replyLang: s.replyLang || '', active: true, native: s.native, budget: budget, finished: true, corrected: true
     };
     current = n;
     if (latest === s) latest = n;
