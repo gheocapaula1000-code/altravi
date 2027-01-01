@@ -97,6 +97,7 @@
     if (rs && !rs.classList.contains('active')) rs.click();
     setTimeout(function () { try { input.focus({ preventScroll: true }); } catch (_) {} }, 50);
   }, 'riassumi-voce'));
+  menu.appendChild(voce('🌍', 'Interprete dal vivo', 'Due persone, due lingue, Altravì traduce a voce', function () { click('btn-tool-interprete'); }, 'interprete-voce'));
   menu.appendChild(voce('👀', 'Guarda con me', 'Fotocamera dal vivo, mentre parli', function () { click('btn-tool-live'); }));
   menu.appendChild(voce('🖼️', 'Crea un\'immagine', '', function () { click('btn-tool-image'); }));
   menu.appendChild(voce('✨', 'Ritocca una foto', 'Rendi nitida, ripara vecchie foto o cambia sfondo', function () { click('btn-tool-ritocca'); }, 'ritocca-voce'));
@@ -266,7 +267,7 @@
       new MutationObserver(syncInst).observe(inst, { attributes: true, attributeFilter: ['hidden'] });
       fondo.insertBefore(mi, fondo.firstChild);
     }
-    // 0.1.62: «Studia con me» nel menu laterale, sopra lo Speciale Italia.
+    // 0.1.63: «Studia con me» nel menu laterale, sopra lo Speciale Italia.
     var stOrig = document.querySelector('#tools-general .tool-btn[data-tool="studio"]');
     if (stOrig && fondo) {
       var stb = el('button', 'menu-voce storico-secondario lato-strumento');
@@ -285,7 +286,7 @@
       });
       fondo.parentNode.insertBefore(stb, fondo);
     }
-    // 0.1.62: «Riassumi» nel menu laterale, sotto «Studia con me».
+    // 0.1.63: «Riassumi» nel menu laterale, sotto «Studia con me».
     var rsOrig = document.querySelector('#tools-general .tool-btn[data-tool="riassumi"]');
     if (rsOrig && fondo) {
       var rsb = el('button', 'menu-voce storico-secondario lato-strumento');
@@ -306,7 +307,7 @@
       if (dopoStudio && dopoStudio.nextSibling) dopoStudio.parentNode.insertBefore(rsb, dopoStudio.nextSibling);
       else fondo.parentNode.insertBefore(rsb, fondo);
     }
-    // 0.1.62: «Ritocca una foto» nel menu laterale, sotto «Riassumi».
+    // 0.1.63: «Ritocca una foto» nel menu laterale, sotto «Riassumi».
     var rtOrig = document.getElementById('btn-tool-ritocca');
     if (rtOrig && fondo) {
       var rtb = el('button', 'menu-voce storico-secondario lato-strumento');
@@ -322,6 +323,23 @@
       var dopoRiass = document.getElementById('lato-riassumi');
       if (dopoRiass && dopoRiass.nextSibling) dopoRiass.parentNode.insertBefore(rtb, dopoRiass.nextSibling);
       else fondo.parentNode.insertBefore(rtb, fondo);
+    }
+    // 0.1.63: «Interprete dal vivo» nel menu laterale, sotto «Ritocca una foto».
+    var inOrig = document.getElementById('btn-tool-interprete');
+    if (inOrig && fondo) {
+      var inb = el('button', 'menu-voce storico-secondario lato-strumento');
+      inb.type = 'button';
+      inb.id = 'lato-interprete';
+      var inic = el('span', 'v-ico', '');
+      inic.setAttribute('aria-hidden', 'true');
+      var insvg = inOrig.querySelector('.t-ico');
+      if (insvg) inic.innerHTML = insvg.innerHTML;
+      inb.appendChild(inic);
+      inb.appendChild(el('span', 'menu-testo', 'Interprete dal vivo'));
+      inb.addEventListener('click', function () { chiudiLaterale(); click('btn-tool-interprete'); });
+      var dopoRit = document.getElementById('lato-ritocca');
+      if (dopoRit && dopoRit.nextSibling) dopoRit.parentNode.insertBefore(inb, dopoRit.nextSibling);
+      else fondo.parentNode.insertBefore(inb, fondo);
     }
     // 0.1.48: sezione «Speciale Italia» con tutti gli strumenti, nel menu laterale.
     var sez = el('div', 'lato-sezione');
