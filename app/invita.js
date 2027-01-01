@@ -1,4 +1,4 @@
-/* Altravì — Invita un amico (solo Base, Plus, Max: ricarica 5 € automatica, max 1 al mese). v0.1.72 */
+/* Altravì — Invita un amico (solo Base, Plus, Max: ricarica 5 € automatica, max 1 al mese). v0.1.73 */
 (function () {
   var API = 'https://jpunnzgixcghuydstdlt.supabase.co/functions/v1/altravi-ia';
   var btn = document.getElementById('storico-invita');

@@ -1,4 +1,4 @@
-/* Altravì — «Videochiamata» a schermo intero, mani libere, sfera viva, fotocamera piccola e limite sul piano Gratis. v0.1.70 */
+/* Altravì — «Videochiamata» a schermo intero, mani libere, sfera viva, fotocamera piccola e limite di durata sul server. v0.1.73 */
 (function () {
   'use strict';
 
@@ -378,7 +378,7 @@
     vcSessionId = 'vc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
     maxSeconds = 0;
     try {
-      var rp = await fetch(API + '/plan', { headers: { Authorization: 'Bearer ' + token() } });
+      var rp = await fetch(API + '/plan', { headers: { Authorization: 'Bearer ' + (getToken() || '') } });
       var jp = rp.ok ? await rp.json() : null;
       if (jp && jp.ok && !jp.has_full_features) {
         closeCall();
@@ -388,7 +388,6 @@
         return;
       }
     } catch (_) {}
-    }
   }
 
   async function openCall() {

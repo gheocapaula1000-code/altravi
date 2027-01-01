@@ -1,4 +1,4 @@
-/* Altravì 0.1.72 — Pulsanti rapidi + Prima di uscire + Archivio documenti + Scrivi una lettera (Normattiva) + Diario vocale */
+/* Altravì 0.1.73 — Pulsanti rapidi + Prima di uscire + Archivio documenti + Scrivi una lettera (Normattiva) + Diario vocale */
 (function () {
   var API = 'https://jpunnzgixcghuydstdlt.supabase.co/functions/v1/altravi-ia';
 
@@ -337,7 +337,7 @@
         var text = (document.getElementById('f2-arch-text') || {}).value || '';
         var fileInp = document.getElementById('f2-arch-file');
         var file = fileInp && fileInp.files && fileInp.files[0];
-        var sourceType = link ? 'link' : (file ? (/^image//.test(file.type) ? 'photo' : 'file') : 'note');
+        var sourceType = link ? 'link' : (file ? (/^image\//.test(file.type) ? 'photo' : 'file') : 'note');
         if (file && !text) {
           if (!title) title = file.name;
           if (/text|csv|json/.test(file.type) || /.(txt|csv|md)$/i.test(file.name)) {
