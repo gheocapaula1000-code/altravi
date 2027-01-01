@@ -206,7 +206,7 @@
   opacity: 0.78;
   margin: 0 0 10px;
 }
-/* Crea un video (0.1.53) */
+/* Crea un video (0.1.54) */
 .video-formato {
   border: 0;
   padding: 0;
@@ -300,7 +300,7 @@
   gap: 4px;
 }
 
-/* Rendi viva una foto (0.1.53) */
+/* Rendi viva una foto (0.1.54) */
 .foto-viva-scegli {
   display: inline-flex;
   align-items: center;
@@ -346,3 +346,61 @@
   flex: 0 0 auto;
   margin: 0;
 }
+
+/* La mia memoria (0.1.54) */
+.memoria-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.memoria-switch input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 46px;
+  height: 26px;
+  border-radius: 999px;
+  background: rgba(128, 128, 128, 0.45);
+  position: relative;
+  cursor: pointer;
+  flex: none;
+  transition: background 0.2s;
+}
+.memoria-switch input::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  transition: left 0.2s;
+}
+.memoria-switch input:checked { background: #7c4dff; }
+.memoria-switch input:checked::after { left: 23px; }
+.memoria-lista { margin-top: 6px; }
+.memoria-riga {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+.memoria-testo { flex: 1; }
+.memoria-cancella {
+  background: transparent;
+  border: 1px solid rgba(200, 60, 60, 0.45);
+  color: inherit;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  flex: none;
+}
+.memoria-privacy { font-size: 0.88rem; margin-top: 12px; }
