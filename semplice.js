@@ -98,6 +98,7 @@
     setTimeout(function () { try { input.focus({ preventScroll: true }); } catch (_) {} }, 50);
   }, 'riassumi-voce'));
   menu.appendChild(voce('🌍', 'Interprete dal vivo', 'Due persone, due lingue, Altravì traduce a voce', function () { click('btn-tool-interprete'); }, 'interprete-voce'));
+  menu.appendChild(voce('📰', 'Le notizie del giorno', 'Altravì ti legge le notizie di oggi a voce', function () { click('btn-tool-notizie'); }, 'notizie-voce'));
   menu.appendChild(voce('👀', 'Guarda con me', 'Fotocamera dal vivo, mentre parli', function () { click('btn-tool-live'); }));
   menu.appendChild(voce('🖼️', 'Crea un\'immagine', '', function () { click('btn-tool-image'); }));
   menu.appendChild(voce('✨', 'Ritocca una foto', 'Rendi nitida, ripara vecchie foto o cambia sfondo', function () { click('btn-tool-ritocca'); }, 'ritocca-voce'));
@@ -267,7 +268,7 @@
       new MutationObserver(syncInst).observe(inst, { attributes: true, attributeFilter: ['hidden'] });
       fondo.insertBefore(mi, fondo.firstChild);
     }
-    // 0.1.65: «Studia con me» nel menu laterale, sopra lo Speciale Italia.
+    // 0.1.66: «Studia con me» nel menu laterale, sopra lo Speciale Italia.
     var stOrig = document.querySelector('#tools-general .tool-btn[data-tool="studio"]');
     if (stOrig && fondo) {
       var stb = el('button', 'menu-voce storico-secondario lato-strumento');
@@ -286,7 +287,7 @@
       });
       fondo.parentNode.insertBefore(stb, fondo);
     }
-    // 0.1.65: «Riassumi» nel menu laterale, sotto «Studia con me».
+    // 0.1.66: «Riassumi» nel menu laterale, sotto «Studia con me».
     var rsOrig = document.querySelector('#tools-general .tool-btn[data-tool="riassumi"]');
     if (rsOrig && fondo) {
       var rsb = el('button', 'menu-voce storico-secondario lato-strumento');
@@ -307,7 +308,7 @@
       if (dopoStudio && dopoStudio.nextSibling) dopoStudio.parentNode.insertBefore(rsb, dopoStudio.nextSibling);
       else fondo.parentNode.insertBefore(rsb, fondo);
     }
-    // 0.1.65: «Ritocca una foto» nel menu laterale, sotto «Riassumi».
+    // 0.1.66: «Ritocca una foto» nel menu laterale, sotto «Riassumi».
     var rtOrig = document.getElementById('btn-tool-ritocca');
     if (rtOrig && fondo) {
       var rtb = el('button', 'menu-voce storico-secondario lato-strumento');
@@ -324,7 +325,7 @@
       if (dopoRiass && dopoRiass.nextSibling) dopoRiass.parentNode.insertBefore(rtb, dopoRiass.nextSibling);
       else fondo.parentNode.insertBefore(rtb, fondo);
     }
-    // 0.1.65: «Interprete dal vivo» nel menu laterale, sotto «Ritocca una foto».
+    // 0.1.66: «Interprete dal vivo» nel menu laterale, sotto «Ritocca una foto».
     var inOrig = document.getElementById('btn-tool-interprete');
     if (inOrig && fondo) {
       var inb = el('button', 'menu-voce storico-secondario lato-strumento');
@@ -340,6 +341,23 @@
       var dopoRit = document.getElementById('lato-ritocca');
       if (dopoRit && dopoRit.nextSibling) dopoRit.parentNode.insertBefore(inb, dopoRit.nextSibling);
       else fondo.parentNode.insertBefore(inb, fondo);
+    }
+    // 0.1.66: «Le notizie del giorno» nel menu laterale, sotto «Interprete dal vivo».
+    var ntOrig = document.getElementById('btn-tool-notizie');
+    if (ntOrig && fondo) {
+      var ntb = el('button', 'menu-voce storico-secondario lato-strumento');
+      ntb.type = 'button';
+      ntb.id = 'lato-notizie';
+      var ntic = el('span', 'v-ico', '');
+      ntic.setAttribute('aria-hidden', 'true');
+      var ntsvg = ntOrig.querySelector('.t-ico');
+      if (ntsvg) ntic.innerHTML = ntsvg.innerHTML;
+      ntb.appendChild(ntic);
+      ntb.appendChild(el('span', 'menu-testo', 'Le notizie del giorno'));
+      ntb.addEventListener('click', function () { chiudiLaterale(); click('btn-tool-notizie'); });
+      var dopoInt = document.getElementById('lato-interprete');
+      if (dopoInt && dopoInt.nextSibling) dopoInt.parentNode.insertBefore(ntb, dopoInt.nextSibling);
+      else fondo.parentNode.insertBefore(ntb, fondo);
     }
     // 0.1.48: sezione «Speciale Italia» con tutti gli strumenti, nel menu laterale.
     var sez = el('div', 'lato-sezione');

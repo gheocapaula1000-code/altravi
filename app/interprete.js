@@ -1,4 +1,4 @@
-/* Altravì — Interprete dal vivo (due persone, due lingue, a turno e a voce). v0.1.65 */
+/* Altravì — Interprete dal vivo (due persone, due lingue, a turno e a voce). v0.1.66 */
 (function () {
   var API = 'https://jpunnzgixcghuydstdlt.supabase.co/functions/v1/altravi-ia';
   var LANGS = [
