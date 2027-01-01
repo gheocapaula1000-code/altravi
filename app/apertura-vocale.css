@@ -1,0 +1,70 @@
+/* Altravì — apertura con la voce */
+html body dialog.av-gate {
+  position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; height: 100dvh;
+  max-height: none; margin: 0; padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
+  border: 0; border-radius: 0; background: #151025; color: #fff; box-sizing: border-box; overflow: auto;
+}
+html body dialog.av-gate[open] { display: flex; }
+.av-gate-inner { width: 100%; max-width: 440px; margin: auto; text-align: center; }
+.av-gate-logo { display: block; width: 112px; height: 112px; object-fit: contain; margin: 0 auto 20px; border-radius: 50%; }
+html body .av-gate h1 { color: #fff; font: 600 32px/1.2 Georgia, serif; margin: 0 0 18px; }
+html body .av-gate p { color: #f5edff; font-size: 20px; line-height: 1.45; margin: 0 0 30px; }
+html body .av-gate .av-tap {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  width: 100%; min-height: 154px; padding: 24px 16px; border: 2px solid #e9d5ff; border-radius: 30px;
+  background: linear-gradient(135deg, #74358d, #983d86); color: #fff; font: inherit; font-size: 28px;
+  font-weight: 750; line-height: 1.2; cursor: pointer; box-shadow: 0 12px 36px rgba(0,0,0,.3);
+}
+html body dialog.av-guide {
+  box-sizing: border-box; width: calc(100% - 20px); max-width: 560px; max-height: 92dvh;
+  margin: auto; padding: 0; border: 1px solid var(--border, #efdfd3); border-radius: 24px;
+  background: var(--surface, #fffdf9); color: var(--ink, #30203c); overflow: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,.35);
+}
+.av-guide::backdrop { background: rgba(10,6,20,.7); }
+.av-guide-inner { padding: 20px 18px calc(20px + env(safe-area-inset-bottom)); font-size: 19px; line-height: 1.45; }
+.av-guide-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+html body .av-guide h2 { margin: 0; color: var(--ink, #30203c); font: 600 28px/1.2 Georgia, serif; }
+html body .av-guide .av-close {
+  flex: 0 0 46px; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--border,#d8c8df);
+  background: transparent; color: var(--ink,#30203c); font-size: 22px; cursor: pointer;
+}
+.av-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+html body .av-guide .av-tabs button {
+  min-height: 52px; padding: 10px; border: 2px solid var(--border,#d8c8df); border-radius: 14px;
+  background: transparent; color: var(--ink,#30203c); font: inherit; font-size: 20px; font-weight: 700; cursor: pointer;
+}
+html body .av-guide .av-tabs button[aria-selected="true"] { background: #74358d; color: #fff; border-color: #a567bf; }
+html body .av-guide p, html body .av-guide li { color: var(--ink,#30203c); font-size: 19px; line-height: 1.45; }
+html body .av-guide p { margin: 0 0 14px; }
+.av-linkbox { padding: 14px; border: 1px solid var(--border,#d8c8df); border-radius: 16px; background: var(--soft,#f5edff); margin-bottom: 18px; }
+html body .av-guide #av-address { font-size: 18px; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; text-align: center; }
+html body .av-guide #av-copy-status { margin: 8px 0 0; font-size: 17px; text-align: center; }
+html body .av-guide #av-copy-status:empty { display: none; }
+html body .av-guide .av-primary, html body .av-guide .av-outline, html body .av-guide .av-try {
+  box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 100%;
+  min-height: 54px; padding: 12px 14px; border-radius: 14px; font: inherit; font-size: 20px; font-weight: 700;
+  text-align: center; text-decoration: none; cursor: pointer;
+}
+html body .av-guide .av-primary { background: #74358d; color: #fff; border: 0; }
+html body .av-guide .av-outline { color: var(--ink,#30203c); border: 2px solid var(--border,#d8c8df); margin-top: 16px; }
+html body .av-guide .av-try { color: #fff; background: #74358d; margin-top: 22px; }
+.av-guide .av-steps { margin: 0; padding-left: 28px; }
+.av-guide .av-steps li { padding-left: 5px; margin-bottom: 14px; }
+html body .av-guide .av-fallback, html body .av-guide .av-phrase { padding: 14px; border-radius: 14px; background: var(--soft,#f5edff); }
+html body .av-secondary {
+  display: block; width: 100%; min-height: 50px; margin: 14px auto 0; padding: 10px;
+  border: 0; background: transparent; color: var(--ink,#30203c); font: inherit; font-size: 19px;
+  text-decoration: underline; text-underline-offset: 4px; cursor: pointer;
+}
+html body .av-gate .av-secondary { color: #fff; margin-top: 24px; }
+html body #dlg-mine .av-card {
+  box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: 100%; margin: 16px 0; padding: 16px; border: 1px solid var(--border,#d8c8df); border-radius: 16px;
+  background: var(--soft,#f5edff); color: var(--ink,#30203c); font: inherit; font-size: 20px; line-height: 1.35;
+  text-align: left; cursor: pointer;
+}
+html body #dlg-mine .av-card small { display: block; margin-top: 4px; font-size: 17px; color: var(--muted,#68536f); }
+.av-copy-area { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; font-size: 16px; }
+html body .av-gate [hidden], html body .av-guide [hidden] { display: none !important; }
+.av-gate button:focus-visible, .av-guide :focus-visible, .av-card:focus-visible { outline: 3px solid #c084fc; outline-offset: 3px; }

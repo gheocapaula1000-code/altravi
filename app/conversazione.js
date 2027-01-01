@@ -133,6 +133,13 @@
   var heardSomething = false;
   var speechStarted = false;
   var deadTimer = null;
+  var automaticStart = false;
+  var automaticFailure = null;
+  function failAutomatic(err) {
+    automaticStart = false;
+    if (automaticFailure) automaticFailure(err);
+    closeView();
+  }
 
   var MSG_TASTIERA = 'Qui non riesco a sentirti con «Parla con Altravì». Tocca «Torna a scrivere», poi tocca il campo dove scrivi e usa il microfono della tastiera per dettare: ti rispondo lo stesso a voce.';
   var MSG_NEGATO = 'Il microfono non è permesso. In Safari tocca «aA» accanto all\'indirizzo, poi Impostazioni sito web, Microfono, e scegli Consenti. Oppure detta con il microfono della tastiera.';
@@ -791,6 +798,7 @@
   }
   function micFailed(err) {
     if (!open) return;
+    if (automaticStart && automaticFailure) { failAutomatic(err); return; }
     var name = err && err.name;
     if (name === 'NotAllowedError' || name === 'SecurityError' || name === 'PermissionDeniedError') {
       micDenied = true;
@@ -844,6 +852,8 @@
     micPending = asked;
     openMic().then(function (s) {
       if (!open) { closeMic(); return; }
+      if (automaticStart && !s && automaticFailure) { failAutomatic(null); return; }
+      automaticStart = false;
       if (s) micReady = true;
       beginAfterMic();
     }, micFailed);
@@ -851,6 +861,7 @@
   function closeView() {
     if (!open) return;
     open = false;
+    automaticStart = false;
     stopOrb();
     turn++;
     stopRecognition();
@@ -918,6 +929,12 @@
 
   window.AltraviaTalk = {
     open: openView,
+    openAutomatically: function () {
+      if (open) return;
+      automaticStart = true;
+      openView();
+    },
+    onAutomaticFailure: function (fn) { automaticFailure = fn; },
     close: closeView,
     isOpen: function () { return open; },
     phase: function () { return phase; },

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, follow">
+<title>Parla con Altravì</title>
+<link rel="canonical" href="https://altravi.com/">
+<script>
+(function () {
+  var u = new URL('/?voce=1', location.origin);
+  new URLSearchParams(location.search).forEach(function (v, k) { if (k !== 'voce') u.searchParams.set(k, v); });
+  var origin = location.protocol === 'http:' && (location.hostname === 'altravi.com' || location.hostname === 'www.altravi.com') ? 'https://altravi.com' : location.origin;
+  location.replace(origin + u.pathname + u.search + location.hash);
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0;url=https://altravi.com/?voce=1"></noscript>
+</head>
+<body><p><a href="/?voce=1">Parla con Altravì</a></p></body>
+</html>

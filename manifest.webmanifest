@@ -35,5 +35,25 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Parla con Altravì",
+      "short_name": "Parla",
+      "description": "Apri Altravì e inizia subito a parlare",
+      "url": "/?voce=1",
+      "icons": [
+        {
+          "src": "/app/icons/parla-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        },
+        {
+          "src": "/app/icons/parla-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

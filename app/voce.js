@@ -8,6 +8,7 @@
   var ctx = null;
   var htmlAudio = null;
   var current = null;
+  var mediaUnlock = null;
   // Solo nella memoria di questa pagina: riascoltare non consuma altro credito.
   var replay = new Map();
   var latest = null;
@@ -64,7 +65,7 @@
       htmlAudio.muted = false;
       htmlAudio.volume = 1;
       htmlAudio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAABAAEA';
-      var q = htmlAudio.play(); if (q && q.catch) q.catch(function () {});
+      var q = htmlAudio.play(); mediaUnlock = q; if (q && q.catch) q.catch(function () {});
     } catch (_) {}
   }
 
@@ -568,6 +569,18 @@
     stop: stop,
     prepareSpeech: function () { if (wantsVoice(true)) unlock(false); },
     unlockKeepSession: function () { unlock(true); },
+    checkAutomaticAudio: function () {
+      mediaUnlock = null;
+      unlock(true);
+      if (useHtmlAudio()) {
+        if (!htmlAudio) return Promise.resolve(false);
+        return Promise.resolve(mediaUnlock).then(function () { return true; }, function () { return false; });
+      }
+      if (!ctx) return Promise.resolve(false);
+      var c = ctx;
+      if (c.state === 'running') return Promise.resolve(true);
+      return Promise.resolve(c.resume()).then(function () { return c.state === 'running'; }, function () { return false; });
+    },
     fail: function (s) { s = resolve(s); if (s) { s.finished = true; if (current === s) stop(); } },
     reset: function () { stop(); latest = null; replay.clear(); say(''); clearButtons(); },
     isEnabled: function () { return enabled; },

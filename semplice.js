@@ -89,6 +89,11 @@
   menu.appendChild(voce('📷', 'Inquadra e chiedi', 'Usa la fotocamera', function () { click('btn-camera-bar'); }));
   menu.appendChild(voce('👀', 'Guarda con me', 'Fotocamera dal vivo, mentre parli', function () { click('btn-tool-live'); }));
   menu.appendChild(voce('🖼️', 'Crea un\'immagine', '', function () { click('btn-tool-image'); }));
+  var avMenu = voce('🎙️', 'Apri Altravì con la voce', 'Chiama Altravì con Siri o Google', function () {
+    if (window.AltraviaAperturaVocale) window.AltraviaAperturaVocale.showGuide();
+  });
+  avMenu.id = 'btn-apertura-vocale';
+  menu.appendChild(avMenu);
   menu.appendChild(el('div', 'piu-sep'));
 
   var italia = voce('🇮🇹', 'Speciale Italia', 'Lettere, bollette, tasse, reclami e altro', function () {}, 'italia-apri');
