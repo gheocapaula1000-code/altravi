@@ -260,7 +260,7 @@
       new MutationObserver(syncInst).observe(inst, { attributes: true, attributeFilter: ['hidden'] });
       fondo.insertBefore(mi, fondo.firstChild);
     }
-    // 0.1.58: «Studia con me» nel menu laterale, sopra lo Speciale Italia.
+    // 0.1.59: «Studia con me» nel menu laterale, sopra lo Speciale Italia.
     var stOrig = document.querySelector('#tools-general .tool-btn[data-tool="studio"]');
     if (stOrig && fondo) {
       var stb = el('button', 'menu-voce storico-secondario lato-strumento');

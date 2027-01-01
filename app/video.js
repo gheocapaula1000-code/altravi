@@ -1,4 +1,4 @@
-/* Altravì — Crea un video (video brevi di 6 secondi). v0.1.58 */
+/* Altravì — Crea un video (video brevi di 6 secondi). v0.1.59 */
 (function () {
   var API = 'https://jpunnzgixcghuydstdlt.supabase.co/functions/v1/altravi-ia';
   var POLL_MS = 5000;

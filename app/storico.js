@@ -132,7 +132,11 @@
         return a.order - b.order;
       });
       var first = c.messages.filter(function (m) { return m.role === 'user'; })[0] || c.messages[0];
-      c.title = first.content.replace(/\s+/g, ' ').trim() || 'Conversazione';
+      var grezzo = String(first.content || '');
+      // 0.1.59: negli strumenti guidati il testo salvato inizia con le istruzioni interne: mostra solo la domanda della persona.
+      var taglio = grezzo.indexOf('Richiesta della persona:\n');
+      if (/^MODALIT\u00c0 (GUIDATA|STUDIO)/.test(grezzo) && taglio >= 0) grezzo = grezzo.slice(taglio + 'Richiesta della persona:\n'.length);
+      c.title = grezzo.replace(/\s+/g, ' ').trim() || 'Conversazione';
     });
     out.sort(function (a, b) { return new Date(b.updated) - new Date(a.updated); });
     return out;
