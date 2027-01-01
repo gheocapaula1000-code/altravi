@@ -1,4 +1,12 @@
 /* Altravì — colonna delle conversazioni e personaggio. */
+  // 0.1.60: negli strumenti guidati il testo salvato inizia con le istruzioni interne: mostra solo la domanda della persona.
+  function senzaIstruzioni(role, content) {
+    var t = String(content || '');
+    if (role !== 'user') return t;
+    var taglio = t.indexOf('Richiesta della persona:\n');
+    if (/^MODALIT\u00c0 (GUIDATA|STUDIO)/.test(t) && taglio >= 0) return t.slice(taglio + 'Richiesta della persona:\n'.length);
+    return t;
+  }
 (function () {
   'use strict';
   var A = window.AltraviaConversazioni;
@@ -119,7 +127,7 @@
       var id = String(m.conversation_id);
       if (!map.has(id)) map.set(id, { id: id, messages: [], updated: '' });
       var c = map.get(id);
-      c.messages.push({ id: m.id, role: m.role, content: String(m.content || ''), confidence: m.confidence, sources: Array.isArray(m.sources) ? m.sources : [], created_at: m.created_at, order: i });
+      c.messages.push({ id: m.id, role: m.role, content: senzaIstruzioni(m.role, m.content), confidence: m.confidence, sources: Array.isArray(m.sources) ? m.sources : [], created_at: m.created_at, order: i });
       if (!c.updated || new Date(m.created_at) >= new Date(c.updated)) c.updated = m.created_at;
     });
     var out = Array.from(map.values());
@@ -133,9 +141,6 @@
       });
       var first = c.messages.filter(function (m) { return m.role === 'user'; })[0] || c.messages[0];
       var grezzo = String(first.content || '');
-      // 0.1.59: negli strumenti guidati il testo salvato inizia con le istruzioni interne: mostra solo la domanda della persona.
-      var taglio = grezzo.indexOf('Richiesta della persona:\n');
-      if (/^MODALIT\u00c0 (GUIDATA|STUDIO)/.test(grezzo) && taglio >= 0) grezzo = grezzo.slice(taglio + 'Richiesta della persona:\n'.length);
       c.title = grezzo.replace(/\s+/g, ' ').trim() || 'Conversazione';
     });
     out.sort(function (a, b) { return new Date(b.updated) - new Date(a.updated); });
