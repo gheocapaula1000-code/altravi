@@ -1,5 +1,5 @@
 /* Altravì — colonna delle conversazioni e personaggio. */
-  // 0.1.64: negli strumenti guidati il testo salvato inizia con le istruzioni interne: mostra solo la domanda della persona.
+  // 0.1.65: negli strumenti guidati il testo salvato inizia con le istruzioni interne: mostra solo la domanda della persona.
   function senzaIstruzioni(role, content) {
     var t = String(content || '');
     if (role !== 'user') return t;

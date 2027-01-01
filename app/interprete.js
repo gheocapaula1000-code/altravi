@@ -1,4 +1,4 @@
-/* Altravì — Interprete dal vivo (due persone, due lingue, a turno e a voce). v0.1.64 */
+/* Altravì — Interprete dal vivo (due persone, due lingue, a turno e a voce). v0.1.65 */
 (function () {
   var API = 'https://jpunnzgixcghuydstdlt.supabase.co/functions/v1/altravi-ia';
   var LANGS = [
@@ -234,9 +234,12 @@
     addCard(side, from, to, spokenText, translated, audioB64);
     if (audioB64) {
       setStatus('Sto leggendo la traduzione…');
-      await playBase64Mp3(audioB64);
+      playBase64Mp3(audioB64).then(function () {
+        if (statusEl && statusEl.textContent === 'Sto leggendo la traduzione…') setStatus('');
+      });
+    } else {
+      setStatus('');
     }
-    setStatus('');
   }
 
   async function handleSpeak(side) {
