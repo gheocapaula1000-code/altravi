@@ -5,6 +5,10 @@
   var MAX = 1200;
   var enabled = true;
   var native = false;
+  // 0.1.51: scelta della voce, «livia» (predefinita) oppure «andrea». Al servizio si manda solo il nome.
+  var VOCI = ['livia', 'andrea'];
+  var voceScelta = 'livia';
+  try { var vs = localStorage.getItem('altravia_voce_scelta'); if (VOCI.indexOf(vs) >= 0) voceScelta = vs; } catch (_) {}
   var ctx = null;
   var htmlAudio = null;
   var current = null;
@@ -147,7 +151,7 @@
 
   function fetchItem(s, item) {
     if (item.promise) return item.promise;
-    var cacheKey = JSON.stringify([item.text, !!s.native, s.question]);
+    var cacheKey = JSON.stringify([item.text, !!s.native, s.question, voceScelta]);
     if (replay.has(cacheKey)) {
       item.promise = Promise.resolve().then(function () {
         var buf = decode(replay.get(cacheKey));
@@ -170,7 +174,7 @@
         method: 'POST',
         headers: headers,
         keepalive: false,
-        body: JSON.stringify({ text: item.text, enabled: true, answerId: s.id, deviceId: device(), native: s.native, question: s.question.slice(0, 500) }),
+        body: JSON.stringify({ text: item.text, enabled: true, answerId: s.id, deviceId: device(), native: s.native, question: s.question.slice(0, 500), voice: voceScelta }),
         signal: s.ctrl.signal
       });
     };
@@ -567,6 +571,144 @@
     try { localStorage.setItem('altravia_voice_native', native ? '1' : '0'); } catch (_) {}
     if (current) current.native = native;
   });
+  // 0.1.51: «Voce» nel menu laterale, con Livia e Andrea e un piccolo ascolto di prova.
+  var esempioAudio = null;
+  var esempioBottone = null;
+  function fermaEsempio() {
+    if (esempioAudio) { try { esempioAudio.pause(); } catch (_) {} esempioAudio = null; }
+    if (esempioBottone) { esempioBottone.textContent = '▶ Ascolta'; esempioBottone.setAttribute('aria-pressed', 'false'); esempioBottone = null; }
+  }
+  function costruisciSceltaVoce() {
+    if (document.getElementById('lato-voce')) return true;
+    var guide = document.getElementById('lato-guide');
+    if (!guide || !guide.parentNode) return false;
+    var sez = document.createElement('div');
+    sez.className = 'lato-sezione';
+    sez.id = 'lato-voce';
+    sez.setAttribute('role', 'radiogroup');
+    sez.setAttribute('aria-labelledby', 'lato-voce-titolo');
+    var tit = document.createElement('div');
+    tit.className = 'lato-titolo';
+    tit.id = 'lato-voce-titolo';
+    var ic = document.createElement('span'); ic.className = 'v-ico'; ic.textContent = '🗣️'; ic.setAttribute('aria-hidden', 'true');
+    tit.appendChild(ic);
+    var tt = document.createElement('span'); tt.textContent = 'Voce';
+    tit.appendChild(tt);
+    sez.appendChild(tit);
+    var sp = document.createElement('p');
+    sp.className = 'lato-spiega';
+    sp.textContent = 'Scegli la voce con cui Altravì ti risponde.';
+    sez.appendChild(sp);
+    var stato = document.createElement('p');
+    stato.className = 'lato-voce-stato';
+    stato.id = 'lato-voce-stato';
+    stato.setAttribute('role', 'status');
+    stato.hidden = true;
+    var righe = {};
+    function aggiorna() {
+      VOCI.forEach(function (v) {
+        var r = righe[v];
+        var scelta = v === voceScelta;
+        r.box.classList.toggle('scelta', scelta);
+        r.radio.setAttribute('aria-checked', scelta ? 'true' : 'false');
+        r.radio.tabIndex = scelta ? 0 : -1;
+        r.segno.textContent = scelta ? '●' : '○';
+      });
+    }
+    function scegli(v) {
+      if (VOCI.indexOf(v) < 0 || v === voceScelta) return;
+      voceScelta = v;
+      try { localStorage.setItem('altravia_voce_scelta', v); } catch (_) {}
+      aggiorna();
+    }
+    function ascolta(v, b) {
+      if (esempioBottone === b) { fermaEsempio(); return; }
+      fermaEsempio();
+      try { stop(); } catch (_) {}
+      var a = new Audio('/app/voci/esempio-' + v + '.mp3?v=0.1.51');
+      esempioAudio = a; esempioBottone = b;
+      b.textContent = '■ Ferma'; b.setAttribute('aria-pressed', 'true');
+      stato.hidden = true;
+      a.addEventListener('ended', fermaEsempio);
+      var p = a.play();
+      if (p && p.catch) p.catch(function () {
+        fermaEsempio();
+        stato.textContent = 'Non riesco a far sentire l\'esempio adesso. Riprova tra poco.';
+        stato.hidden = false;
+      });
+    }
+    [['livia', 'Livia', 'femminile'], ['andrea', 'Andrea', 'maschile']].forEach(function (x) {
+      var v = x[0];
+      var box = document.createElement('div');
+      box.className = 'lato-voce-riga';
+      var radio = document.createElement('button');
+      radio.type = 'button';
+      radio.className = 'lato-voce-scelta';
+      radio.id = 'lato-voce-' + v;
+      radio.setAttribute('role', 'radio');
+      var segno = document.createElement('span');
+      segno.className = 'lato-voce-segno';
+      segno.setAttribute('aria-hidden', 'true');
+      radio.appendChild(segno);
+      var nome = document.createElement('span');
+      nome.className = 'lato-voce-nome';
+      nome.textContent = x[1] + ' — ' + x[2];
+      radio.appendChild(nome);
+      var desc = document.createElement('span');
+      desc.className = 'lato-voce-desc';
+      desc.textContent = '';
+      desc.hidden = true;
+      radio.appendChild(desc);
+      radio.setAttribute('aria-label', x[1] + ', ' + x[2].toLowerCase());
+      radio.addEventListener('click', function () { scegli(v); });
+      radio.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          var altro = v === 'livia' ? 'andrea' : 'livia';
+          scegli(altro);
+          righe[altro].radio.focus();
+        }
+      });
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'lato-voce-ascolta';
+      b.id = 'lato-voce-ascolta-' + v;
+      b.textContent = '▶ Ascolta';
+      b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-label', 'Ascolta la voce ' + x[1]);
+      b.addEventListener('click', function () { ascolta(v, b); });
+      box.appendChild(radio);
+      box.appendChild(b);
+      sez.appendChild(box);
+      righe[v] = { box: box, radio: radio, segno: segno };
+    });
+    sez.appendChild(stato);
+    // 0.1.51: «Condividi Altravì» nel menu laterale, apre la pagina per tutti /condividi/.
+    var cond = document.createElement('a');
+    cond.className = 'menu-voce storico-secondario lato-link lato-condividi';
+    cond.id = 'lato-condividi';
+    cond.href = '/condividi/';
+    var cic = document.createElement('span');
+    cic.className = 'v-ico';
+    cic.textContent = '📤';
+    cic.setAttribute('aria-hidden', 'true');
+    cond.appendChild(cic);
+    var ct = document.createElement('span');
+    ct.className = 'menu-testo';
+    ct.textContent = 'Condividi Altravì';
+    cond.appendChild(ct);
+    sez.appendChild(cond);
+    guide.parentNode.insertBefore(sez, guide);
+    aggiorna();
+    return true;
+  }
+  if (!costruisciSceltaVoce()) {
+    var attesa = new MutationObserver(function () { if (costruisciSceltaVoce()) attesa.disconnect(); });
+    attesa.observe(document.documentElement, { childList: true, subtree: true });
+    document.addEventListener('DOMContentLoaded', function () { if (costruisciSceltaVoce()) attesa.disconnect(); });
+  }
+  window.addEventListener('pagehide', fermaEsempio);
+
   window.addEventListener('pagehide', stop);
   update();
 
@@ -623,7 +765,8 @@
         }
       } catch (_) {}
     },
-    split: take
+    split: take,
+    getVoiceChoice: function () { return voceScelta; }
   };
   window.AltraviaVoice = api;
 })();

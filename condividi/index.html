@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="it">
+<head>
+<script>
+(function () {
+  try {
+    var h = location.hostname;
+    if (location.protocol === 'http:' && (h === 'altravi.com' || h === 'www.altravi.com')) {
+      location.replace('https://altravi.com' + location.pathname + location.search + location.hash);
+    }
+  } catch (e) {}
+})();
+</script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<title>Condividi Altravì — la nuova intelligenza artificiale del 2027</title>
+<meta name="description" content="Fai conoscere Altravì: con un tocco mandi su WhatsApp il video, il messaggio e il link. Altravì è la nuova intelligenza artificiale del 2027: le parli a voce come a una persona e ti risponde subito." />
+<link rel="canonical" href="https://altravi.com/condividi/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Altravì" />
+<meta property="og:locale" content="it_IT" />
+<meta property="og:url" content="https://altravi.com/condividi/" />
+<meta property="og:title" content="Condividi Altravì — la nuova intelligenza artificiale del 2027" />
+<meta property="og:description" content="Guarda il video e passa Altravì a chi vuoi. Le parli a voce come a una persona e ti risponde subito: scrivere, studiare, lavorare, fare ricerche, avere idee." />
+<meta property="og:image" content="https://altravi.com/home/og-altravi-ai.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Altravì — Tutto quello che fanno le altre intelligenze artificiali." />
+<meta property="og:video" content="https://altravi.com/condividi/altravi.mp4" />
+<meta property="og:video:type" content="video/mp4" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Condividi Altravì — la nuova intelligenza artificiale del 2027" />
+<meta name="twitter:description" content="Guarda il video e passa Altravì a chi vuoi. Le parli a voce come a una persona e ti risponde subito." />
+<meta name="twitter:image" content="https://altravi.com/home/og-altravi-ai.png" />
+<meta name="theme-color" content="#0c0a24" />
+<link rel="icon" href="/app/icons/favicon.ico" sizes="any" />
+<link rel="apple-touch-icon" href="/app/icons/AltraV_AI_icona-180.png" sizes="180x180" />
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { min-height: 100vh; background: radial-gradient(120% 80% at 50% 0%, #1d1650 0%, #0c0a24 60%, #08071a 100%); color: #ede9fe; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: max(18px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom)); }
+  main { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 800; letter-spacing: .2px; text-decoration: none; color: #fff; }
+  .brand img { width: 40px; height: 40px; border-radius: 50%; }
+  h1 { font-size: 22px; line-height: 1.25; margin: 4px 0 0; }
+  p.sotto { margin: 0; color: #c4c0e0; font-size: 16px; line-height: 1.4; }
+  video { width: min(62vw, 250px); aspect-ratio: 9 / 16; border-radius: 18px; background: #000; box-shadow: 0 10px 40px rgba(124, 58, 237, .35); }
+  button.grande { width: 100%; min-height: 64px; border: 0; border-radius: 18px; background: #25d366; color: #062b14; font: inherit; font-size: 21px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 8px 24px rgba(37, 211, 102, .35); }
+  button.grande:active { transform: scale(.98); }
+  button.grande[disabled] { opacity: .7; }
+  .msg { margin: 0; width: 100%; text-align: left; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 12px 14px; font-size: 15px; line-height: 1.45; white-space: pre-line; color: #e9e6ff; }
+  .msg b { display: block; font-size: 13px; color: #c4b5fd; margin-bottom: 4px; font-weight: 700; }
+  .ripiego { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+  .ripiego[hidden] { display: none; }
+  a.scarica, a.apri { display: flex; align-items: center; justify-content: center; min-height: 50px; border-radius: 14px; text-decoration: none; font-weight: 700; font-size: 17px; }
+  a.scarica { background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.2); }
+  a.apri { background: #7c3aed; color: #fff; }
+  .stato { margin: 0; min-height: 20px; font-size: 14px; color: #c4b5fd; }
+  footer { font-size: 13px; color: #9d98c4; }
+  footer a { color: #c4b5fd; }
+</style>
+</head>
+<body>
+<main>
+  <a class="brand" href="https://altravi.com/"><img src="/app/icons/avatar-sfera-96.webp" alt="" aria-hidden="true" /><span>Altravì</span></a>
+  <h1>Fai conoscere Altravì</h1>
+  <p class="sotto">Con un solo tocco mandi su WhatsApp il video, il messaggio e il link.</p>
+  <video id="video" src="/condividi/altravi.mp4" controls playsinline preload="metadata" poster="/condividi/anteprima.jpg"></video>
+  <button type="button" class="grande" id="btn-condividi">Condividi su WhatsApp</button>
+  <p class="stato" id="stato" role="status"></p>
+  <div class="ripiego" id="ripiego" hidden>
+    <a class="scarica" id="scarica" href="/condividi/altravi.mp4" download="altravi.mp4">Scarica il video</a>
+    <p class="sotto">Poi allegalo nella chat di WhatsApp insieme al messaggio.</p>
+  </div>
+  <p class="msg"><b>Il messaggio che viene mandato</b><span id="testo"></span></p>
+  <a class="apri" href="https://altravi.com/" style="width:100%">Prova Altravì gratis</a>
+  <footer>Puoi passare questa pagina a chi vuoi: <a href="https://altravi.com/condividi/">altravi.com/condividi/</a></footer>
+</main>
+<script>
+(function () {
+  'use strict';
+  var TESTO = 'Hai già provato Altravì? 🚀 È la nuova intelligenza artificiale del 2027, tra le più aggiornate e potenti di oggi. Le parli a voce come a una persona e ti risponde subito: scrivere, studiare, lavorare, fare ricerche, avere idee. Provala gratis 👉 https://altravi.com\nPassalo a chi vuoi 👉 https://altravi.com/condividi/';
+  var VIDEO = '/condividi/altravi.mp4';
+  document.getElementById('testo').textContent = TESTO;
+  var btn = document.getElementById('btn-condividi');
+  var stato = document.getElementById('stato');
+  var ripiego = document.getElementById('ripiego');
+  var file = null;
+  var filePronto = null;
+
+  function preparaFile() {
+    if (filePronto) return filePronto;
+    filePronto = fetch(VIDEO).then(function (r) {
+      if (!r.ok) throw new Error('video');
+      return r.blob();
+    }).then(function (b) {
+      file = new File([b], 'altravi.mp4', { type: 'video/mp4' });
+      return file;
+    }).catch(function () { filePronto = null; return null; });
+    return filePronto;
+  }
+  preparaFile();
+
+  function puoCondividereFile() {
+    try {
+      if (!file || !navigator.share || !navigator.canShare) return false;
+      return navigator.canShare({ files: [file] });
+    } catch (_) { return false; }
+  }
+
+  function apriWhatsApp() {
+    ripiego.hidden = false;
+    stato.textContent = 'Si apre WhatsApp con il messaggio. Se vuoi mandare anche il video, scaricalo e allegalo.';
+    var u = 'https://wa.me/?text=' + encodeURIComponent(TESTO);
+    var w = window.open(u, '_blank', 'noopener');
+    if (!w) location.href = u;
+  }
+
+  btn.addEventListener('click', function () {
+    stato.textContent = '';
+    if (!file) {
+      // Il video si sta ancora caricando: aspettiamo un attimo, restando dentro il tocco solo se arriva subito.
+      btn.disabled = true;
+      stato.textContent = 'Preparo il video…';
+      preparaFile().then(function () {
+        btn.disabled = false;
+        if (puoCondividereFile()) stato.textContent = 'Il video è pronto: tocca di nuovo «Condividi su WhatsApp».';
+        else apriWhatsApp();
+      });
+      return;
+    }
+    if (puoCondividereFile()) {
+      var p = navigator.share({ files: [file], text: TESTO });
+      if (p && p.then) p.then(function () { stato.textContent = 'Grazie per aver condiviso Altravì!'; }, function (e) {
+        if (e && e.name === 'AbortError') return;
+        // Alcuni telefoni non accettano testo e video insieme: riprova con il solo video, il messaggio resta qui sotto da copiare.
+        navigator.share({ files: [file] }).then(function () { stato.textContent = 'Video condiviso. Se il messaggio non è partito, copialo da qui sotto.'; }, function (e2) {
+          if (e2 && e2.name === 'AbortError') return;
+          apriWhatsApp();
+        });
+      });
+      return;
+    }
+    apriWhatsApp();
+  });
+})();
+</script>
+</body>
+</html>
