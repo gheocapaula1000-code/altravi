@@ -246,7 +246,7 @@
           apiCall: apiCall,
           onOpenMine: function () {
             if (!session || !session.access_token) { openDlg(dlgLogin); return; }
-            openDlg(dlgMine);
+            openMine();
             var tabBtn = document.querySelector('#dlg-mine .tab[data-tab="notes"]');
             if (tabBtn) tabBtn.click();
           }
