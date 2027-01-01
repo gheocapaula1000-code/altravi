@@ -6,7 +6,7 @@
   'use strict';
   var API = (window.__ALTRAVIA_API) || 'https://jpunnzgixcghuydstdlt.supabase.co/functions/v1/altravi-ia';
   var MAX_MS = 30000;
-  var SILENCE_MS = 2600;
+  var SILENCE_MS = 1300;
   var NO_SPEECH_MS = 9000;
   var BASELINE_MS = 350;
   var MIN_SPEECH_THRESHOLD = 0.012;
