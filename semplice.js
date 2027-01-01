@@ -555,7 +555,7 @@
       if (d && d.ok) {
         var pct = Math.max(0, Math.min(100, Math.round(Number(d.percent_used || 0))));
         var resetStr = (window.AltraviaPiani && window.AltraviaPiani.formatReset) ? window.AltraviaPiani.formatReset(d.resets_at) : 'lunedì alle 00:00';
-        piano.appendChild(el('p', 'mie-grande', 'Piano ' + (d.planName || 'Gratis')));
+        piano.appendChild(el('p', 'mie-grande', 'Piano ' + (d.planName || 'Nessun piano')));
         piano.appendChild(el('p', '', 'Utilizzo di questa settimana: ' + pct + '%'));
         var barra = el('div', 'mie-barra');
         var sp = el('span', '');

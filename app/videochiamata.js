@@ -3,7 +3,7 @@
   'use strict';
 
   var API = 'https://jpunnzgixcghuydstdlt.supabase.co/functions/v1/altravi-ia';
-  var GRATIS_MAX_SEC = 180; // 3 minuti max per chiamata sul piano Gratis
+  var vcSessionId = '';
   var VISUAL_RE = /\b(vedi|vedo|guarda|guardami|inquadra|cos['’]?[eè]|che\s+cos['’]?[eè]|questo|questa|questi|queste|leggi|leggimi|colore|qui|qua|davanti|foglio|lettera|bolletta|etichetta|schermo|oggetto|mano|viso|faccia|stanza|vestito|bottiglia|medicina|scatola|foto|sembra|come\s+sto|mi\s+sta)\b/i;
 
   var overlay = document.getElementById('vc-overlay');
@@ -216,6 +216,7 @@
         deviceId: deviceId(),
         conversationId: conversationId,
         tool: 'videochiamata',
+        vcSessionId: vcSessionId,
         stream: false
       };
       var sentFrame = false;
@@ -374,17 +375,19 @@
   }
 
   async function detectPlanLimit() {
-    maxSeconds = GRATIS_MAX_SEC;
+    vcSessionId = 'vc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+    maxSeconds = 0;
     try {
-      var tok = getToken();
-      if (!tok) return;
-      var r = await fetch(API + '/plan', { headers: { Authorization: 'Bearer ' + tok } });
-      var j = await r.json().catch(function () { return {}; });
-      if (j && j.plan && j.plan !== 'gratis') maxSeconds = 0;
+      var rp = await fetch(API + '/plan', { headers: { Authorization: 'Bearer ' + token() } });
+      var jp = rp.ok ? await rp.json() : null;
+      if (jp && jp.ok && !jp.has_full_features) {
+        closeCall();
+        if (window.AltraviaPiani && window.AltraviaPiani.openUpgrade) {
+          window.AltraviaPiani.openUpgrade('La videochiamata è inclusa dai piani Base, Plus e Max.');
+        }
+        return;
+      }
     } catch (_) {}
-    if (limitEl) {
-      limitEl.hidden = !maxSeconds;
-      if (maxSeconds) limitEl.textContent = 'Piano Gratis · max 3:00';
     }
   }
 
@@ -412,7 +415,7 @@
       if (timerEl) timerEl.textContent = fmtTime(elapsed);
       if (maxSeconds > 0 && elapsed >= maxSeconds) {
         stopListening();
-        setState('muted', 'Tempo finito: sul piano Gratis la videochiamata dura 3 minuti.');
+        setState('muted', 'Hai raggiunto la durata massima di questa videochiamata. Puoi avviarne una nuova.');
         clearInterval(callTick);
         callTick = null;
       }

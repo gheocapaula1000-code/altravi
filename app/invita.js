@@ -3,7 +3,7 @@
   var btn = document.getElementById('storico-invita');
   var dlg = document.getElementById('dlg-invita');
   if (!btn || !dlg) return;
-  var TESTO = 'Ciao! Ti va di provare Altravì? È un\'intelligenza artificiale semplice da usare: le scrivi o le parli a voce e ti risponde subito. Puoi provarla gratis qui: https://altravi.com';
+  var TESTO = 'Ciao! Ti va di provare Altravì? È un\'intelligenza artificiale semplice da usare: le scrivi o le parli a voce e ti risponde subito. Scoprila qui: https://altravi.com';
   var VIDEO = '/condividi/altravi.mp4';
   var testo = document.getElementById('invita-testo');
   var manda = document.getElementById('invita-manda');
