@@ -1,58 +1,73 @@
-/* Altravì — Invita un amico. v0.1.66 */
+/* Altravì — Invita un amico (solo Base, Plus, Max: ricarica 5 € automatica, max 1 al mese). v0.1.72 */
 (function () {
+  var API = 'https://jpunnzgixcghuydstdlt.supabase.co/functions/v1/altravi-ia';
   var btn = document.getElementById('storico-invita');
   var dlg = document.getElementById('dlg-invita');
   if (!btn || !dlg) return;
-  var TESTO = 'Ciao! Ti va di provare Altravì? È un\'intelligenza artificiale semplice da usare: le scrivi o le parli a voce e ti risponde subito. Scoprila qui: https://altravi.com';
-  var VIDEO = '/condividi/altravi.mp4';
   var testo = document.getElementById('invita-testo');
   var manda = document.getElementById('invita-manda');
   var copia = document.getElementById('invita-copia');
   var stato = document.getElementById('invita-stato');
-  if (testo) testo.textContent = TESTO;
-  var file = null;
-  function prepara() {
-    if (file) return Promise.resolve(file);
-    return fetch(VIDEO).then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) {
-      if (b) { try { file = new File([b], 'altravi.mp4', { type: 'video/mp4' }); } catch (_) {} }
-      return file;
-    }).catch(function () { return null; });
+  var currentText = "Ciao! Uso Altravì tutti i giorni: è un'intelligenza artificiale semplice da usare, anche a voce. Scoprila dal mio invito: https://altravi.com";
+
+  function getToken() {
+    try {
+      var s = JSON.parse(localStorage.getItem('altravia_session') || 'null');
+      return (s && s.access_token) || '';
+    } catch (_) { return ''; }
   }
-  function puoFile() {
-    try { return !!(file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch (_) { return false; }
+
+  async function openInvite() {
+    if (window.innerWidth < 900) {
+      var c = document.getElementById('storico-close');
+      if (c && document.getElementById('storico') && document.getElementById('storico').classList.contains('aperto')) c.click();
+    }
+    var tok = getToken();
+    if (!tok) {
+      if (window.Altravia && window.Altravia.login) window.Altravia.login();
+      return;
+    }
+    stato.textContent = 'Carico il tuo link di invito…';
+    try {
+      var res = await fetch(API + '/invite', { headers: { Authorization: 'Bearer ' + tok } });
+      var data = await res.json().catch(function () { return {}; });
+      if (res.status === 402) {
+        if (window.AltraviaPiani && window.AltraviaPiani.openUpgrade) {
+          window.AltraviaPiani.openUpgrade('Invita un amico è incluso dai piani Base, Plus e Max.');
+        }
+        return;
+      }
+      if (res.ok && data && data.ok && data.url) {
+        currentText = "Ciao! Uso Altravì tutti i giorni: è un'intelligenza artificiale semplice da usare, anche a voce. Scoprila dal mio invito: " + data.url;
+        if (testo) testo.textContent = currentText;
+        var rem = Math.max(0, (data.maxPerMonth || 1) - (data.rewardedThisMonth || 0));
+        stato.textContent = rem > 0
+          ? 'Quando un amico si abbona dal tuo link ricevi subito una ricarica gratuita da 5 € (max 1 al mese).'
+          : 'Hai già ricevuto il premio invito di questo mese! Il prossimo mese potrai riceverne un altro.';
+      } else {
+        stato.textContent = (data && data.error && data.error.message) || 'Non riesco a caricare il link adesso.';
+      }
+    } catch (_) {
+      stato.textContent = 'Errore di connessione.';
+    }
+    try { dlg.showModal(); } catch (_) { dlg.setAttribute('open', ''); }
   }
-  function whatsapp() {
-    stato.textContent = 'Si apre WhatsApp con il messaggio. Se vuoi, puoi mandare anche il video dalla pagina «Condividi Altravì».';
-    var u = 'https://wa.me/?text=' + encodeURIComponent(TESTO);
+
+  btn.addEventListener('click', openInvite);
+  manda.addEventListener('click', function () {
+    if (navigator.share) {
+      navigator.share({ text: currentText, title: 'Invito ad Altravì' }).catch(function () {});
+      return;
+    }
+    var u = 'https://wa.me/?text=' + encodeURIComponent(currentText);
     var w = window.open(u, '_blank', 'noopener');
     if (!w) location.href = u;
-  }
-  btn.addEventListener('click', function () {
-    stato.textContent = '';
-    prepara();
-    try { dlg.showModal(); } catch (_) { dlg.setAttribute('open', ''); }
-    if (window.innerWidth < 900) { var c = document.getElementById('storico-close'); if (c && document.getElementById('storico') && document.getElementById('storico').classList.contains('aperto')) c.click(); }
-  });
-  manda.addEventListener('click', function () {
-    stato.textContent = '';
-    if (puoFile()) {
-      navigator.share({ files: [file], text: TESTO, title: 'Invito ad Altravì' }).then(function () {
-        stato.textContent = 'Grazie per aver invitato un amico!';
-      }, function (e) {
-        if (e && e.name === 'AbortError') return;
-        navigator.share({ files: [file] }).catch(function () { whatsapp(); });
-      });
-      return;
-    }
-    if (navigator.share && !file) {
-      navigator.share({ text: TESTO, title: 'Invito ad Altravì' }).catch(function (e) { if (!(e && e.name === 'AbortError')) whatsapp(); });
-      return;
-    }
-    whatsapp();
   });
   copia.addEventListener('click', function () {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(TESTO).then(function () { stato.textContent = 'Messaggio copiato. Incollalo dove vuoi.'; }, function () { stato.textContent = 'Non riesco a copiare. Tieni premuto sul messaggio per copiarlo.'; });
-    } else stato.textContent = 'Tieni premuto sul messaggio per copiarlo.';
+      navigator.clipboard.writeText(currentText).then(function () {
+        stato.textContent = 'Link e messaggio copiati! Incollali dove vuoi.';
+      });
+    }
   });
 })();

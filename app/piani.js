@@ -413,6 +413,7 @@
     } else {
       payload.plan = btn.getAttribute('data-buy-plan');
       payload.interval = periodo;
+      try { var ic = localStorage.getItem('altravia_invite_code'); if (ic) payload.inviteCode = ic; } catch (_) {}
     }
     var orig = btn.textContent;
     btn.disabled = true;
