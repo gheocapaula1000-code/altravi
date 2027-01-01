@@ -360,6 +360,22 @@
       if (dopoInt && dopoInt.nextSibling) dopoInt.parentNode.insertBefore(ntb, dopoInt.nextSibling);
       else fondo.parentNode.insertBefore(ntb, fondo);
     }
+    var czOrig = document.getElementById('btn-tool-canzone');
+    if (czOrig && fondo) {
+      var czb = el('button', 'menu-voce storico-secondario lato-strumento');
+      czb.type = 'button';
+      czb.id = 'lato-canzone';
+      var czic = el('span', 'v-ico', '');
+      czic.setAttribute('aria-hidden', 'true');
+      var czsvg = czOrig.querySelector('.t-ico');
+      if (czsvg) czic.innerHTML = czsvg.innerHTML;
+      czb.appendChild(czic);
+      czb.appendChild(el('span', 'menu-testo', 'Crea una canzone'));
+      czb.addEventListener('click', function () { chiudiLaterale(); click('btn-tool-canzone'); });
+      var dopoNt = document.getElementById('lato-notizie');
+      if (dopoNt && dopoNt.nextSibling) dopoNt.parentNode.insertBefore(czb, dopoNt.nextSibling);
+      else fondo.parentNode.insertBefore(czb, fondo);
+    }
     // 0.1.48: sezione «Speciale Italia» con tutti gli strumenti, nel menu laterale.
     var sez = el('div', 'lato-sezione');
     sez.id = 'lato-italia';
