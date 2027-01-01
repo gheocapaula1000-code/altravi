@@ -669,8 +669,8 @@ body.vc-open { overflow: hidden; }
   background: rgba(255,255,255,.07); border: 1px solid rgba(167,139,250,.22);
 }
 .vc-pip {
-  position: fixed; right: 16px; bottom: 106px; width: 112px; height: 150px;
-  border-radius: 18px; overflow: hidden; background: #000;
+  position: fixed; top: 58px; right: 14px; bottom: auto; width: 92px; height: 122px;
+  border-radius: 16px; overflow: hidden; background: #000;
   border: 2px solid rgba(196,181,253,.55); box-shadow: 0 12px 28px rgba(0,0,0,.55); z-index: 3;
 }
 @media (min-width: 760px) {
