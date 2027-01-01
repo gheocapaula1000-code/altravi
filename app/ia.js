@@ -78,7 +78,8 @@
         } else {
           var b = document.createElement('span');
           b.className = 'user-att-badge';
-          b.textContent = '📎 ' + (f.name || 'File');
+          var isAud = /^audio\//i.test(f.type || '') || /\.(opus|ogg|oga|m4a|mp3|wav|aac|weba)$/i.test(f.name || '');
+          b.textContent = (isAud ? '🎙️ ' : '📎 ') + (f.name || 'File');
           wrap.appendChild(b);
         }
       });
@@ -113,7 +114,7 @@
     var level = ['alta', 'media', 'bassa'].indexOf(data.confidence) >= 0 ? data.confidence : 'media';
     var icon = level === 'alta' ? '🟢' : level === 'media' ? '🟡' : '🔴';
     var html = '<div class="sicura ' + level + '">' + icon + ' ' + esc(data.confidenceLabel || '') + '</div>';
-    if (data.confidenceNote) html += '<p class="nota">' + esc(data.confidenceNote) + '</p>';
+    if (data.confidenceNote && level !== 'alta') html += '<p class="nota">' + esc(data.confidenceNote) + '</p>';
     html += renderText(data.reply);
     var pages = (data.pagesRead || []).filter(function (p) { return p && safeUrl(p.url); });
     if (pages.length) {

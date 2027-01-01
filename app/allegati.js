@@ -37,6 +37,7 @@
 
   function iconFor(name, type) {
     if ((type || '').indexOf('image/') === 0 || /\.(jpg|jpeg|png|webp|gif)$/i.test(name)) return '🖼️';
+    if ((type || '').indexOf('audio/') === 0 || /\.(opus|ogg|oga|m4a|mp3|wav|aac|weba)$/i.test(name)) return '🎙️';
     if (/\.pdf$/i.test(name) || type === 'application/pdf') return '📄';
     if (/\.docx$/i.test(name)) return '📝';
     if (/\.zip$/i.test(name) || /zip/i.test(type || '')) return '🗜️';

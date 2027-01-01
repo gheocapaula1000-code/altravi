@@ -99,6 +99,7 @@
   }, 'riassumi-voce'));
   menu.appendChild(voce('👀', 'Guarda con me', 'Fotocamera dal vivo, mentre parli', function () { click('btn-tool-live'); }));
   menu.appendChild(voce('🖼️', 'Crea un\'immagine', '', function () { click('btn-tool-image'); }));
+  menu.appendChild(voce('✨', 'Ritocca una foto', 'Rendi nitida, ripara vecchie foto o cambia sfondo', function () { click('btn-tool-ritocca'); }, 'ritocca-voce'));
   var avMenu = voce('🎙️', 'Apri Altravì con la voce', 'Chiama Altravì con Siri o Google', function () {
     if (window.AltraviaAperturaVocale) window.AltraviaAperturaVocale.showGuide();
   });
@@ -265,7 +266,7 @@
       new MutationObserver(syncInst).observe(inst, { attributes: true, attributeFilter: ['hidden'] });
       fondo.insertBefore(mi, fondo.firstChild);
     }
-    // 0.1.61: «Studia con me» nel menu laterale, sopra lo Speciale Italia.
+    // 0.1.62: «Studia con me» nel menu laterale, sopra lo Speciale Italia.
     var stOrig = document.querySelector('#tools-general .tool-btn[data-tool="studio"]');
     if (stOrig && fondo) {
       var stb = el('button', 'menu-voce storico-secondario lato-strumento');
@@ -284,7 +285,7 @@
       });
       fondo.parentNode.insertBefore(stb, fondo);
     }
-    // 0.1.61: «Riassumi» nel menu laterale, sotto «Studia con me».
+    // 0.1.62: «Riassumi» nel menu laterale, sotto «Studia con me».
     var rsOrig = document.querySelector('#tools-general .tool-btn[data-tool="riassumi"]');
     if (rsOrig && fondo) {
       var rsb = el('button', 'menu-voce storico-secondario lato-strumento');
@@ -304,6 +305,23 @@
       var dopoStudio = document.getElementById('lato-studio');
       if (dopoStudio && dopoStudio.nextSibling) dopoStudio.parentNode.insertBefore(rsb, dopoStudio.nextSibling);
       else fondo.parentNode.insertBefore(rsb, fondo);
+    }
+    // 0.1.62: «Ritocca una foto» nel menu laterale, sotto «Riassumi».
+    var rtOrig = document.getElementById('btn-tool-ritocca');
+    if (rtOrig && fondo) {
+      var rtb = el('button', 'menu-voce storico-secondario lato-strumento');
+      rtb.type = 'button';
+      rtb.id = 'lato-ritocca';
+      var rtic = el('span', 'v-ico', '');
+      rtic.setAttribute('aria-hidden', 'true');
+      var rtsvg = rtOrig.querySelector('.t-ico');
+      if (rtsvg) rtic.innerHTML = rtsvg.innerHTML;
+      rtb.appendChild(rtic);
+      rtb.appendChild(el('span', 'menu-testo', 'Ritocca una foto'));
+      rtb.addEventListener('click', function () { chiudiLaterale(); click('btn-tool-ritocca'); });
+      var dopoRiass = document.getElementById('lato-riassumi');
+      if (dopoRiass && dopoRiass.nextSibling) dopoRiass.parentNode.insertBefore(rtb, dopoRiass.nextSibling);
+      else fondo.parentNode.insertBefore(rtb, fondo);
     }
     // 0.1.48: sezione «Speciale Italia» con tutti gli strumenti, nel menu laterale.
     var sez = el('div', 'lato-sezione');

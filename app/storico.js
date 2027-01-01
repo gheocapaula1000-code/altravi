@@ -1,5 +1,5 @@
 /* Altravì — colonna delle conversazioni e personaggio. */
-  // 0.1.61: negli strumenti guidati il testo salvato inizia con le istruzioni interne: mostra solo la domanda della persona.
+  // 0.1.62: negli strumenti guidati il testo salvato inizia con le istruzioni interne: mostra solo la domanda della persona.
   function senzaIstruzioni(role, content) {
     var t = String(content || '');
     if (role !== 'user') return t;
@@ -141,7 +141,10 @@
       });
       var first = c.messages.filter(function (m) { return m.role === 'user'; })[0] || c.messages[0];
       var grezzo = String(first.content || '');
-      c.title = grezzo.replace(/\s+/g, ' ').trim() || 'Conversazione';
+      var pulito = grezzo.replace(/\s+/g, ' ').trim();
+      if (pulito === 'Riassumi il contenuto dei file allegati e dimmi le cose più importanti.') pulito = 'Riassunto di un file allegato';
+      else if (pulito === 'Descrivi cosa vedi in questa foto e dimmi le cose più utili.') pulito = 'Foto allegata';
+      c.title = pulito || 'Conversazione';
     });
     out.sort(function (a, b) { return new Date(b.updated) - new Date(a.updated); });
     return out;

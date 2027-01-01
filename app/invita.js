@@ -1,4 +1,4 @@
-/* Altravì — Invita un amico. v0.1.61 */
+/* Altravì — Invita un amico. v0.1.62 */
 (function () {
   var btn = document.getElementById('storico-invita');
   var dlg = document.getElementById('dlg-invita');

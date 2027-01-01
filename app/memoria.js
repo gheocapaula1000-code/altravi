@@ -1,4 +1,4 @@
-/* Altravì — La mia memoria (memoria personale). v0.1.61 */
+/* Altravì — La mia memoria (memoria personale). v0.1.62 */
 (function () {
   var API = 'https://jpunnzgixcghuydstdlt.supabase.co/functions/v1/altravi-ia';
   var btn = document.getElementById('storico-memoria');

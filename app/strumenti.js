@@ -348,6 +348,144 @@
     });
   }
 
+  // ---- RITOCCA UNA FOTO (prima/dopo, scarica e Condividi) ----
+  var dlgRit = document.getElementById('dlg-ritocca');
+  var ritForm = document.getElementById('ritocca-form');
+  var ritFile = document.getElementById('ritocca-file');
+  var ritPrev = document.getElementById('ritocca-anteprima');
+  var ritPrompt = document.getElementById('ritocca-prompt');
+  var ritMsg = document.getElementById('ritocca-msg');
+  var ritBtn = document.getElementById('ritocca-submit');
+  var btnToolRit = document.getElementById('btn-tool-ritocca');
+  var ritPhotoDataUrl = '';
+
+  function ridimensionaFoto(file) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onerror = function () { reject(new Error('read')); };
+      r.onload = function () {
+        var du = String(r.result || '');
+        if (!/^data:image\/(jpeg|png|webp);base64,/i.test(du)) { reject(new Error('type')); return; }
+        var img = new Image();
+        img.onerror = function () { resolve(du); };
+        img.onload = function () {
+          try {
+            var w = img.naturalWidth || img.width;
+            var h = img.naturalHeight || img.height;
+            var maxDim = 1280;
+            if (Math.max(w, h) <= maxDim && du.length < 1800000) { resolve(du); return; }
+            var scale = Math.min(1, maxDim / Math.max(w, h, 1));
+            var c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(w * scale));
+            c.height = Math.max(1, Math.round(h * scale));
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL('image/jpeg', 0.88));
+          } catch (_) { resolve(du); }
+        };
+        img.src = du;
+      };
+      r.readAsDataURL(file);
+    });
+  }
+
+  if (btnToolRit && dlgRit) {
+    btnToolRit.addEventListener('click', function () {
+      if (ritMsg) ritMsg.textContent = '';
+      try { if (!dlgRit.open) dlgRit.showModal(); } catch (_) { dlgRit.setAttribute('open', ''); }
+    });
+  }
+
+  if (ritFile) {
+    ritFile.addEventListener('change', async function () {
+      var f = ritFile.files && ritFile.files[0];
+      if (!f) return;
+      if (ritMsg) ritMsg.textContent = '';
+      try {
+        ritPhotoDataUrl = await ridimensionaFoto(f);
+        if (ritPrev) { ritPrev.src = ritPhotoDataUrl; ritPrev.hidden = false; }
+      } catch (_) {
+        ritPhotoDataUrl = '';
+        if (ritPrev) ritPrev.hidden = true;
+        if (ritMsg) ritMsg.textContent = 'Scegli una foto in formato JPG, PNG o WebP.';
+      }
+    });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.ritocca-chip'), function (c) {
+    c.addEventListener('click', function () {
+      if (ritPrompt) { ritPrompt.value = c.textContent; ritPrompt.focus(); }
+    });
+  });
+
+  if (ritForm) {
+    ritForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var p = (ritPrompt && ritPrompt.value || '').trim();
+      if (!ritPhotoDataUrl) {
+        if (ritMsg) ritMsg.textContent = 'Scegli prima una foto da ritoccare.';
+        return;
+      }
+      if (!p) return;
+      if (ritBtn) ritBtn.disabled = true;
+      if (ritMsg) ritMsg.textContent = 'Sto ritoccando la tua foto (ci vuole qualche secondo)…';
+      try {
+        var headers = { 'Content-Type': 'application/json' };
+        var tok = getToken();
+        if (tok) headers.Authorization = 'Bearer ' + tok;
+        var res = await fetch(API + '/image-edit', {
+          method: 'POST',
+          headers: headers,
+          body: JSON.stringify({ prompt: p, image: ritPhotoDataUrl })
+        });
+        var data = await res.json();
+        if (res.status === 401) {
+          if (ritMsg) ritMsg.textContent = (data && data.error && data.error.message) || 'Per ritoccare una foto entra gratis con la tua email.';
+          return;
+        }
+        if (res.status === 402 && window.AltraviaPiani) {
+          try { dlgRit.close(); } catch (_) {}
+          window.AltraviaPiani.showLimit(data && data.error);
+          return;
+        }
+        if (!res.ok || !data.ok || !data.image) {
+          if (ritMsg) ritMsg.textContent = (data && data.error && data.error.message) || 'Non riesco a ritoccare la foto adesso.';
+          return;
+        }
+        var primaUrl = ritPhotoDataUrl;
+        try { dlgRit.close(); } catch (_) {}
+        if (ritPrompt) ritPrompt.value = '';
+        if (ritFile) ritFile.value = '';
+        if (ritPrev) { ritPrev.hidden = true; ritPrev.removeAttribute('src'); }
+        ritPhotoDataUrl = '';
+        if (window.AltraviaPiani) window.AltraviaPiani.refresh();
+        var intro = document.getElementById('intro');
+        if (intro) intro.hidden = true;
+        var ex = document.getElementById('examples');
+        if (ex) ex.hidden = true;
+        if (chat) {
+          var u = document.createElement('div');
+          u.className = 'msg user';
+          u.textContent = '✨ Ritocca una foto: ' + p;
+          chat.appendChild(u);
+          var b = document.createElement('div');
+          b.className = 'msg bot';
+          b.innerHTML =
+            '<div class="ritocca-confronto">' +
+              '<figure class="ritocca-col"><figcaption>Prima</figcaption><img class="ritocca-prima" src="' + primaUrl + '" alt="Foto originale" /></figure>' +
+              '<figure class="ritocca-col"><figcaption>Dopo</figcaption><img class="gen-img ritocca-dopo" src="' + data.image + '" alt="Foto ritoccata da Altravì" /></figure>' +
+            '</div>' +
+            '<div class="azioni"><a class="scarica-img" href="' + data.image + '" download="altravi-foto-ritoccata.png">⬇ Scarica foto</a></div>';
+          chat.appendChild(b);
+          b.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      } catch (_) {
+        if (ritMsg) ritMsg.textContent = 'Errore di connessione. Riprova tra poco.';
+      } finally {
+        if (ritBtn) ritBtn.disabled = false;
+      }
+    });
+  }
+
   // ---- G) GUARDA CON ME (FOTOCAMERA DAL VIVO + VOCE, MAX 1 FRAME OGNI 3 SECONDI) ----
   var liveView = document.getElementById('live-view');
   var liveVideo = document.getElementById('live-video');
@@ -525,7 +663,7 @@
     });
   }
 
-  Array.prototype.forEach.call(document.querySelectorAll('[data-close="dlg-deadlines"], [data-close="dlg-image"], [data-close="dlg-plan"]'), function (btn) {
+  Array.prototype.forEach.call(document.querySelectorAll('[data-close="dlg-deadlines"], [data-close="dlg-image"], [data-close="dlg-ritocca"], [data-close="dlg-plan"]'), function (btn) {
     btn.addEventListener('click', function () {
       var id = btn.getAttribute('data-close');
       var el = id && document.getElementById(id);
