@@ -99,7 +99,8 @@
   }, 'riassumi-voce'));
   menu.appendChild(voce('🌍', 'Interprete dal vivo', 'Due persone, due lingue, Altravì traduce a voce', function () { click('btn-tool-interprete'); }, 'interprete-voce'));
   menu.appendChild(voce('📰', 'Le notizie del giorno', 'Altravì ti legge le notizie di oggi a voce', function () { click('btn-tool-notizie'); }, 'notizie-voce'));
-  menu.appendChild(voce('🎵', 'Crea una canzone', 'Testo su misura e stile a scelta (30 s)', function () { click('btn-tool-canzone'); }, 'canzone-voce'));
+  // «Crea una canzone» pronto e nascosto finché la chiave ElevenLabs su Supabase non ha il permesso music_generation.
+  // menu.appendChild(voce('🎵', 'Crea una canzone', 'Testo su misura e stile a scelta (30 s)', function () { click('btn-tool-canzone'); }, 'canzone-voce'));
   menu.appendChild(voce('👀', 'Guarda con me', 'Fotocamera dal vivo, mentre parli', function () { click('btn-tool-live'); }));
   menu.appendChild(voce('🖼️', 'Crea un\'immagine', '', function () { click('btn-tool-image'); }));
   menu.appendChild(voce('✨', 'Ritocca una foto', 'Rendi nitida, ripara vecchie foto o cambia sfondo', function () { click('btn-tool-ritocca'); }, 'ritocca-voce'));
@@ -361,7 +362,7 @@
       else fondo.parentNode.insertBefore(ntb, fondo);
     }
     var czOrig = document.getElementById('btn-tool-canzone');
-    if (czOrig && fondo) {
+    if (false && czOrig && fondo) {
       var czb = el('button', 'menu-voce storico-secondario lato-strumento');
       czb.type = 'button';
       czb.id = 'lato-canzone';
