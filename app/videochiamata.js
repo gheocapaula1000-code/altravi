@@ -193,7 +193,7 @@
       if (window.AltraviaMp3Lead) blobUrl = URL.createObjectURL(window.AltraviaMp3Lead(bytes.buffer));
     } catch (_) {}
     return await new Promise(function (resolve) {
-      var playbackSrc = blobUrl || ('data:audio/mpeg;base64,' + d.audio);
+      var playbackSrc = blobUrl || ('data:' + (String(d.audio).slice(0, 4) === 'UklG' ? 'audio/wav' : 'audio/mpeg') + ';base64,' + d.audio);
       var a = vcPlayback || new Audio();
       vcPlayback = a;
       a.src = playbackSrc;

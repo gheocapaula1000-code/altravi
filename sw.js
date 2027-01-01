@@ -1,5 +1,5 @@
-/* Altravì — Service Worker principale (root /), v0.1.76 */
-var VERSION = '0.1.76';
+/* Altravì — Service Worker principale (root /), v0.1.77 */
+var VERSION = '0.1.77';
 var CACHE = 'altravi-root-v' + VERSION;
 var SHELL = [
   "/",
@@ -47,6 +47,7 @@ var SHELL = [
 ];
 
 self.addEventListener('install', function (e) {
+  self.skipWaiting();
   e.waitUntil(
     caches.open(CACHE).then(function (c) {
       return Promise.all(SHELL.map(function (u) { return c.add(u).catch(function () {}); }));

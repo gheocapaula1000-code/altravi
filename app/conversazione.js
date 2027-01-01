@@ -498,8 +498,9 @@
         if (reserveControl === ctl) reserveControl = null;
         if (doneBtn) doneBtn.hidden = true;
         if (!open || reserveCancel || out.cancelled) return;
-        // Chiude il microfono e riporta l'audio in modalità altoparlante a volume pieno prima della risposta.
-        closeMic();
+        // Tiene il microfono pronto: riaprirlo dopo la risposta perdeva le prime parole.
+        // Durante la risposta le tracce restano spente, così l'altoparlante resta a volume pieno.
+        setTracksEnabled(false);
         setAudioSession('playback');
         var hasAudio = out.blob && out.blob.size >= 400;
         var shouldSend = hasAudio && (out.spoke || out.manual || !out.meterUsed);
@@ -690,7 +691,7 @@
     }
     turn++;
     var myTurn = turn;
-    if (isIOS()) closeMic();
+    if (isIOS()) setTracksEnabled(false);
     setAudioSession('playback');
     setPhase('thinking', 'Sto pensando…');
     addLog('Tu', text, 'user');

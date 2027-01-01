@@ -57,9 +57,17 @@
       if (statusEl) statusEl.textContent = 'Microfono non disponibile su questo dispositivo.';
       return;
     }
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+    var shared = window.AltraviaRecorder;
+    var mic = shared && shared.getMicStream ? shared.getMicStream() : navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    mic.then(function (stream) {
       var chunks = [];
-      var rec = new MediaRecorder(stream);
+      var rec;
+      try {
+        var mime = shared && shared.pickType ? shared.pickType() : '';
+        rec = mime && window.MediaRecorder ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 128000 }) : new MediaRecorder(stream);
+      } catch (_) {
+        rec = new MediaRecorder(stream);
+      }
       btn._rec = rec;
       var origLabel = btn.textContent;
       btn.classList.add('rec');

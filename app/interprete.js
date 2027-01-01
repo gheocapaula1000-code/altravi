@@ -139,7 +139,7 @@
   function playBase64Mp3(b64) {
     return new Promise(function (resolve) {
       stopAudio();
-      var url = 'data:audio/mpeg;base64,' + b64;
+      var url = 'data:' + (String(b64).slice(0, 4) === 'UklG' ? 'audio/wav' : 'audio/mpeg') + ';base64,' + b64;
       var a = new Audio(url);
       currentAudio = a;
       a.onended = function () { if (currentAudio === a) currentAudio = null; resolve(true); };

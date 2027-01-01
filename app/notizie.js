@@ -49,7 +49,7 @@
 
   function playBase64(b64) {
     stopAudio();
-    var a = new Audio('data:audio/mpeg;base64,' + b64);
+    var a = new Audio('data:' + (String(b64).slice(0, 4) === 'UklG' ? 'audio/wav' : 'audio/mpeg') + ';base64,' + b64);
     currentAudio = a;
     btnPlay.textContent = '⏹ Ferma';
     btnPlay.classList.add('playing');

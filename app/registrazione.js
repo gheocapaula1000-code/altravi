@@ -6,7 +6,7 @@
   'use strict';
   var API = (window.__ALTRAVIA_API) || 'https://jpunnzgixcghuydstdlt.supabase.co/functions/v1/altravi-ia';
   var MAX_MS = 30000;
-  var SILENCE_MS = 2400;
+  var SILENCE_MS = 2600;
   var NO_SPEECH_MS = 9000;
   var BASELINE_MS = 350;
   var MIN_SPEECH_THRESHOLD = 0.012;
@@ -20,10 +20,11 @@
     try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (_) {}
   }
   function supported() {
-    return !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+    var C = window.AudioContext || window.webkitAudioContext;
+    return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && (window.MediaRecorder || C));
   }
   function pickType() {
-    var types = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'];
+    var types = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/ogg'];
     for (var i = 0; i < types.length; i++) {
       try { if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(types[i])) return types[i]; } catch (_) {}
     }
@@ -80,6 +81,70 @@
     });
   }
 
+  function makeRecorder(stream, type) {
+    if (!window.MediaRecorder) return makeWavRecorder(stream);
+    var opts = { audioBitsPerSecond: 128000 };
+    if (type) opts.mimeType = type;
+    try { return new MediaRecorder(stream, opts); } catch (_) {}
+    try { return type ? new MediaRecorder(stream, { mimeType: type }) : new MediaRecorder(stream); } catch (e) {
+      if (window.AudioContext || window.webkitAudioContext) return makeWavRecorder(stream);
+      throw e;
+    }
+  }
+
+  function encodeWav(chunks, sampleRate) {
+    var length = chunks.reduce(function (n, c) { return n + c.length; }, 0);
+    var buffer = new ArrayBuffer(44 + length * 2);
+    var view = new DataView(buffer);
+    function str(o, t) { for (var i = 0; i < t.length; i++) view.setUint8(o + i, t.charCodeAt(i)); }
+    str(0, 'RIFF'); view.setUint32(4, 36 + length * 2, true); str(8, 'WAVE');
+    str(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+    str(36, 'data'); view.setUint32(40, length * 2, true);
+    var off = 44;
+    chunks.forEach(function (c) {
+      for (var i = 0; i < c.length; i++, off += 2) {
+        var v = Math.max(-1, Math.min(1, c[i]));
+        view.setInt16(off, v < 0 ? v * 0x8000 : v * 0x7fff, true);
+      }
+    });
+    return new Blob([buffer], { type: 'audio/wav' });
+  }
+
+  /* Ultima risorsa, se il browser non registra con MediaRecorder: WAV dal microfono. */
+  function makeWavRecorder(stream) {
+    var C = window.AudioContext || window.webkitAudioContext;
+    if (!C) throw new Error('recorder');
+    var ctx = new C();
+    var src = ctx.createMediaStreamSource(stream);
+    var proc = ctx.createScriptProcessor(4096, 1, 1);
+    var chunks = [];
+    var rec = {
+      state: 'inactive',
+      mimeType: 'audio/wav',
+      ondataavailable: null,
+      onstop: null,
+      onerror: null,
+      start: function () {
+        rec.state = 'recording';
+        proc.onaudioprocess = function (e) { chunks.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
+        src.connect(proc);
+        proc.connect(ctx.destination);
+        if (ctx.state !== 'running' && ctx.resume) { var p = ctx.resume(); if (p && p.catch) p.catch(function () {}); }
+      },
+      stop: function () {
+        if (rec.state === 'inactive') return;
+        rec.state = 'inactive';
+        try { proc.disconnect(); src.disconnect(); } catch (_) {}
+        var blob = encodeWav(chunks, ctx.sampleRate || 48000);
+        if (rec.ondataavailable) rec.ondataavailable({ data: blob });
+        try { ctx.close(); } catch (_) {}
+        if (rec.onstop) rec.onstop();
+      }
+    };
+    return rec;
+  }
+
   /* Registra finché la persona smette di parlare. onLevel facoltativo. */
   function record(stream, opts) {
     opts = opts || {};
@@ -95,7 +160,7 @@
       var type = pickType();
       var mr;
       try {
-        mr = type ? new MediaRecorder(stream, { mimeType: type }) : new MediaRecorder(stream);
+        mr = makeRecorder(stream, type);
       } catch (e1) {
         if (!type) { e1.code = 'mr_init'; reject(e1); return; }
         try { mr = new MediaRecorder(stream); type = ''; } catch (e2) { e2.code = 'mr_init'; reject(e2); return; }
@@ -210,7 +275,7 @@
             }
           }
         }
-        if (!spoke && elapsed >= NO_SPEECH_MS) stop(meterEverLive ? 'no_speech' : 'timeout_nometer');
+        if (!spoke && meterEverLive && elapsed >= NO_SPEECH_MS) stop('no_speech');
         if (elapsed >= MAX_MS) stop('max');
       }, 100);
       if (opts.control) {

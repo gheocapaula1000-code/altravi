@@ -87,6 +87,9 @@
   function mp3WithLead(buffer) {
     try {
       var bytes = new Uint8Array(buffer);
+      if (bytes.length > 12 && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46) {
+        return new Blob([buffer], { type: 'audio/wav' });
+      }
       var at = 0;
       if (bytes.length > 10 && bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) {
         at = 10 + ((bytes[6] & 127) << 21 | (bytes[7] & 127) << 14 | (bytes[8] & 127) << 7 | (bytes[9] & 127));
@@ -649,6 +652,13 @@
     toggle.textContent = enabled ? '🔊 Voce attiva' : '🔇 Voce spenta';
     toggle.setAttribute('aria-label', enabled ? 'Voce attiva. Tocca per spegnere' : 'Voce spenta. Tocca per attivare');
   }
+
+  function unlockOnGesture() {
+    try { unlock(true); } catch (_) {}
+  }
+  document.addEventListener('pointerdown', unlockOnGesture, true);
+  document.addEventListener('touchend', unlockOnGesture, true);
+  document.addEventListener('keydown', unlockOnGesture, true);
 
   if (toggle) toggle.addEventListener('click', function () {
     enabled = !enabled;
