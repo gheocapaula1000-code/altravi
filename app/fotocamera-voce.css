@@ -1,0 +1,14 @@
+/* Altravì 0.1.48 — fotocamera dentro «Parla con Altravì» */
+.talk-cam{position:absolute;inset:0;z-index:0;background:#000;overflow:hidden}
+.talk-cam[hidden]{display:none!important}
+.talk-cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.talk-cam-close{position:absolute;top:calc(64px + env(safe-area-inset-top,0px));left:14px;z-index:3;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(5,6,20,.62);color:#fff;font-size:22px;cursor:pointer}
+.talk-cam-hint{position:absolute;left:16px;right:16px;bottom:calc(118px + env(safe-area-inset-bottom,0px));z-index:3;margin:0;text-align:center;color:#fff;font-size:15px;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.8);pointer-events:none}
+.talk-cam-tap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;min-height:64px;padding:16px 26px;border-radius:999px;border:0;background:#7c3aed;color:#fff;font:700 19px/1.2 inherit;box-shadow:0 10px 30px rgba(0,0,0,.5);cursor:pointer;max-width:88vw}
+.talk-view.talk-cam-on .talk-sky{opacity:.0}
+.talk-view.talk-cam-on .talk-stage{justify-content:flex-start;padding-top:4px;pointer-events:none}
+.talk-view.talk-cam-on .talk-avatar{width:84px;height:84px;transition:width .25s,height .25s}
+.talk-view.talk-cam-on .talk-state{font-size:1em;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.85);background:rgba(5,6,20,.45);padding:4px 12px;border-radius:999px}
+.talk-view.talk-cam-on .talk-resume,.talk-view.talk-cam-on .talk-done{pointer-events:auto}
+.talk-view.talk-cam-on .talk-actions .talk-btn{background:rgba(5,6,20,.62);color:#fff;border-color:rgba(255,255,255,.35)}
+.talk-view.talk-cam-on .talk-actions .talk-btn.talk-exit{background:rgba(91,33,182,.78)}

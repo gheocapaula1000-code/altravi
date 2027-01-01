@@ -938,6 +938,16 @@
     close: closeView,
     isOpen: function () { return open; },
     phase: function () { return phase; },
+    /* 0.1.48: dopo un comando gestito sul telefono (es. «chiudi la fotocamera») torna ad ascoltare. */
+    listenAgain: function () {
+      if (!open) return;
+      turn++;
+      clearInterval(watchTimer);
+      stopBargeWatch();
+      if (muted) { setPhase('muted', 'Microfono spento.'); return; }
+      if (phase === 'listening') return;
+      startListening();
+    },
     supported: function () { return !!(SR || recorder()); }
   };
 })();

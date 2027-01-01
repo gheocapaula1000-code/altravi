@@ -414,6 +414,7 @@
     getPending: function () { return pending.slice(); },
     clear: function () { pending = []; renderStrip(); },
     addFiles: addFiles,
+    addShot: function (shot) { if (!shot) return; if (pending.length >= MAX_FILES) pending.shift(); pending.push(shot); renderStrip(); },
     openCamera: openCamera,
     closeCamera: closeCamera
   };

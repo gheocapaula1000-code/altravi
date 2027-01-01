@@ -175,3 +175,19 @@ html body header.top #btn-plan { white-space: nowrap; }
 @media (max-width: 600px) {
   html body header.top #btn-new { display: none !important; }
 }
+
+/* 0.1.48 — schermata principale pulita: solo sfera, saluto, frase e casella di scrittura. */
+html body #examples.examples,
+html body #piu-italia-riga,
+html body footer.foot { display: none !important; }
+
+/* 0.1.48 — menu laterale: conversazioni, Speciale Italia, Guide e aiuto */
+html body #lato-scorri { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; margin: 0 -5px; padding: 0 5px 8px; scrollbar-width: thin; }
+html body #lato-scorri .storico-list { flex: none; overflow: visible; margin: 0; padding: 2px 0 4px; mask-image: none; -webkit-mask-image: none; }
+html body .lato-sezione { border-top: 1px solid rgba(255,255,255,.13); margin-top: 10px; padding-top: 10px; display: flex; flex-direction: column; gap: 2px; }
+html body .lato-titolo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; letter-spacing: .02em; color: #ede9fe; padding: 4px 8px 2px; text-transform: uppercase; }
+html body .lato-spiega { margin: 0 8px 6px; font-size: 13px; line-height: 1.35; color: #c4c0e0; }
+html body .lato-strumento .v-ico { display: inline-flex; align-items: center; justify-content: center; width: 24px; }
+html body .lato-strumento .v-ico svg { width: 20px; height: 20px; }
+html body a.lato-link { text-decoration: none; }
+html body .lato-dialogo p { line-height: 1.45; }

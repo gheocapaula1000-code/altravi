@@ -255,10 +255,124 @@
       new MutationObserver(syncInst).observe(inst, { attributes: true, attributeFilter: ['hidden'] });
       fondo.insertBefore(mi, fondo.firstChild);
     }
-    var ms = voceMenu('📅', 'Le mie scadenze', function () { chiudiLaterale(); click('btn-tool-deadlines'); });
-    fondo.insertBefore(ms, fondo.firstChild);
-    var mt = voceMenu('🇮🇹', 'Speciale Italia', function () { chiudiLaterale(); apriMenu(true); });
-    fondo.insertBefore(mt, fondo.firstChild);
+    // 0.1.48: sezione «Speciale Italia» con tutti gli strumenti, nel menu laterale.
+    var sez = el('div', 'lato-sezione');
+    sez.id = 'lato-italia';
+    var tit = el('div', 'lato-titolo');
+    tit.appendChild(el('span', 'v-ico', '🇮🇹'));
+    tit.appendChild(el('span', '', 'Speciale Italia'));
+    sez.appendChild(tit);
+    sez.appendChild(el('p', 'lato-spiega', 'Gli strumenti pronti per le cose italiane: lettere degli uffici, tasse, bonus, bollette, reclami, contratti, truffe, ricongiungimenti, bandi e scadenze.'));
+    Array.prototype.forEach.call(document.querySelectorAll('#tools-section .tool-btn[data-tool]'), function (orig) {
+      var nome = orig.querySelector('.t-name');
+      var ico = orig.querySelector('.t-ico');
+      var b = el('button', 'menu-voce storico-secondario lato-strumento');
+      b.type = 'button';
+      b.setAttribute('data-lato-tool', orig.getAttribute('data-tool'));
+      var ic = el('span', 'v-ico', '');
+      ic.setAttribute('aria-hidden', 'true');
+      if (ico) ic.innerHTML = ico.innerHTML;
+      b.appendChild(ic);
+      b.appendChild(el('span', 'menu-testo', nome ? nome.textContent : orig.textContent));
+      b.addEventListener('click', function () {
+        chiudiLaterale();
+        if (!orig.classList.contains('active')) orig.click();
+        setTimeout(function () { try { input.focus({ preventScroll: true }); } catch (_) {} }, 80);
+      });
+      sez.appendChild(b);
+    });
+    var scadBtn = document.getElementById('btn-tool-deadlines');
+    var ms = el('button', 'menu-voce storico-secondario lato-strumento');
+    ms.type = 'button';
+    ms.id = 'lato-scadenze';
+    var msi = el('span', 'v-ico', '');
+    msi.setAttribute('aria-hidden', 'true');
+    if (scadBtn && scadBtn.querySelector('.t-ico')) msi.innerHTML = scadBtn.querySelector('.t-ico').innerHTML;
+    ms.appendChild(msi);
+    ms.appendChild(el('span', 'menu-testo', 'Le mie scadenze'));
+    ms.addEventListener('click', function () { chiudiLaterale(); click('btn-tool-deadlines'); });
+    sez.appendChild(ms);
+
+    // 0.1.48: sezione «Guide e aiuto».
+    var guide = el('div', 'lato-sezione');
+    guide.id = 'lato-guide';
+    var gt = el('div', 'lato-titolo');
+    gt.appendChild(el('span', 'v-ico', '📖'));
+    gt.appendChild(el('span', '', 'Guide e aiuto'));
+    guide.appendChild(gt);
+    function voceGuida(icon, testo, fn, id) {
+      var b = voceMenu(icon, testo, fn);
+      if (id) b.id = id;
+      guide.appendChild(b);
+      return b;
+    }
+    function apriDialogo(id) {
+      var d = document.getElementById(id);
+      if (!d) return;
+      chiudiLaterale();
+      try { if (!d.open) d.showModal(); } catch (_) { d.setAttribute('open', ''); }
+    }
+    voceGuida('🎙️', 'Apri Altravì con la voce', function () {
+      chiudiLaterale();
+      if (window.AltraviaAperturaVocale) window.AltraviaAperturaVocale.showGuide();
+    }, 'lato-guida-voce');
+    voceGuida('✨', 'Come funziona Altravì', function () { apriDialogo('lato-dlg-funziona'); }, 'lato-guida-funziona');
+    voceGuida('🇮🇹', 'Cosa fa lo Speciale Italia', function () { apriDialogo('lato-dlg-italia'); }, 'lato-guida-italia');
+    var gp = voceGuida('⭐', 'Il tuo piano e il limite', function () {
+      chiudiLaterale();
+      var bp = document.getElementById('btn-plan');
+      if (bp && !bp.hidden) { bp.click(); return; }
+      var acc = document.getElementById('btn-account');
+      if (acc) acc.click();
+    }, 'lato-guida-piano');
+    [['📷', 'Guida completa', '/guida/'], ['❓', 'Domande frequenti', '/faq/'], ['🔒', 'Privacy', '/privacy/'], ['📄', 'Termini', '/termini/']].forEach(function (x) {
+      var a = el('a', 'menu-voce storico-secondario lato-link');
+      a.href = x[2];
+      var ic = el('span', 'v-ico', x[0]);
+      ic.setAttribute('aria-hidden', 'true');
+      a.appendChild(ic);
+      a.appendChild(el('span', 'menu-testo', x[1]));
+      guide.appendChild(a);
+    });
+
+    var lista = document.getElementById('storico-list');
+    var fondo = document.querySelector('.storico-fondo');
+    var contenitore = el('div', 'lato-scorri');
+    contenitore.id = 'lato-scorri';
+    if (lista && lista.parentNode) {
+      lista.parentNode.insertBefore(contenitore, lista);
+      contenitore.appendChild(lista);
+    }
+    contenitore.appendChild(sez);
+    contenitore.appendChild(guide);
+
+    // Spiegazioni semplici, aperte solo quando la persona le tocca dal menu.
+    function dialogo(id, titolo, paragrafi) {
+      var d = el('dialog', 'sheet lato-dialogo');
+      d.id = id;
+      var inner = el('div', 'sheet-inner');
+      inner.appendChild(el('h2', '', titolo));
+      paragrafi.forEach(function (t) { inner.appendChild(el('p', '', t)); });
+      var c = el('button', 'btn btn-primary btn-block', 'Ho capito');
+      c.type = 'button';
+      c.addEventListener('click', function () { try { d.close(); } catch (_) { d.removeAttribute('open'); } });
+      inner.appendChild(c);
+      d.appendChild(inner);
+      d.addEventListener('click', function (e) { if (e.target === d) { try { d.close(); } catch (_) {} } });
+      document.body.appendChild(d);
+    }
+    dialogo('lato-dlg-funziona', 'Come funziona Altravì', [
+      'Scrivi la tua domanda nella casella «Chiedimi qualsiasi cosa» e tocca la freccia per inviarla.',
+      'Oppure tocca il microfono e detta la domanda, o tocca «Parla con Altravì» per parlare a voce e sentire le risposte ad alta voce.',
+      'Con il «+» puoi allegare una foto o un file, inquadrare qualcosa con la fotocamera o creare un’immagine.',
+      'Mentre parli con Altravì puoi dire «apri la fotocamera e dimmi cosa vedi»: Altravì guarda e ti risponde a voce. Per chiuderla di’ «chiudi la fotocamera».',
+      'Nel menu a sinistra trovi le tue conversazioni, gli strumenti Speciale Italia e queste guide.'
+    ]);
+    var sub = document.querySelector('#tools-section .tools-bonus-sub');
+    dialogo('lato-dlg-italia', 'Cosa fa lo Speciale Italia', [
+      (sub && sub.textContent.trim()) || 'Altravì ha una parte specifica per l’Italia.',
+      'Tocca uno strumento nella sezione «Speciale Italia» del menu, poi scrivi o detta la tua domanda. Se serve, allega la foto o il PDF con il «+».'
+    ]);
   }
 
   /* ---------- Le mie cose: piano, quanto resta, scadenze ---------- */
