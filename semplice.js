@@ -301,21 +301,16 @@
       piano.innerHTML = '';
       piano.appendChild(el('h3', '', 'Il tuo piano'));
       if (d && d.ok) {
-        var quando = d.period === 'month' ? 'questo mese' : 'questa settimana';
+        var pct = Math.max(0, Math.min(100, Math.round(Number(d.percent_used || 0))));
+        var resetStr = (window.AltraviaPiani && window.AltraviaPiani.formatReset) ? window.AltraviaPiani.formatReset(d.resets_at) : 'lunedì alle 00:00';
         piano.appendChild(el('p', 'mie-grande', 'Piano ' + (d.planName || 'Gratis')));
-        var left = Number(d.pointsLeft), max = Number(d.pointsMax);
-        if (isFinite(left) && isFinite(max) && max > 0) {
-          piano.appendChild(el('p', '', 'Ti restano ' + left + ' punti su ' + max + ' ' + quando + '.'));
-          var barra = el('div', 'mie-barra');
-          var sp = el('span', '');
-          sp.style.width = Math.max(0, Math.min(100, Math.round(left / max * 100))) + '%';
-          barra.appendChild(sp);
-          piano.appendChild(barra);
-        }
-        var extra = [];
-        if (d.voiceMinutesMax != null) extra.push('voce: ' + Math.max(0, Math.round(((d.voiceMinutesMax || 0) - (d.voiceMinutesUsed || 0)) * 10) / 10) + ' minuti rimasti');
-        if (d.imagesMax != null) extra.push('immagini: ' + Math.max(0, (d.imagesMax || 0) - (d.imagesUsed || 0)) + ' rimaste');
-        if (extra.length) piano.appendChild(el('p', 'muted', extra.join(' · ').replace(/^v/, 'V')));
+        piano.appendChild(el('p', '', 'Utilizzo di questa settimana: ' + pct + '%'));
+        var barra = el('div', 'mie-barra');
+        var sp = el('span', '');
+        sp.style.width = pct + '%';
+        barra.appendChild(sp);
+        piano.appendChild(barra);
+        piano.appendChild(el('p', 'muted', 'Si azzera ' + resetStr + '.'));
       } else {
         piano.appendChild(el('p', '', 'Non riesco a leggere il tuo piano adesso. Riprova tra poco.'));
       }
@@ -465,13 +460,11 @@
     function aggiorna() {
       if (!dlg.open) return;
       var titolo = (document.getElementById('plan-title') || {}).textContent || '';
-      var finito = /Hai finito/.test(titolo);
-      var p = periodoCorrente();
-      rin.textContent = (p === 'week' ? 'I tuoi punti si rinnovano lunedì ' : 'I tuoi punti si rinnovano il ') + rinnovo(p).replace(/^lunedì /, '') + '.';
+      var finito = /Hai finito|Hai usato tutto il limite/.test(titolo);
+      rin.hidden = true;
       barra.hidden = !finito;
       if (!finito) return;
       vedi.textContent = 'Vedi i piani';
-      // i pulsanti originali in fondo restano, ma quelli in alto si vedono subito
       dlg.scrollTop = 0;
       inner.scrollTop = 0;
     }

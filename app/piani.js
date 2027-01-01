@@ -2,11 +2,10 @@
   var API = 'https://jpunnzgixcghuydstdlt.supabase.co/functions/v1/altravi-ia';
   var WA = 'https://wa.me/393520966114?text=' + encodeURIComponent('Ciao, vorrei attivare o cambiare piano su Altravì');
   var DEFAULT_PLANS = [
-    { id: 'gratis', name: 'Gratis', priceEur: 0, periodLabel: 'mese', points: 12, voiceMinutes: 5, images: 2 },
-    { id: 'curioso', name: 'Curioso', priceEur: 7.9, periodLabel: 'settimana', points: 35, voiceMinutes: 8, images: 3 },
-    { id: 'sicuro', name: 'Sicuro', priceEur: 19.9, periodLabel: 'settimana', points: 110, voiceMinutes: 20, images: 8 },
-    { id: 'esperto', name: 'Esperto', priceEur: 49.9, periodLabel: 'settimana', points: 300, voiceMinutes: 50, images: 20 },
-    { id: 'premium', name: 'Premium', priceEur: 149, periodLabel: 'settimana', points: 900, voiceMinutes: 120, images: 50 }
+    { id: 'gratis', name: 'Gratis', priceEur: 0, yearlyEur: 0, description: 'Per provare Altravì gratis ogni settimana' },
+    { id: 'base', name: 'Base', priceEur: 19.9, yearlyEur: 199, description: "Per l'uso di tutti i giorni" },
+    { id: 'plus', name: 'Plus', priceEur: 69.9, yearlyEur: 699, description: 'Per chi lo usa tanto, anche a voce' },
+    { id: 'max', name: 'Max', priceEur: 149, yearlyEur: 1490, description: 'Per chi lo usa tutto il giorno' }
   ];
 
   var btnPlan = document.getElementById('btn-plan');
@@ -18,9 +17,46 @@
   var ctaEl = document.getElementById('plan-cta');
   var lastStatus = null;
 
-  function fmtPrice(p) {
-    if (!p) return '0 €';
-    return String(p.toFixed(2)).replace('.', ',').replace(',00', '') + ' €/mese';
+  function fmtEur(n) {
+    if (!n) return '0 €';
+    var s = Number(n).toFixed(2).replace('.', ',').replace(',00', '');
+    var parts = s.split(',');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return parts.join(',') + ' €';
+  }
+
+  function formatReset(iso) {
+    var d = iso ? new Date(iso) : null;
+    if (!d || isNaN(d.getTime())) {
+      var now = new Date();
+      var dow = now.getUTCDay() || 7;
+      d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + (8 - dow)));
+    }
+    try {
+      var dayPart = d.toLocaleDateString('it-IT', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        timeZone: 'Europe/Rome'
+      });
+      var timePart = d.toLocaleTimeString('it-IT', {
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: 'Europe/Rome'
+      });
+      return dayPart + ' alle ' + timePart;
+    } catch (_) {
+      return 'lunedì alle 00:00';
+    }
+  }
+
+  function normalizePlanId(id) {
+    var k = String(id || 'gratis').toLowerCase().trim();
+    if (k === 'curioso' || k === 'sicuro') return 'base';
+    if (k === 'esperto') return 'plus';
+    if (k === 'premium') return 'max';
+    if (k === 'gratis' || k === 'base' || k === 'plus' || k === 'max') return k;
+    return 'gratis';
   }
 
   function getToken() {
@@ -34,24 +70,37 @@
 
   function renderCards(currentPlan, list) {
     if (!cardsEl) return;
+    var cur = normalizePlanId(currentPlan);
     var plans = (Array.isArray(list) && list.length) ? list : DEFAULT_PLANS;
     cardsEl.innerHTML = '';
     plans.forEach(function (p) {
-      if (p.id === 'gratis' && currentPlan !== 'gratis') return;
+      var pid = normalizePlanId(p.id);
       var card = document.createElement('div');
-      card.className = 'plan-card' + (p.id === currentPlan ? ' active' : '');
+      card.className = 'plan-card' + (pid === cur ? ' active' : '');
+
       var left = document.createElement('div');
       var h = document.createElement('p');
       h.className = 'plan-card-title';
-      h.textContent = p.name + (p.id === currentPlan ? ' (il tuo piano)' : '');
+      h.textContent = p.name + (pid === cur ? ' (il tuo piano)' : '');
       var m = document.createElement('p');
       m.className = 'plan-card-meta';
-      m.textContent = p.points + ' punti · ' + p.voiceMinutes + ' min di voce · ' + p.images + ' immagini ' + (/^(al|a|per) /.test(p.periodLabel) ? p.periodLabel : (p.periodLabel === 'mese' ? 'al mese' : 'a ' + p.periodLabel));
+      m.textContent = p.description || '';
       left.appendChild(h);
       left.appendChild(m);
+
       var right = document.createElement('div');
-      right.className = 'plan-card-price';
-      right.textContent = fmtPrice(p.priceEur);
+      right.className = 'plan-card-prices';
+      var monthly = document.createElement('div');
+      monthly.className = 'plan-card-price';
+      monthly.textContent = p.priceEur ? (fmtEur(p.priceEur) + '/mese') : '0 €';
+      right.appendChild(monthly);
+      if (p.yearlyEur) {
+        var yearly = document.createElement('div');
+        yearly.className = 'plan-card-yearly';
+        yearly.textContent = fmtEur(p.yearlyEur) + '/anno (2 mesi gratis)';
+        right.appendChild(yearly);
+      }
+
       card.appendChild(left);
       card.appendChild(right);
       cardsEl.appendChild(card);
@@ -64,36 +113,31 @@
       summaryEl.hidden = true;
       return;
     }
+    var pct = Math.max(0, Math.min(100, Math.round(Number(st.percent_used || 0))));
+    var resetText = formatReset(st.resets_at);
     summaryEl.hidden = false;
-    var pLabel = st.period === 'month' ? 'questo mese' : 'questa settimana';
     summaryEl.innerHTML =
-      '<strong>Piano ' + st.planName + '</strong> — consumo di ' + pLabel +
-      '<div class="plan-bars">' +
-      '<div class="plan-bar-row"><span>Punti usati</span><strong>' + st.pointsUsed + ' / ' + st.pointsMax + '</strong></div>' +
-      '<div class="plan-bar-row"><span>Voce usata</span><strong>' + st.voiceMinutesUsed + ' / ' + st.voiceMinutesMax + ' min</strong></div>' +
-      '<div class="plan-bar-row"><span>Immagini usate</span><strong>' + st.imagesUsed + ' / ' + st.imagesMax + '</strong></div>' +
-      '</div>';
+      '<div class="plan-summary-head"><strong>Piano ' + (st.planName || 'Gratis') + '</strong>' +
+      '<span>Utilizzo di questa settimana: <strong>' + pct + '%</strong></span></div>' +
+      '<div class="plan-meter" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100">' +
+      '<span class="plan-meter-fill' + (pct >= 85 ? ' high' : '') + '" style="width:' + pct + '%"></span></div>' +
+      '<p class="plan-reset">Si azzera ' + resetText + '.</p>';
   }
 
   function openDialog(opts) {
     if (!dlg) return;
     opts = opts || {};
-    var periodWord = opts.period === 'month' ? 'del mese' : 'della settimana';
+    var st = opts.status || lastStatus;
+    var resetText = formatReset((opts.resets_at) || (st && st.resets_at));
     if (opts.exhausted) {
-      if (opts.code === 'plan_voice_exhausted') {
-        titleEl.textContent = 'Hai finito i minuti di voce ' + periodWord;
-      } else if (opts.code === 'plan_images_exhausted') {
-        titleEl.textContent = 'Hai finito le immagini ' + periodWord;
-      } else {
-        titleEl.textContent = 'Hai finito i punti ' + periodWord;
-      }
-      introEl.textContent = opts.message || ('Hai usato tutti i punti ' + periodWord + ' del tuo piano. Passa a un piano più grande per continuare subito, oppure aspetta il rinnovo automatico.');
+      titleEl.textContent = 'Hai usato tutto il limite di questa settimana';
+      introEl.textContent = 'Hai usato tutto il limite di questa settimana. Si azzera ' + resetText + '.';
     } else {
       titleEl.textContent = 'Il tuo piano Altravì';
-      introEl.textContent = 'Ogni domanda veloce vale 1 punto (2 se approfondita, +3 se serve internet, +1 per documenti molto lunghi). Voce e immagini hanno limiti separati.';
+      introEl.textContent = 'Un solo limite settimanale per tutto: domande, voce e immagini. Si azzera ogni lunedì.';
     }
-    renderSummary(opts.status || lastStatus);
-    renderCards((opts.plan || (lastStatus && lastStatus.plan) || 'gratis'), (lastStatus && lastStatus.plans) || DEFAULT_PLANS);
+    renderSummary(st);
+    renderCards(opts.plan || (st && st.plan) || 'gratis', (lastStatus && lastStatus.plans) || DEFAULT_PLANS);
     if (ctaEl) ctaEl.href = WA;
     try { if (!dlg.open) dlg.showModal(); } catch (_) { dlg.setAttribute('open', ''); }
   }
@@ -111,10 +155,13 @@
       var data = await res.json();
       if (!data || !data.ok) return null;
       lastStatus = data;
+      var pct = Math.max(0, Math.min(100, Math.round(Number(data.percent_used || 0))));
       if (btnPlan) {
         btnPlan.hidden = false;
-        btnPlan.textContent = data.planName + ' · ' + data.pointsLeft + '/' + data.pointsMax;
-        btnPlan.classList.toggle('low', data.pointsLeft <= Math.max(2, Math.floor(data.pointsMax * 0.15)));
+        btnPlan.textContent = data.planName || 'Gratis';
+        btnPlan.setAttribute('title', 'Piano ' + (data.planName || 'Gratis') + ' — ' + pct + '% usato questa settimana');
+        btnPlan.setAttribute('aria-label', 'Piano ' + (data.planName || 'Gratis') + ', utilizzo di questa settimana ' + pct + '%. Tocca per vedere il piano');
+        btnPlan.classList.toggle('low', pct >= 85);
       }
       return data;
     } catch (_) { return null; }
@@ -128,28 +175,22 @@
 
   window.AltraviaPiani = {
     refresh: refresh,
-    open: function () { openDialog({ exhausted: false }); },
+    formatReset: formatReset,
+    getStatus: function () { return lastStatus; },
+    open: function () {
+      refresh().then(function () { openDialog({ exhausted: false }); });
+    },
     showLimit: function (err) {
-      var st = null;
-      if (err && err.usage && err.limits) {
-        st = {
-          plan: err.plan || 'gratis',
-          planName: err.planName || 'Gratis',
-          period: err.period || 'week',
-          pointsUsed: err.usage.pointsUsed || 0,
-          pointsMax: err.limits.points || 12,
-          voiceMinutesUsed: Math.round(((err.usage.voiceSecondsUsed || 0) / 60) * 10) / 10,
-          voiceMinutesMax: err.limits.voiceMinutes || 5,
-          imagesUsed: err.usage.imagesUsed || 0,
-          imagesMax: err.limits.images || 2
-        };
-      }
+      var st = {
+        plan: normalizePlanId((err && err.plan) || (lastStatus && lastStatus.plan) || 'gratis'),
+        planName: (err && err.planName) || (lastStatus && lastStatus.planName) || 'Gratis',
+        percent_used: (err && err.percent_used != null) ? err.percent_used : 100,
+        resets_at: (err && err.resets_at) || (lastStatus && lastStatus.resets_at) || null
+      };
       openDialog({
         exhausted: true,
-        code: err && err.code,
-        plan: err && err.plan,
-        period: err && err.period,
-        message: err && err.message,
+        plan: st.plan,
+        resets_at: st.resets_at,
         status: st
       });
     }

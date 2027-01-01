@@ -1,4 +1,4 @@
-/* Altravì 0.1.23 — Piani e schermata «Hai finito i punti» */
+/* Altravì 0.1.47 — Piani e utilizzo settimanale in percentuale */
 .btn-plan {
   background: rgba(180, 120, 40, 0.12);
   border: 1px solid rgba(180, 120, 40, 0.35);
@@ -22,15 +22,35 @@
   font-size: 0.95rem;
   line-height: 1.45;
 }
-.plan-bars {
-  display: grid;
-  gap: 8px;
-  margin-top: 8px;
-}
-.plan-bar-row {
+.plan-summary-head {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.plan-meter {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(128, 128, 128, 0.22);
+  overflow: hidden;
+  margin: 10px 0 8px;
+}
+.plan-meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #8b5cf6;
+  transition: width 0.25s ease;
+}
+.plan-meter-fill.high {
+  background: #c84b31;
+}
+.plan-reset {
+  margin: 0;
   font-size: 0.88rem;
+  opacity: 0.85;
 }
 .plan-cards {
   display: grid;
@@ -61,10 +81,20 @@
   opacity: 0.85;
   margin: 0;
 }
+.plan-card-prices {
+  text-align: right;
+  flex-shrink: 0;
+}
 .plan-card-price {
   font-weight: 700;
   font-size: 0.96rem;
   white-space: nowrap;
+}
+.plan-card-yearly {
+  font-size: 0.78rem;
+  opacity: 0.78;
+  white-space: nowrap;
+  margin-top: 2px;
 }
 .plan-cta {
   display: block;

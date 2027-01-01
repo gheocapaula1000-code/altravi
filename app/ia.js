@@ -315,7 +315,7 @@
       } else if (res.status === 402 || (data && data.error && /^plan_/.test(String(data.error.code || '')))) {
         if (V) V.fail(vs);
         if (window.AltraviaPiani) window.AltraviaPiani.showLimit(data && data.error);
-        addError((data && data.error && data.error.message) || 'Hai finito i punti del tuo piano.');
+        addError((data && data.error && data.error.message) || 'Hai usato tutto il limite di questa settimana.');
       } else if (res.status === 404) {
         if (V) V.fail(vs);
         addError('Altravì non è ancora attiva. Riprova più tardi.');

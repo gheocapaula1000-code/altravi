@@ -188,11 +188,15 @@
       var d = null;
       try { d = await res.json(); } catch (_) {}
       if (!res.ok || !d || !d.ok || !d.audio) {
+        if (res.status === 402 && window.AltraviaPiani) {
+          window.AltraviaPiani.showLimit(d && d.error);
+        }
         var e = new Error((d && d.error && d.error.message) || (res.status === 404
           ? 'La voce non è ancora attiva. Puoi continuare a leggere le risposte.'
           : 'La voce non funziona in questo momento. Puoi continuare a leggere la risposta.'));
         throw e;
       }
+      if (window.AltraviaPiani) window.AltraviaPiani.refresh();
       replay.set(cacheKey, d.audio);
       if (replay.size > 30) replay.delete(replay.keys().next().value);
       var buf = decode(d.audio);

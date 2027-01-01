@@ -225,18 +225,27 @@
   function transcribe(blob, lang) {
     var base = API.replace(/\/(ask)?$/, '');
     var mime = normalizeMime(blob && blob.type);
+    var headers = {
+      'Content-Type': mime,
+      'X-Altravi-Device': deviceId(),
+      'X-Altravi-Lang': lang || 'it',
+      'X-Altravi-Seconds': String(Math.max(1, Math.round((blob && blob.__seconds) || 1)))
+    };
+    try {
+      var raw = localStorage.getItem('altravia_session');
+      var sess = raw ? JSON.parse(raw) : null;
+      if (sess && sess.access_token) headers.Authorization = 'Bearer ' + sess.access_token;
+    } catch (_) {}
     return fetch(base + '/transcribe', {
       method: 'POST',
-      headers: {
-        'Content-Type': mime,
-        'X-Altravi-Device': deviceId(),
-        'X-Altravi-Lang': lang || 'it',
-        'X-Altravi-Seconds': String(Math.max(1, Math.round((blob && blob.__seconds) || 1)))
-      },
+      headers: headers,
       body: blob
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) {
         if (!res.ok || !data || data.ok !== true) {
+          if (res.status === 402 && window.AltraviaPiani) {
+            window.AltraviaPiani.showLimit(data && data.error);
+          }
           var err = new Error((data && data.error && data.error.message) || 'Non sono riuscita a capire la voce. Riprova oppure scrivi la tua domanda.');
           err.status = res.status;
           err.code = (data && data.error && data.error.code) || ('http_' + res.status);
@@ -244,6 +253,7 @@
           err.blobSize = blob ? blob.size : 0;
           throw err;
         }
+        if (window.AltraviaPiani) window.AltraviaPiani.refresh();
         return String(data.text || '').trim();
       });
     }, function (err) {
