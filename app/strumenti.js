@@ -3,6 +3,11 @@
   var activeTool = null;
 
   var TOOL_INFO = {
+    studio: {
+      label: '📚 Studia con me',
+      hint: 'Scrivi un argomento, oppure allega appunti o un PDF. Ti spiego tutto in modo semplice e poi, se vuoi, ti faccio un quiz.',
+      placeholder: 'Es. Spiegami la fotosintesi. Oppure: fammi un quiz sulla Rivoluzione francese'
+    },
     fisco: {
       label: '🧾 Tasse e Partita IVA',
       hint: 'Forfettario, F24, INPS, 730, ISEE, IVA estera o scadenze: scrivi la tua domanda o allega il documento.',
