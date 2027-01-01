@@ -87,6 +87,11 @@
 
   menu.appendChild(voce('📎', 'Allega una foto o un file', '', function () { click('btn-attach'); }));
   menu.appendChild(voce('📷', 'Inquadra e chiedi', 'Usa la fotocamera', function () { click('btn-camera-bar'); }));
+  menu.appendChild(voce('📚', 'Studia con me', 'Ti spiego un argomento e ti faccio un quiz', function () {
+    var st = document.querySelector('#tools-general .tool-btn[data-tool="studio"]');
+    if (st && !st.classList.contains('active')) st.click();
+    setTimeout(function () { try { input.focus({ preventScroll: true }); } catch (_) {} }, 50);
+  }, 'studio-voce'));
   menu.appendChild(voce('👀', 'Guarda con me', 'Fotocamera dal vivo, mentre parli', function () { click('btn-tool-live'); }));
   menu.appendChild(voce('🖼️', 'Crea un\'immagine', '', function () { click('btn-tool-image'); }));
   var avMenu = voce('🎙️', 'Apri Altravì con la voce', 'Chiama Altravì con Siri o Google', function () {
@@ -254,6 +259,25 @@
       syncInst();
       new MutationObserver(syncInst).observe(inst, { attributes: true, attributeFilter: ['hidden'] });
       fondo.insertBefore(mi, fondo.firstChild);
+    }
+    // 0.1.58: «Studia con me» nel menu laterale, sopra lo Speciale Italia.
+    var stOrig = document.querySelector('#tools-general .tool-btn[data-tool="studio"]');
+    if (stOrig && fondo) {
+      var stb = el('button', 'menu-voce storico-secondario lato-strumento');
+      stb.type = 'button';
+      stb.id = 'lato-studio';
+      var stic = el('span', 'v-ico', '');
+      stic.setAttribute('aria-hidden', 'true');
+      var stsvg = stOrig.querySelector('.t-ico');
+      if (stsvg) stic.innerHTML = stsvg.innerHTML;
+      stb.appendChild(stic);
+      stb.appendChild(el('span', 'menu-testo', 'Studia con me'));
+      stb.addEventListener('click', function () {
+        chiudiLaterale();
+        if (!stOrig.classList.contains('active')) stOrig.click();
+        setTimeout(function () { try { input.focus({ preventScroll: true }); } catch (_) {} }, 80);
+      });
+      fondo.parentNode.insertBefore(stb, fondo);
     }
     // 0.1.48: sezione «Speciale Italia» con tutti gli strumenti, nel menu laterale.
     var sez = el('div', 'lato-sezione');
