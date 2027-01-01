@@ -1,4 +1,4 @@
-/* Altravì 0.1.49 — interrompere Altravì a voce mentre parla.
+/* Altravì 0.1.50 — interrompere Altravì a voce mentre parla.
    Il microfono resta aperto con cancellazione dell'eco. Si ferma solo con le parole previste. */
 (function () {
   'use strict';
