@@ -99,8 +99,8 @@
   }, 'riassumi-voce'));
   menu.appendChild(voce('🌍', 'Interprete dal vivo', 'Due persone, due lingue, Altravì traduce a voce', function () { click('btn-tool-interprete'); }, 'interprete-voce'));
   menu.appendChild(voce('📰', 'Le notizie del giorno', 'Altravì ti legge le notizie di oggi a voce', function () { click('btn-tool-notizie'); }, 'notizie-voce'));
-  // «Crea una canzone» pronto e nascosto finché la chiave ElevenLabs su Supabase non ha il permesso music_generation.
-  // menu.appendChild(voce('🎵', 'Crea una canzone', 'Testo su misura e stile a scelta (30 s)', function () { click('btn-tool-canzone'); }, 'canzone-voce'));
+  menu.appendChild(voce('📹', 'Videochiamata', 'Parla dal vivo con Altravì e la fotocamera', function () { click('btn-tool-videochiamata'); }, 'videochiamata-voce'));
+  menu.appendChild(voce('🎵', 'Crea una canzone', 'Testo su misura e stile a scelta (30 s)', function () { click('btn-tool-canzone'); }, 'canzone-voce'));
   menu.appendChild(voce('👀', 'Guarda con me', 'Fotocamera dal vivo, mentre parli', function () { click('btn-tool-live'); }));
   menu.appendChild(voce('🖼️', 'Crea un\'immagine', '', function () { click('btn-tool-image'); }));
   menu.appendChild(voce('✨', 'Ritocca una foto', 'Rendi nitida, ripara vecchie foto o cambia sfondo', function () { click('btn-tool-ritocca'); }, 'ritocca-voce'));
@@ -361,8 +361,24 @@
       if (dopoInt && dopoInt.nextSibling) dopoInt.parentNode.insertBefore(ntb, dopoInt.nextSibling);
       else fondo.parentNode.insertBefore(ntb, fondo);
     }
+    var vcOrig = document.getElementById('btn-tool-videochiamata');
+    if (vcOrig && fondo) {
+      var vcb = el('button', 'menu-voce storico-secondario lato-strumento');
+      vcb.type = 'button';
+      vcb.id = 'lato-videochiamata';
+      var vcic = el('span', 'v-ico', '');
+      vcic.setAttribute('aria-hidden', 'true');
+      var vcsv = vcOrig.querySelector('.t-ico');
+      if (vcsv) vcic.innerHTML = vcsv.innerHTML;
+      vcb.appendChild(vcic);
+      vcb.appendChild(el('span', 'menu-testo', 'Videochiamata'));
+      vcb.addEventListener('click', function () { chiudiLaterale(); click('btn-tool-videochiamata'); });
+      var dopoNt2 = document.getElementById('lato-notizie');
+      if (dopoNt2 && dopoNt2.nextSibling) dopoNt2.parentNode.insertBefore(vcb, dopoNt2.nextSibling);
+      else fondo.parentNode.insertBefore(vcb, fondo);
+    }
     var czOrig = document.getElementById('btn-tool-canzone');
-    if (false && czOrig && fondo) {
+    if (czOrig && fondo) {
       var czb = el('button', 'menu-voce storico-secondario lato-strumento');
       czb.type = 'button';
       czb.id = 'lato-canzone';
