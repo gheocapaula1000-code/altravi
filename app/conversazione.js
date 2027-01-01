@@ -11,8 +11,8 @@
   var nativeToggle = document.getElementById('voice-native');
   if (!form || !input || !send || !chat) return;
 
-  var SILENCE_MS = 1300;
-  var SILENCE_LONG_MS = 2400;
+  var SILENCE_MS = 2200;
+  var SILENCE_LONG_MS = 3000;
   var BARGE_MS = 380;
   var APP_VERSION = '0.1.33';
 
@@ -287,9 +287,8 @@
   }
   function language() {
     if (!nativeToggle || !nativeToggle.checked) return 'it-IT';
-    var lang = navigator.language || (navigator.languages && navigator.languages[0]) || 'it-IT';
-    if (/^it$/i.test(lang)) lang = 'it-IT';
-    return lang || 'it-IT';
+    var l = window.AltraviaRequestLang ? window.AltraviaRequestLang() : 'it';
+    return l === 'it' ? 'it-IT' : ({ en: 'en-US', es: 'es-ES', fr: 'fr-FR', de: 'de-DE', ro: 'ro-RO' }[l] || 'it-IT');
   }
 
   /* ---------- Voce: segue la lettura frase per frase già esistente ---------- */
@@ -516,7 +515,7 @@
         }
         emptyRecordings = 0;
         setPhase('thinking', 'Sto capendo quello che hai detto…');
-        return R.transcribe(out.blob, 'it').then(function (text) {
+        return R.transcribe(out.blob, String(language()).split('-')[0].toLowerCase() || 'it').then(function (text) {
           if (!open) return;
           if (!text) {
             emptyRecordings++;
@@ -532,6 +531,7 @@
           submitSpoken(text.slice(0, 2000));
         }, function (err) {
           if (!open) return;
+          if (window.AltraviaVoiceNotice && err && (err.status === 401 || err.status === 402 || err.status === 429)) window.AltraviaVoiceNotice((err && err.message) || 'La voce non è disponibile in questo momento.');
           var friendly = (err && err.status && err.message) ? err.message : 'Non riesco a raggiungere Altravì per trascrivere la voce. Controlla la connessione e riprova.';
           keyboardOnly(friendly, {
             mime: (err && err.mime) || out.mime,

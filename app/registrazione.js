@@ -6,7 +6,7 @@
   'use strict';
   var API = (window.__ALTRAVIA_API) || 'https://jpunnzgixcghuydstdlt.supabase.co/functions/v1/altravi-ia';
   var MAX_MS = 30000;
-  var SILENCE_MS = 1500;
+  var SILENCE_MS = 2400;
   var NO_SPEECH_MS = 9000;
   var BASELINE_MS = 350;
   var MIN_SPEECH_THRESHOLD = 0.012;
@@ -228,7 +228,7 @@
     var headers = {
       'Content-Type': mime,
       'X-Altravi-Device': deviceId(),
-      'X-Altravi-Lang': lang || 'it',
+      'X-Altravi-Lang': String(lang || 'it').indexOf('-') >= 0 ? lang : ((lang || 'it') === 'it' ? 'it-IT' : lang),
       'X-Altravi-Seconds': String(Math.max(1, Math.round((blob && blob.__seconds) || 1)))
     };
     try {

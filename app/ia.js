@@ -291,6 +291,9 @@
       window._altraviaOneShotTool = null;
       var payload = { message: text, history: history.slice(-6), deviceId: deviceId(), conversationId: conversationId, documentId: activeDoc ? activeDoc.id : undefined, stream: true };
       if (curTool) payload.tool = curTool;
+      var isSpoken = spoken === true || !!(window.AltraviaTalk && window.AltraviaTalk.isOpen && window.AltraviaTalk.isOpen());
+      if (isSpoken) payload.spoken = true;
+      payload.lang = window.AltraviaRequestLang ? window.AltraviaRequestLang() : 'it';
       if (pendingFiles.length) payload.attachments = pendingFiles.map(function (f) { return { name: f.name, type: f.type, data: f.data }; });
       var requestBody = JSON.stringify(payload);
       var usedToken = session && session.access_token;
@@ -332,6 +335,7 @@
           try { d = JSON.parse(lines.join('\n')); } catch (_) { return; }
           if (event === 'start' && d && typeof d.mayReplace === 'boolean') {
             mayReplace = d.mayReplace;
+            if (V && V.setLanguage && d.language) V.setLanguage(vs, d.language);
           } else if (event === 'delta' && d.text) {
             shown += d.text; partialAnswer = shown; showLive();
             if (V && !mayReplace) V.append(vs, d.text);

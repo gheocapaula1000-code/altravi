@@ -77,9 +77,8 @@
     if (status) show('');
   }
   function baseLanguage() {
-    var lang = navigator.language || (navigator.languages && navigator.languages[0]) || document.documentElement.lang || 'it-IT';
-    if (/^it$/i.test(lang)) lang = 'it-IT';
-    return lang || 'it-IT';
+    var l = window.AltraviaRequestLang ? window.AltraviaRequestLang() : 'it';
+    return l === 'it' ? 'it-IT' : ({ en: 'en-US', es: 'es-ES', fr: 'fr-FR', de: 'de-DE', ro: 'ro-RO' }[l] || 'it-IT');
   }
   function language() {
     return fallbackItalian ? 'it-IT' : baseLanguage();

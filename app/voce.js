@@ -73,6 +73,89 @@
     } catch (_) {}
   }
 
+  function requestLang() {
+    var toggleNative = document.getElementById('voice-native');
+    if (toggleNative && toggleNative.checked) {
+      var l = String(navigator.language || 'it').split('-')[0].toLowerCase();
+      if (['it','en','es','fr','de','ro'].indexOf(l) >= 0) return l;
+    }
+    return 'it';
+  }
+  window.AltraviaRequestLang = requestLang;
+
+  // Un breve silenzio iniziale dà tempo all'uscita audio di attivarsi, senza tagliare la prima parola.
+  function mp3WithLead(buffer) {
+    try {
+      var bytes = new Uint8Array(buffer);
+      var at = 0;
+      if (bytes.length > 10 && bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) {
+        at = 10 + ((bytes[6] & 127) << 21 | (bytes[7] & 127) << 14 | (bytes[8] & 127) << 7 | (bytes[9] & 127));
+      }
+      var start = -1;
+      for (var i = at; i < Math.min(bytes.length - 4, at + 256); i++) {
+        if (bytes[i] === 0xff && (bytes[i + 1] & 0xe0) === 0xe0) { start = i; break; }
+      }
+      if (start < 0) return new Blob([buffer], { type: 'audio/mpeg' });
+      var h1 = bytes[start + 1], h2 = bytes[start + 2], h3 = bytes[start + 3];
+      var ver = (h1 >> 3) & 3, layer = (h1 >> 1) & 3;
+      var bi = (h2 >> 4) & 15, si = (h2 >> 2) & 3;
+      if (layer !== 1 || ver === 1 || bi === 0 || bi === 15 || si === 3) return new Blob([buffer], { type: 'audio/mpeg' });
+      var rates1 = [0,32,40,48,56,64,80,96,112,128,160,192,224,256,320];
+      var rates2 = [0,8,16,24,32,40,48,56,64,80,96,112,128,144,160];
+      var bitrate = (ver === 3 ? rates1 : rates2)[bi] * 1000;
+      var sample = [44100,48000,32000][si] / (ver === 3 ? 1 : ver === 2 ? 2 : 4);
+      var samples = ver === 3 ? 1152 : 576;
+      var length = Math.floor(samples / 8 * bitrate / sample);
+      var count = Math.ceil(0.35 * sample / samples);
+      var lead = new Uint8Array(length * count + 0);
+      for (var j = 0; j < count; j++) {
+        var o = j * length;
+        lead[o] = 0xff;
+        lead[o + 1] = h1 | 1;
+        lead[o + 2] = h2 & 0xfd;
+        lead[o + 3] = h3 & 0xc0;
+      }
+      return new Blob([lead, bytes.slice(at)], { type: 'audio/mpeg' });
+    } catch (_) {
+      return new Blob([buffer], { type: 'audio/mpeg' });
+    }
+  }
+  window.AltraviaMp3Lead = mp3WithLead;
+
+  function bufferWithLead(c, audio) {
+    try {
+      var lead = Math.ceil(c.sampleRate ? audio.sampleRate * 0.35 : 0);
+      var tail = Math.ceil(audio.sampleRate * 0.08);
+      var out = c.createBuffer(audio.numberOfChannels, audio.length + lead + tail, audio.sampleRate);
+      for (var ch = 0; ch < audio.numberOfChannels; ch++) out.getChannelData(ch).set(audio.getChannelData(ch), lead);
+      return out;
+    } catch (_) { return audio; }
+  }
+
+  function notice(message, isVoiceView) {
+    if (!message) return;
+    say(message);
+    var el = document.getElementById('altravia-voice-notice');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'altravia-voice-notice';
+      el.setAttribute('role', 'alert');
+      el.style.cssText = 'position:fixed;left:12px;right:12px;top:70px;z-index:2147483000;max-width:560px;margin:0 auto;padding:12px 14px;border-radius:12px;background:#fff;color:#211a35;border:1px solid #b9aee0;box-shadow:0 4px 18px rgba(0,0,0,.25);font:600 15px/1.4 system-ui,sans-serif;';
+      document.body.appendChild(el);
+    }
+    el.textContent = message + ' ';
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = 'Chiudi';
+    close.style.cssText = 'margin-left:8px;padding:3px 8px;cursor:pointer;';
+    close.onclick = function () { el.hidden = true; };
+    el.appendChild(close);
+    el.hidden = false;
+    clearTimeout(notice.timer);
+    notice.timer = setTimeout(function () { el.hidden = true; }, 12000);
+  }
+  window.AltraviaVoiceNotice = notice;
+
   function clean(s) {
     return norm(String(s || '')
       // «altravi.com» e i suoi percorsi si leggono «Altravì punto com», senza slash; il nome con l'accento finale.
@@ -174,7 +257,7 @@
         method: 'POST',
         headers: headers,
         keepalive: false,
-        body: JSON.stringify({ text: item.text, enabled: true, answerId: s.id, deviceId: device(), native: s.native, question: s.question.slice(0, 500), voice: voceScelta }),
+        body: JSON.stringify({ text: item.text, enabled: true, answerId: s.id, deviceId: device(), native: s.native, question: s.question.slice(0, 500), voice: voceScelta, lang: (s.spoken && !s.manual) ? requestLang() : '', replyLang: s.replyLang || '', uiLang: requestLang() }),
         signal: s.ctrl.signal
       });
     };
@@ -240,7 +323,7 @@
         var src = c.createBufferSource();
         var started = false, ended = false, timer = null;
         s.source = src;
-        src.buffer = audio;
+        src.buffer = bufferWithLead(c, audio);
         src.connect(c.destination);
 
         function finish() {
@@ -256,7 +339,7 @@
         function start() {
           if (started || ended || s.stopped || current !== s) return;
           try {
-            src.start(0);
+            src.start(c.currentTime + 0.04);
             started = true;
           } catch (_) { showBlocked(retry); return; }
           clearTimeout(timer);
@@ -302,7 +385,9 @@
       htmlAudio.muted = false;
       htmlAudio.volume = 1;
       if (s.url) { try { URL.revokeObjectURL(s.url); } catch (_) {} }
-      s.url = URL.createObjectURL(new Blob([audio.buffer], { type: 'audio/mpeg' }));
+      htmlAudio.preload = 'auto';
+      htmlAudio.setAttribute('playsinline', '');
+      s.url = URL.createObjectURL(mp3WithLead(audio.buffer));
       htmlAudio.src = s.url;
       var ended = false;
       var done = function () {
@@ -332,9 +417,34 @@
         }
       };
       s.finishPlay = done;
-      htmlAudio.onended = done;
-      htmlAudio.onerror = function () { done(); };
-      attempt();
+      htmlAudio.onended = function () { done(); };
+      htmlAudio.onerror = function () {
+        if (s.stopped || current !== s) { done(); return; }
+        notice('Non sono riuscita a riprodurre la voce. Tocca «Ascolta» sotto la risposta per riprovare.');
+        done();
+      };
+      var launched = false, loadTimer = null;
+      var element = htmlAudio;
+      var launch = function () {
+        if (launched || ended) return;
+        launched = true;
+        clearTimeout(loadTimer);
+        element.removeEventListener('canplaythrough', launch);
+        if (s.stopped || current !== s) { done(); return; }
+        try { if (element.currentTime) element.currentTime = 0; } catch (_) {}
+        attempt();
+      };
+      var previousDone = done;
+      s.finishPlay = function () {
+        clearTimeout(loadTimer);
+        element.removeEventListener('canplaythrough', launch);
+        launched = true;
+        previousDone();
+      };
+      element.addEventListener('canplaythrough', launch);
+      try { element.load(); } catch (_) {}
+      if (element.readyState >= 4) launch();
+      else loadTimer = setTimeout(launch, 700);
     });
   }
 
@@ -362,6 +472,7 @@
     } catch (e) {
       if (!s.stopped && current === s) {
     say((e && e.message && !/abort/i.test(e.message)) ? e.message : '');
+    notice((e && e.message && !/abort/i.test(e.message)) ? e.message : 'La voce si è interrotta. Tocca «Ascolta» sotto la risposta per riprovare.');
         if (e && (e.name === 'TypeError' || e.name === 'EncodingError')) say('La voce non funziona in questo momento. Puoi continuare a leggere la risposta.');
         if (e && /not allowed|notallowed/i.test(String(e.name) + String(e.message))) say('Tocca «Ascolta» sotto la risposta per sentire la voce.');
         s.queue = [];
@@ -714,6 +825,7 @@
 
   var api = {
     begin: begin,
+    setLanguage: function (s, lang) { s = resolve(s); if (s && lang) s.replyLang = String(lang); },
     append: function (s, c) { append(resolve(s), c); },
     finish: function (s, t) { finish(resolve(s), t); },
     correct: function (s, t) { correct(resolve(s), t); },

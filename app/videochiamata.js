@@ -20,6 +20,8 @@
   var btnClose = document.getElementById('vc-btn-close');
   if (!overlay || !orbEl || !btnClose) return;
 
+  var vcVoiceError = '';
+  var vcPlayback = null;
   var active = false;
   var muted = false;
   var facing = 'user';
@@ -66,7 +68,13 @@
     return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
   }
 
+  var callGeneration = 0;
   function stopListening() {
+    if (typeof sharedRecording !== 'undefined' && sharedRecording) {
+      var oldRecording = sharedRecording;
+      sharedRecording = null;
+      try { if (oldRecording.stop) oldRecording.stop(false); } catch (_) {}
+    }
     if (recog) {
       try { recog.onend = null; recog.onerror = null; recog.onresult = null; recog.abort(); } catch (_) {}
       recog = null;
@@ -104,12 +112,12 @@
     try {
       stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: { ideal: facing }, width: { ideal: 640 }, height: { ideal: 480 } },
-        audio: true
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
       });
     } catch (_) {
       // Fallback solo microfono se la fotocamera non è disponibile
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
       } catch (_) {
         stream = null;
       }
@@ -152,6 +160,7 @@
 
   async function speakReply(text) {
     stopAudio();
+    vcVoiceError = '';
     var chosen = (window.AltraviaVoice && window.AltraviaVoice.getVoiceChoice) ? window.AltraviaVoice.getVoiceChoice() : 'livia';
     var headers = { 'Content-Type': 'application/json', 'X-Altravi-Device': deviceId() };
     var tok = getToken();
@@ -172,25 +181,57 @@
     });
     var d = await res.json().catch(function () { return {}; });
     if (!active) return false;
-    if (!res.ok || !d || !d.ok || !d.audio) return false;
+    if (!res.ok || !d || !d.ok || !d.audio) {
+      vcVoiceError = (d && d.error && d.error.message) || '';
+      return false;
+    }
 
+    var blobUrl = '';
+    try {
+      var bin = atob(d.audio), bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      if (window.AltraviaMp3Lead) blobUrl = URL.createObjectURL(window.AltraviaMp3Lead(bytes.buffer));
+    } catch (_) {}
     return await new Promise(function (resolve) {
-      var a = new Audio('data:audio/mpeg;base64,' + d.audio);
+      var playbackSrc = blobUrl || ('data:audio/mpeg;base64,' + d.audio);
+      var a = vcPlayback || new Audio();
+      vcPlayback = a;
+      a.src = playbackSrc;
+      try { a.load(); } catch (_) {}
+      a.preload = 'auto';
+      a.setAttribute('playsinline', '');
       audioEl = a;
       setState('speaking');
-      var finish = function () {
+      var ended = false, began = false, timer = null;
+      var cleanup = function () {
+        clearTimeout(timer);
+        if (blobUrl) { try { URL.revokeObjectURL(blobUrl); } catch (_) {} blobUrl = ''; }
         if (audioEl === a) audioEl = null;
-        resolve(true);
       };
-      a.onended = finish;
-      a.onerror = finish;
-      var p = a.play();
-      if (p && p.catch) {
-        p.catch(function () {
-          // Autoplay bloccato in browser headless: mostra comunque animazione breve e continua il giro
-          setTimeout(finish, 900);
-        });
-      }
+      var finish = function (ok) {
+        if (ended) return;
+        ended = true;
+        cleanup();
+        resolve(ok !== false);
+      };
+      var begin = function () {
+        if (began || ended) return;
+        began = true;
+        clearTimeout(timer);
+        if (!active) { finish(false); return; }
+        try {
+          var p = a.play();
+          if (p && p.catch) p.catch(function (e) {
+            vcVoiceError = e && /notallowed/i.test(String(e.name)) ? 'Il telefono ha bloccato la voce. Chiudi e riapri la videochiamata toccando il pulsante.' : 'Non sono riuscita a riprodurre la voce. Riprova.';
+            finish(false);
+          });
+        } catch (_) { finish(false); }
+      };
+      a.onended = function () { finish(true); };
+      a.onerror = function () { finish(false); };
+      a.addEventListener('canplaythrough', begin, { once: true });
+      if (a.readyState >= 4) begin();
+      else timer = setTimeout(begin, 700);
     });
   }
 
@@ -217,7 +258,9 @@
         conversationId: conversationId,
         tool: 'videochiamata',
         vcSessionId: vcSessionId,
-        stream: false
+        stream: false,
+        spoken: true,
+        lang: 'it'
       };
       var sentFrame = false;
       if (shouldSendFrame(clean, turnIndex)) {
@@ -242,6 +285,7 @@
         return { ok: false, status: 402 };
       }
       if (!res.ok || !d || !d.reply) {
+        if (window.AltraviaVoiceNotice) window.AltraviaVoiceNotice((d && d.error && d.error.message) || 'Non sono riuscita a rispondere. Riprova a parlare.');
         return { ok: false, status: res.status };
       }
 
@@ -249,7 +293,10 @@
       history.push({ role: 'user', text: clean });
       history.push({ role: 'assistant', text: d.reply });
 
-      var spoke = await speakReply(d.reply);
+      var spoke = false;
+      try { spoke = await speakReply(d.reply); } catch (_) { spoke = false; }
+      if (active && !spoke && window.AltraviaVoiceNotice) window.AltraviaVoiceNotice(vcVoiceError || 'Non sono riuscita a riprodurre la risposta. Chiudi e riapri la videochiamata per riprovare.');
+      vcVoiceError = '';
       if (window.AltraviaPiani) window.AltraviaPiani.refresh();
       return { ok: true, reply: d.reply, sentFrame: sentFrame, spoke: spoke, turnIndex: turnIndex };
     } catch (_) {
@@ -263,7 +310,53 @@
     }
   }
 
+  var sharedRecording = null;
+  function startSharedRecording() {
+    var R = window.AltraviaRecorder;
+    var tracks = stream && stream.getAudioTracks ? stream.getAudioTracks() : [];
+    if (!active || muted || busyTurn || !tracks.length) return;
+    setState('listening');
+    var control = {};
+    sharedRecording = control;
+    var cancelled = function () { return sharedRecording !== control || !active; };
+    R.record(new MediaStream(tracks), { control: control, cancel: cancelled }).then(function (out) {
+      if (cancelled()) return;
+      sharedRecording = null;
+      if (muted || busyTurn) return;
+      var hasAudio = out && out.blob && out.blob.size >= 400;
+      if (!hasAudio || !(out.spoke || out.manual || !out.meterUsed)) {
+        beginListening();
+        return;
+      }
+      setState('thinking');
+      var thisCall = callGeneration;
+      return R.transcribe(out.blob, 'it-IT').then(function (text) {
+        if (!active || thisCall !== callGeneration) return;
+        if (text && text.trim()) handleTurn(text.trim());
+        else if (!muted) beginListening();
+      }, function (err) {
+        if (!active || thisCall !== callGeneration) return;
+        var message = (err && err.message) || 'Non sono riuscita a trascrivere la voce. Riprova.';
+        if (window.AltraviaVoiceNotice) window.AltraviaVoiceNotice(message);
+        setState('muted', message);
+        muted = true;
+        if (btnMic) { btnMic.classList.add('is-muted'); btnMic.textContent = '🎙️ Microfono spento'; btnMic.setAttribute('aria-pressed', 'true'); }
+      });
+    }).catch(function () {
+      if (sharedRecording === control) sharedRecording = null;
+      if (active && !muted) {
+        setState('muted', 'Il microfono si è interrotto. Tocca il microfono per riprovare.');
+        muted = true;
+        if (btnMic) { btnMic.classList.add('is-muted'); btnMic.textContent = '🎙️ Microfono spento'; btnMic.setAttribute('aria-pressed', 'true'); }
+      }
+    });
+  }
+
   function startRecorderFallback() {
+    if (window.AltraviaRecorder && window.AltraviaRecorder.supported()) {
+      startSharedRecording();
+      return;
+    }
     if (!active || muted || busyTurn || !stream || !window.MediaRecorder) return;
     var audioTracks = stream.getAudioTracks ? stream.getAudioTracks() : [];
     if (!audioTracks.length) return;
@@ -279,19 +372,26 @@
         if (blob.size < 1800) { beginListening(); return; }
         setState('thinking');
         try {
-          var b64 = await new Promise(function (res) {
-            var rd = new FileReader();
-            rd.onloadend = function () { res(String(rd.result || '')); };
-            rd.readAsDataURL(blob);
-          });
-          var headers = { 'Content-Type': 'application/json' };
+          var headers = {
+            'Content-Type': blob.type || 'audio/webm',
+            'X-Altravi-Lang': 'it-IT',
+            'X-Altravi-Device': deviceId(),
+            'X-Altravi-Seconds': String(Math.max(1, Math.round((Date.now() - started) / 1000)))
+          };
           var tok = getToken();
           if (tok) headers.Authorization = 'Bearer ' + tok;
-          var r = await fetch(API + '/transcribe', {
-            method: 'POST',
-            headers: headers,
-            body: JSON.stringify({ audio: b64, lang: 'it' })
-          });
+          var r = await fetch(API + '/transcribe', { method: 'POST', headers: headers, body: blob });
+          if (!r.ok) {
+            var problem = await r.json().catch(function () { return {}; });
+            var message = (problem && problem.error && problem.error.message) || (r.status === 401 ? 'L’accesso è scaduto. Entra di nuovo per continuare a parlare.' : 'Non sono riuscita a trascrivere la voce. Riprova.');
+            if (window.AltraviaVoiceNotice) window.AltraviaVoiceNotice(message);
+            if (r.status === 401 || r.status === 402 || r.status === 429) {
+              muted = true;
+              setState('muted', message);
+              if (btnMic) { btnMic.classList.add('is-muted'); btnMic.textContent = '🎙️ Microfono spento'; btnMic.setAttribute('aria-pressed', 'true'); }
+            } else if (active && !muted) beginListening();
+            return;
+          }
           var j = await r.json().catch(function () { return {}; });
           if (j && j.text && j.text.trim()) handleTurn(j.text.trim());
           else if (active && !muted) beginListening();
@@ -320,7 +420,7 @@
           var rms = Math.sqrt(sum / buf.length);
           var now = Date.now();
           if (rms > 0.03) spokeAt = now;
-          if ((spokeAt && now - spokeAt > 1300) || (now - started > 5500)) {
+          if ((spokeAt && now - spokeAt > 2400) || (now - started > 15000)) {
             clearInterval(vadTimer); vadTimer = null;
             try { recorder.stop(); } catch (_) {}
           }
@@ -337,7 +437,8 @@
     setState('listening');
 
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) {
+    // La registrazione inviata al servizio trascrive meglio l'italiano e riduce il rumore.
+    if ((window.MediaRecorder && stream && stream.getAudioTracks && stream.getAudioTracks().length) || !SR) {
       startRecorderFallback();
       return;
     }
@@ -392,6 +493,17 @@
 
   async function openCall() {
     if (active) return;
+    if (window.AltraviaRecorder && window.AltraviaRecorder.primeAudioContext) window.AltraviaRecorder.primeAudioContext();
+    try {
+      if (!vcPlayback) {
+        vcPlayback = new Audio();
+        vcPlayback.setAttribute('playsinline', '');
+        vcPlayback.preload = 'auto';
+      }
+      vcPlayback.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAABAAEA';
+      var unlocked = vcPlayback.play();
+      if (unlocked && unlocked.catch) unlocked.catch(function () {});
+    } catch (_) {}
     if (window.AltraviaVoice && window.AltraviaVoice.stop) window.AltraviaVoice.stop();
     active = true;
     muted = false;
@@ -425,6 +537,7 @@
 
   function closeCall() {
     active = false;
+    callGeneration++;
     busyTurn = false;
     if (callTick) { clearInterval(callTick); callTick = null; }
     stopListening();
