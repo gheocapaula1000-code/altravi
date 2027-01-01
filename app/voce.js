@@ -5,7 +5,7 @@
   var MAX = 1200;
   var enabled = true;
   var native = false;
-  // 0.1.51: scelta della voce, «livia» (predefinita) oppure «andrea». Al servizio si manda solo il nome.
+  // 0.1.52: scelta della voce, «livia» (predefinita) oppure «andrea». Al servizio si manda solo il nome.
   var VOCI = ['livia', 'andrea'];
   var voceScelta = 'livia';
   try { var vs = localStorage.getItem('altravia_voce_scelta'); if (VOCI.indexOf(vs) >= 0) voceScelta = vs; } catch (_) {}
@@ -571,7 +571,7 @@
     try { localStorage.setItem('altravia_voice_native', native ? '1' : '0'); } catch (_) {}
     if (current) current.native = native;
   });
-  // 0.1.51: «Voce» nel menu laterale, con Livia e Andrea e un piccolo ascolto di prova.
+  // 0.1.52: «Voce» nel menu laterale, con Livia e Andrea e un piccolo ascolto di prova.
   var esempioAudio = null;
   var esempioBottone = null;
   function fermaEsempio() {
@@ -625,7 +625,7 @@
       if (esempioBottone === b) { fermaEsempio(); return; }
       fermaEsempio();
       try { stop(); } catch (_) {}
-      var a = new Audio('/app/voci/esempio-' + v + '.mp3?v=0.1.51');
+      var a = new Audio('/app/voci/esempio-' + v + '.mp3?v=0.1.52');
       esempioAudio = a; esempioBottone = b;
       b.textContent = '■ Ferma'; b.setAttribute('aria-pressed', 'true');
       stato.hidden = true;
@@ -683,7 +683,7 @@
       righe[v] = { box: box, radio: radio, segno: segno };
     });
     sez.appendChild(stato);
-    // 0.1.51: «Condividi Altravì» nel menu laterale, apre la pagina per tutti /condividi/.
+    // 0.1.52: «Condividi Altravì» nel menu laterale, apre la pagina per tutti /condividi/.
     var cond = document.createElement('a');
     cond.className = 'menu-voce storico-secondario lato-link lato-condividi';
     cond.id = 'lato-condividi';
