@@ -102,3 +102,76 @@
   text-decoration: none;
   margin: 12px 0 6px;
 }
+
+/* Altravì — ricarica extra, acquisto dei piani e caselle obbligatorie */
+.plan-extra { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(128, 128, 128, 0.22); }
+.plan-meter-fill.extra { background: #2e9d6a; }
+.plan-shop { margin: 12px 0 4px; text-align: left; }
+.plan-ricarica {
+  border: 1px solid rgba(46, 157, 106, 0.45);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: rgba(46, 157, 106, 0.07);
+}
+.plan-ricarica .plan-buy { white-space: normal; }
+.plan-periodo {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0 4px;
+}
+.plan-periodo button {
+  flex: 1;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  background: transparent;
+  color: inherit;
+  border-radius: 999px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.plan-periodo button[aria-pressed="true"] {
+  border-color: #b46a1e;
+  background: rgba(180, 120, 40, 0.14);
+  font-weight: 700;
+}
+.plan-card { flex-wrap: wrap; }
+.plan-buy { padding: 8px 12px; font-size: 0.92rem; }
+.plan-buy[disabled] { opacity: 0.5; cursor: not-allowed; }
+.plan-soon { font-size: 0.86rem; opacity: 0.75; }
+.plan-checks { margin: 12px 0 6px; display: grid; gap: 8px; }
+.plan-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 400;
+  cursor: pointer;
+}
+.plan-check input {
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  flex-shrink: 0;
+}
+.plan-check a { color: inherit; text-decoration: none; }
+.plan-check-hint { margin: 0; font-size: 13px; opacity: 0.8; }
+.plan-buy-msg { margin: 8px 0 0; font-size: 14px; text-align: center; }
+.plan-manage-row { margin: 12px 0 0; text-align: center; }
+.plan-manage {
+  background: none;
+  border: 0;
+  padding: 4px;
+  font: inherit;
+  font-size: 13px;
+  color: inherit;
+  opacity: 0.7;
+  text-decoration: none;
+  cursor: pointer;
+}
