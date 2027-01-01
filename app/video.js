@@ -45,14 +45,35 @@
 
   function closeDlg() { try { dlg.close(); } catch (_) { dlg.removeAttribute('open'); } }
 
+  // Gratis: i video sono nei piani a pagamento. Si mostra una riga gentile e il tasto per vedere i piani.
+  function showPaidNote(el, daFoto) {
+    if (!el) return;
+    el.textContent = '';
+    var span = document.createElement('span');
+    span.textContent = daFoto
+      ? 'Rendere vive le foto è disponibile con i piani a pagamento. '
+      : 'I video sono disponibili con i piani a pagamento. ';
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'link-btn video-piani';
+    b.textContent = 'Vedi i piani';
+    b.addEventListener('click', function () {
+      closeDlg();
+      closeFoto();
+      if (window.AltraviaPiani && window.AltraviaPiani.open) window.AltraviaPiani.open();
+    });
+    el.appendChild(span);
+    el.appendChild(b);
+  }
+
   function refreshLeft() {
     if (!left) return;
+    left.textContent = '';
     if (!getToken()) { left.textContent = 'Per creare un video entra con la tua email.'; return; }
     fetch(API + '/video/info', { method: 'GET', headers: headers() }).then(function (r) { return r.json(); }).then(function (d) {
-      if (!d || !d.ok) { left.textContent = ''; return; }
-      if (!d.massimo) { left.textContent = 'I video sono disponibili con i piani a pagamento.'; return; }
-      left.textContent = 'Video rimasti questo mese: ' + d.rimasti + ' su ' + d.massimo + '.';
-    }).catch(function () { left.textContent = ''; });
+      if (!d || !d.ok) return;
+      if (!d.consentito) showPaidNote(left, false);
+    }).catch(function () {});
   }
 
   btn.addEventListener('click', openDlg);
@@ -251,6 +272,10 @@
           if (msgEl) msgEl.textContent = daFoto ? 'Per rendere viva una foto entra con la tua email.' : 'Per creare un video entra con la tua email.';
           return;
         }
+        if (d.error && d.error.code === 'video_plan_required') {
+          showPaidNote(msgEl, daFoto);
+          return;
+        }
         if (!d.ok || !d.id) {
           if (msgEl) msgEl.textContent = (d.error && d.error.message) || (daFoto ? 'Non riesco a rendere viva la foto adesso.' : 'Non riesco a creare il video adesso.');
           return;
@@ -316,11 +341,12 @@
       if (fotoMsg) fotoMsg.textContent = '';
       try { if (!dlgFoto.open) dlgFoto.showModal(); } catch (_) { dlgFoto.setAttribute('open', ''); }
       if (fotoLeft) {
+        fotoLeft.textContent = '';
         if (!getToken()) fotoLeft.textContent = 'Per rendere viva una foto entra con la tua email.';
         else fetch(API + '/video/info', { method: 'GET', headers: headers() }).then(function (r) { return r.json(); }).then(function (d) {
-          if (!d || !d.ok) { fotoLeft.textContent = ''; return; }
-          fotoLeft.textContent = !d.massimo ? 'Rendere vive le foto è disponibile con i piani a pagamento.' : ('Video e foto vive rimasti questo mese: ' + d.rimasti + ' su ' + d.massimo + '.');
-        }).catch(function () { fotoLeft.textContent = ''; });
+          if (!d || !d.ok) return;
+          if (!d.consentito) showPaidNote(fotoLeft, true);
+        }).catch(function () {});
       }
     });
   }

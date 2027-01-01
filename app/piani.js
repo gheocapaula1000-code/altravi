@@ -176,7 +176,7 @@
       introEl.textContent = 'Hai usato tutto il limite di questa settimana. Si azzera ' + resetText + '.';
     } else {
       titleEl.textContent = 'Il tuo piano Altravì';
-      introEl.textContent = 'Un solo limite settimanale per tutto: domande, voce e immagini. Si azzera ogni lunedì.';
+      introEl.textContent = 'Un solo limite settimanale per tutto: domande, voce, immagini e video. Si azzera ogni lunedì.';
     }
     exhaustedView = !!opts.exhausted;
     renderSummary(st);
