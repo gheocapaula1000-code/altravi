@@ -206,3 +206,96 @@
   opacity: 0.78;
   margin: 0 0 10px;
 }
+/* Crea un video (0.1.53) */
+.video-formato {
+  border: 0;
+  padding: 0;
+  margin: 8px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 0.92rem;
+}
+.video-formato legend {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.video-formato label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.video-attesa {
+  width: 100%;
+  max-width: 220px;
+  aspect-ratio: 9 / 16;
+  max-height: 320px;
+  border-radius: 14px;
+  margin: 8px 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 12px;
+  box-sizing: border-box;
+  background: linear-gradient(135deg, rgba(212, 160, 60, 0.18), rgba(130, 80, 200, 0.18));
+  border: 1px solid rgba(128, 128, 128, 0.22);
+}
+.video-attesa.orizzontale {
+  max-width: 420px;
+  aspect-ratio: 16 / 9;
+}
+.video-barra {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(128, 128, 128, 0.25);
+  overflow: hidden;
+}
+.video-barra span {
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #d4a03c, #8250c8);
+  animation: video-scorre 1.6s ease-in-out infinite;
+}
+@keyframes video-scorre {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(250%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .video-barra span { animation: none; width: 100%; opacity: 0.6; }
+}
+.video-stato {
+  margin: 4px 0 0;
+  font-size: 0.92rem;
+}
+.gen-video-wrap {
+  margin: 8px 0;
+}
+.gen-video {
+  width: 100%;
+  max-width: 300px;
+  max-height: 70vh;
+  border-radius: 14px;
+  display: block;
+  background: #000;
+  border: 1px solid rgba(128, 128, 128, 0.22);
+}
+.gen-video-wrap.orizzontale .gen-video {
+  max-width: 480px;
+}
+.azioni .scarica-video,
+.azioni .condividi-video {
+  background: rgba(180, 120, 40, 0.12);
+  border: 1px solid rgba(180, 120, 40, 0.32);
+  color: inherit;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
