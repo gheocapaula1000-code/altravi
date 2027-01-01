@@ -1,4 +1,4 @@
-/* Altravì — «Videochiamata» a schermo intero, mani libere, sfera viva, fotocamera piccola e limite sul piano Gratis. v0.1.69 */
+/* Altravì — «Videochiamata» a schermo intero, mani libere, sfera viva, fotocamera piccola e limite sul piano Gratis. v0.1.70 */
 (function () {
   'use strict';
 
@@ -333,7 +333,7 @@
   function beginListening() {
     if (!active || muted || busyTurn) return;
     stopListening();
-    setState('listening', 'Ti ascolto… parla pure');
+    setState('listening');
 
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
