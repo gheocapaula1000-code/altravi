@@ -404,3 +404,8 @@
   flex: none;
 }
 .memoria-privacy { font-size: 0.88rem; margin-top: 12px; }
+/* Il video appena pronto si vede dall'inizio, sotto la barra in alto (niente striscia nera del video precedente). */
+.video-progress,
+.msg:has(.gen-video) {
+  scroll-margin-top: 84px;
+}

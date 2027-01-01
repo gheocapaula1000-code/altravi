@@ -113,7 +113,7 @@
       '<div class="video-attesa' + (formatoScelto === 'orizzontale' ? ' orizzontale' : '') + '"><div class="video-barra"><span></span></div></div>' +
       '<p class="video-stato" role="status" aria-live="polite">Ci vuole circa un minuto. Puoi continuare a usare Altravì nel frattempo.</p>';
     chat.appendChild(b);
-    b.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    b.scrollIntoView({ behavior: 'smooth', block: 'start' });
     return b;
   }
 
@@ -172,7 +172,7 @@
     sh.addEventListener('click', function () { shareVideo(data.video, sh); });
     azioni.appendChild(sh);
     card.appendChild(azioni);
-    card.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function fetchBlob(url) {
