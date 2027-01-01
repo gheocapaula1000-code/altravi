@@ -134,9 +134,9 @@
   function shouldSendFrame(text, idx) {
     if (!videoEl || !stream || !stream.getVideoTracks || !stream.getVideoTracks().length) return false;
     if (videoEl.videoWidth < 20 || videoEl.videoHeight < 20) return false;
+    // Invia l'immagine solo quando la domanda riguarda ciò che la fotocamera mostra.
     if (VISUAL_RE.test(text || '')) return true;
-    // Al massimo un fotogramma iniziale o ogni 3 turni, mai di continuo
-    return idx === 1 || (idx > 1 && idx % 3 === 0);
+    return /\b(mostro|mostrarti|mostra|riconosci|identifica|indosso|tengo|quell[oaie]|dimmi cosa|cosa c['’]?è|che c['’]?è|puoi vedere|riesci a vedere|vedo|look|see this)\b/i.test(text || '');
   }
 
   function captureFrameDataUrl() {
