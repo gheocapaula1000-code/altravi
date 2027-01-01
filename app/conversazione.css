@@ -178,3 +178,12 @@ html.talk-open .voice-blocked{z-index:95}
   .talk-stars,.talk-nebula,.talk-orbit,.talk-particles,.talk-avatar .talk-face,.talk-avatar .talk-halo{animation:none!important}
   .talk-halo,.talk-level,.talk-avatar[data-phase] .talk-face{transform:none!important}
 }
+
+/* 0.1.49: mentre Altravì parla, toccare la sfera la ferma. */
+.talk-avatar[data-phase="speaking"],
+.talk-view.talk-cam-on .talk-avatar[data-phase="speaking"]{cursor:pointer;pointer-events:auto;touch-action:manipulation;z-index:5;-webkit-tap-highlight-color:transparent}
+.talk-avatar[data-phase="speaking"]:focus-visible{outline:3px solid #fff;outline-offset:4px;border-radius:50%}
+.talk-interrupt-stop{display:none}
+.talk-avatar[data-phase="speaking"] .talk-interrupt-stop{display:flex;position:absolute;left:50%;bottom:0;transform:translateX(-50%);align-items:center;justify-content:center;gap:6px;min-width:32px;padding:6px 12px;border-radius:999px;background:rgba(20,12,40,.78);color:#fff;border:1px solid rgba(255,255,255,.65);font:600 14px/1.2 inherit;font-family:inherit;white-space:nowrap;z-index:6;pointer-events:none}
+.talk-view.talk-cam-on .talk-avatar[data-phase="speaking"] .talk-interrupt-stop{bottom:-8px;padding:3px 7px}
+.talk-view.talk-cam-on .talk-interrupt-text{display:none}

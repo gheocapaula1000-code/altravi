@@ -198,6 +198,8 @@
     }
   });
 
+  var activeCancel = null;
+  window.AltraviaCancelAnswer = function () { if (activeCancel) activeCancel(); };
   async function ask(text, spoken) {
     if (busy) return;
     var attApi = window.AltraviaAttachments;
@@ -220,6 +222,19 @@
     autosize();
     var w = addWaiting();
     var ctrl = new AbortController();
+    var interrupted = false;
+    var partialAnswer = '';
+    var cancelAsk = function () { interrupted = true; ctrl.abort(); };
+    var keptInterrupted = false;
+    function keepInterrupted() {
+      if (keptInterrupted) return;
+      keptInterrupted = true;
+      if (!partialAnswer.trim()) return;
+      addBot({ reply: partialAnswer.trim() }, text);
+      history.push({ role: 'user', text: text });
+      history.push({ role: 'assistant', text: partialAnswer.trim() });
+    }
+    activeCancel = cancelAsk;
     var timer = setTimeout(function () { ctrl.abort(); }, 75000);
     try {
       if (window.AltraviaSession) await window.AltraviaSession.ensure();
@@ -258,7 +273,7 @@
           liveEl.innerHTML = renderText(shown);
         };
         var handleEvent = function (block) {
-          if (requestEpoch !== privateEpoch) return;
+          if (requestEpoch !== privateEpoch || interrupted) return;
           var event = 'message', lines = [];
           block.split(/\r?\n/).forEach(function (line) {
             if (line.indexOf('event:') === 0) event = line.slice(6).trim();
@@ -270,10 +285,10 @@
           if (event === 'start' && d && typeof d.mayReplace === 'boolean') {
             mayReplace = d.mayReplace;
           } else if (event === 'delta' && d.text) {
-            shown += d.text; showLive();
+            shown += d.text; partialAnswer = shown; showLive();
             if (V && !mayReplace) V.append(vs, d.text);
           } else if (event === 'replace' && typeof d.text === 'string') {
-            shown = d.text; showLive();
+            shown = d.text; partialAnswer = shown; showLive();
             if (V && !mayReplace) V.correct(vs, d.text);
           } else if (event === 'done' || event === 'error') {
             data = d;
@@ -305,6 +320,7 @@
       w.stop();
       w.el.remove();
       if (requestEpoch !== privateEpoch) return;
+      if (interrupted) { keepInterrupted(); return; }
       if (res.ok && data && data.ok && data.reply) {
         if (V) V.finish(vs, data.reply);
         addBot(data, text);
@@ -324,12 +340,19 @@
         addError((data && data.error && data.error.message) || 'Altravì non riesce a rispondere in questo momento. Riprova tra qualche minuto.');
       }
     } catch (err) {
+      if (interrupted && requestEpoch === privateEpoch) {
+        w.stop();
+        w.el.remove();
+        keepInterrupted();
+        return;
+      }
       if (V) V.fail(vs);
       w.stop();
       w.el.remove();
       addError(err && err.name === 'AbortError' ? 'Altravì ci sta mettendo troppo tempo. Riprova tra poco.' : (navigator.onLine === false ? 'Non riesco a collegarmi ad Altravì. Controlla la connessione e riprova.' : 'Altravì non è disponibile in questo momento. Riprova più tardi.'));
     } finally {
       clearTimeout(timer);
+      if (activeCancel === cancelAsk) activeCancel = null;
       if (requestEpoch !== privateEpoch) {
         if (typeof w !== 'undefined') { w.stop(); w.el.remove(); }
         if (V) V.reset();

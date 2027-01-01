@@ -86,6 +86,11 @@
   })();
 
   var avatar = view.querySelector('#talk-avatar');
+  var stopBadge = document.createElement('span');
+  stopBadge.className = 'talk-interrupt-stop';
+  stopBadge.setAttribute('aria-hidden', 'true');
+  stopBadge.innerHTML = '<span>■</span><span class="talk-interrupt-text">Tocca per fermare</span>';
+  avatar.appendChild(stopBadge);
   var stateEl = view.querySelector('#talk-state');
   var heardEl = view.querySelector('#talk-heard');
   var logEl = view.querySelector('#talk-log');
@@ -119,6 +124,9 @@
   var lastFocus = null;
   var wakeLock = null;
   var activeSources = 0;
+  var audioGeneration = 0;
+  var interruptMonitor = null;
+  var interruptedRefs = [];
   var lastAudioAt = 0;
   var voiceRequestedAt = 0;
   var pendingVoice = 0;
@@ -219,7 +227,7 @@
         target = Math.max(0.12, Math.min(1, target));
       }
     } else if (phase === 'listening' && !muted) {
-      try { target = Math.min(1, level() * 6); } catch (_) { target = 0; }
+      try { target = Math.min(1, (interruptMonitor ? interruptMonitor.level() : level()) * 6); } catch (_) { target = 0; }
     }
     // Salita rapida, discesa morbida: movimento fluido, mai a scatti.
     orbLevel += (target - orbLevel) * (target > orbLevel ? 0.28 : 0.08);
@@ -263,6 +271,19 @@
     view.setAttribute('data-phase', p);
     avatar.setAttribute('data-phase', p);
     if (text != null) stateEl.textContent = text;
+    if (p === 'speaking') {
+      avatar.removeAttribute('aria-hidden');
+      avatar.setAttribute('role', 'button');
+      avatar.setAttribute('tabindex', '0');
+      avatar.setAttribute('aria-label', 'Tocca la sfera per fermare Altravì e parlare');
+      avatar.title = 'Tocca per fermare e parlare';
+    } else {
+      avatar.setAttribute('aria-hidden', 'true');
+      avatar.removeAttribute('role');
+      avatar.removeAttribute('tabindex');
+      avatar.removeAttribute('aria-label');
+      avatar.removeAttribute('title');
+    }
   }
   function language() {
     if (!nativeToggle || !nativeToggle.checked) return 'it-IT';
@@ -296,8 +317,10 @@
           activeSources++;
           lastAudioAt = Date.now();
           var node = this, done = false;
+          var generation = audioGeneration;
           node.addEventListener('ended', function () {
             if (done) return; done = true;
+            if (generation !== audioGeneration) return;
             activeSources = Math.max(0, activeSources - 1);
             lastAudioAt = Date.now();
           });
@@ -315,7 +338,8 @@
           activeSources++;
           lastAudioAt = Date.now();
           var done = false;
-          var fin = function () { if (done) return; done = true; activeSources = Math.max(0, activeSources - 1); lastAudioAt = Date.now(); };
+          var generation = audioGeneration;
+          var fin = function () { if (done) return; done = true; if (generation !== audioGeneration) return; activeSources = Math.max(0, activeSources - 1); lastAudioAt = Date.now(); };
           el.addEventListener('ended', fin, { once: true });
           el.addEventListener('pause', fin, { once: true });
         }
@@ -544,6 +568,11 @@
   }
   function startListening() {
     if (!open || muted) return;
+    if (interruptMonitor) {
+      var keptStream = interruptMonitor.stop(true);
+      interruptMonitor = null;
+      adoptMic(keptStream);
+    }
     if (reserveMode) { startReserve(); return; }
     if (rec || recStarting) return;
     if (!SR) { startReserve(); return; }
@@ -710,10 +739,12 @@
         var t = lastBotText();
         if (t) heardEl.textContent = t.length > 220 ? '…' + t.slice(-220) : t;
       }
+      // Apre già il microfono mentre arriva la prima frase, così è pronto quando Altravì parla.
+      if (phase === 'thinking' && pendingVoice > 0 && !muted && !interruptMonitor && !document.hidden && window.AltraviaInterrupt) startBargeWatch();
       if (activeSources > 0 && phase !== 'speaking') {
-        setPhase('speaking', 'Sto parlando…');
+        setPhase('speaking', muted ? 'Sto parlando… tocca la sfera per fermarmi.' : 'Sto parlando… di’ «stop» o tocca la sfera per fermarmi.');
         speakingSince = Date.now();
-        startBargeWatch();
+        if (!interruptMonitor) startBargeWatch();
       }
       var blocked = document.getElementById('voice-blocked');
       if (blocked && !blocked.hidden && !blockedNoted) {
@@ -730,14 +761,14 @@
         if (full) addLog('Altravì', full, isError ? 'error' : 'bot');
         heardEl.textContent = '';
         logged = true;
-        if (isError) { clearInterval(watchTimer); stopBargeWatch(); afterAnswer(); return; }
+        if (isError) { clearInterval(watchTimer); finishBargeWatch(); afterAnswer(); return; }
       }
       if (activeSources > 0 || pendingVoice > 0) return;
       var idleFor = now - Math.max(lastAudioAt, voiceRequestedAt, answerDoneAt);
       var spoke = lastAudioAt >= started;
       if ((spoke && idleFor > 700) || (!spoke && now - answerDoneAt > 6000) || now - started > 120000) {
         clearInterval(watchTimer);
-        stopBargeWatch();
+        finishBargeWatch();
         afterAnswer();
       }
     }, 120);
@@ -749,32 +780,122 @@
   }
 
   /* ---------- Interruzione mentre Altravì parla ---------- */
+  function adoptMic(st) {
+    if (!st) return;
+    if (!open || !hasLiveTrack(st)) {
+      try { st.getTracks().forEach(function (t) { t.stop(); }); } catch (_) {}
+      return;
+    }
+    if (stream === st) return;
+    closeMic();
+    stream = st;
+    if (!isIOS()) {
+      try {
+        var C = window.AudioContext || window.webkitAudioContext;
+        if (C) {
+          audioCtx = new C();
+          var src = audioCtx.createMediaStreamSource(st);
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 1024;
+          src.connect(analyser);
+          levelBuf = new Uint8Array(analyser.fftSize);
+          if (audioCtx.state !== 'running') { var rp = audioCtx.resume(); if (rp && rp.catch) rp.catch(function () {}); }
+        }
+      } catch (_) { analyser = null; }
+    }
+  }
+  function currentSpoken() {
+    var V = window.AltraviaVoice;
+    var refs = V && V.spokenText ? V.spokenText() : [];
+    if (!refs.length) {
+      var last = lastBotText();
+      if (last) refs = [last];
+    }
+    if (refs.length) interruptedRefs = refs.slice();
+    return refs;
+  }
   function startBargeWatch() {
     stopBargeWatch();
-    if (!analyser || muted) return;
-    var loudSince = 0;
-    bargeTimer = setInterval(function () {
-      if (!open || phase !== 'speaking' || muted) return;
-      var l = level();
-      var now = Date.now();
-      if (now - speakingSince < 500) { noiseFloor = Math.max(noiseFloor * 0.9, l); return; }
-      var threshold = Math.max(0.045, noiseFloor * 3.2);
-      if (l > threshold) {
-        if (!loudSince) loudSince = now;
-        if (now - loudSince >= BARGE_MS) bargeIn();
-      } else {
-        loudSince = 0;
-        noiseFloor = noiseFloor * 0.95 + l * 0.05;
+    if (muted || !open) return;
+    if (!window.AltraviaInterrupt || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+    var myTurn = turn;
+    interruptMonitor = window.AltraviaInterrupt.start({
+      ios: isIOS(),
+      standalone: isStandalone(),
+      refs: currentSpoken,
+      previousRefs: function () { return interruptedRefs; },
+      isSpeaking: function () { return open && !muted && myTurn === turn && phase === 'speaking'; },
+      resumeAudio: function () {
+        try { if (window.AltraviaVoice && window.AltraviaVoice.resumeAfterMic) window.AltraviaVoice.resumeAfterMic(); } catch (_) {}
+      },
+      onInterrupt: function () {
+        stopAnswerNow();
+        setPhase('listening', 'Ti ascolto… parla pure.');
+        heardEl.textContent = '';
+        resumeBtn.hidden = true;
+        if (doneBtn) doneBtn.hidden = false;
+      },
+      onUnderstanding: function () {
+        if (doneBtn) doneBtn.hidden = true;
+      },
+      onDone: function (rest, st) {
+        interruptMonitor = null;
+        if (doneBtn) doneBtn.hidden = true;
+        if (!open || muted) {
+          if (st) st.getTracks().forEach(function (t) { t.stop(); });
+          if (open && muted) setPhase('muted', 'Microfono spento.');
+          return;
+        }
+        if (rest) {
+          st && st.getTracks().forEach(function (t) { t.stop(); });
+          closeMic();
+          setAudioSession('playback');
+          submitSpoken(rest.slice(0, 2000));
+        } else {
+          adoptMic(st);
+          startListening();
+        }
       }
-    }, 60);
+    });
   }
-  function stopBargeWatch() { clearInterval(bargeTimer); bargeTimer = null; }
-  function bargeIn() {
-    stopBargeWatch();
+  function stopBargeWatch() {
+    clearInterval(bargeTimer); bargeTimer = null;
+    if (interruptMonitor) {
+      var m = interruptMonitor;
+      interruptMonitor = null;
+      m.stop(false);
+    }
+  }
+  function finishBargeWatch() {
+    // La risposta è finita: riuso lo stesso microfono per ascoltare la domanda successiva.
+    if (!interruptMonitor) return;
+    var m = interruptMonitor;
+    interruptMonitor = null;
+    adoptMic(m.stop(!muted && open));
+  }
+  function stopAnswerNow() {
     turn++;
     clearInterval(watchTimer);
-    try { if (window.AltraviaVoice) window.AltraviaVoice.stop(); } catch (_) {}
+    try {
+      if (window.AltraviaVoice) {
+        if (window.AltraviaVoice.interrupt) window.AltraviaVoice.interrupt();
+        else window.AltraviaVoice.stop();
+      }
+    } catch (_) {}
+    try { if (window.AltraviaCancelAnswer) window.AltraviaCancelAnswer(); } catch (_) {}
+    audioGeneration++;
+    activeSources = 0;
+    orbOutAnalysers.length = 0;
+    orbLevel = 0;
+    view.style.setProperty('--lvl', '0');
+    setPhase('listening', 'Ti ascolto… parla pure.');
+  }
+  function bargeIn() {
+    if (!open) return;
+    finishBargeWatch();
+    stopAnswerNow();
     if (muted) { setPhase('muted', 'Microfono spento.'); return; }
+    if (preferRecording()) reserveMode = true;
     startListening();
   }
 
@@ -892,8 +1013,16 @@
       stopRecognition();
       if (reserveMode) stopReserve();
       stopBargeWatch();
+      if (doneBtn) doneBtn.hidden = true;
+      if (phase === 'speaking') {
+        setAudioSession('playback');
+        stateEl.textContent = 'Sto parlando… tocca la sfera per fermarmi.';
+      }
       heardEl.textContent = '';
       if (phase === 'listening' || phase === 'problem') setPhase('muted', 'Microfono spento.');
+    } else if (phase === 'speaking') {
+      stateEl.textContent = 'Sto parlando… di’ «stop» o tocca la sfera per fermarmi.';
+      startBargeWatch();
     } else if (phase === 'muted' || phase === 'listening') {
       if (isIOS() && micAsked && !micReady && micDenied && !SR) { problem(deniedMessage()); return; }
       startListening();
@@ -904,7 +1033,20 @@
   view.querySelector('#talk-exit').addEventListener('click', closeView);
   view.querySelector('#talk-exit-top').addEventListener('click', closeView);
   muteBtn.addEventListener('click', toggleMute);
+  function tapOrb(e) {
+    if (!open || phase !== 'speaking') return;
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    var R = recorder();
+    if (R && R.primeAudioContext) R.primeAudioContext();
+    bargeIn();
+  }
+  avatar.addEventListener('click', tapOrb);
+  avatar.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') tapOrb(e);
+  });
+
   if (doneBtn) doneBtn.addEventListener('click', function () {
+    if (interruptMonitor && interruptMonitor.following()) { interruptMonitor.finish(); return; }
     if (reserveControl && reserveControl.stop) reserveControl.stop(true);
   });
   resumeBtn.addEventListener('click', function () {
@@ -922,8 +1064,18 @@
   document.addEventListener('keydown', function (e) { if (open && e.key === 'Escape') closeView(); });
   document.addEventListener('visibilitychange', function () {
     if (!open) return;
-    if (document.hidden) stopRecognition();
-    else if (!muted && phase === 'listening') { keepAwake(); startListening(); }
+    if (document.hidden) {
+      stopRecognition();
+      if (interruptMonitor) {
+        var following = interruptMonitor.following();
+        stopBargeWatch();
+        if (following) { if (doneBtn) doneBtn.hidden = true; promptResume(); }
+      }
+    } else if (!muted && phase === 'listening') {
+      if (!interruptMonitor || !interruptMonitor.following()) { keepAwake(); startListening(); }
+    } else if (!muted && phase === 'speaking') {
+      if (!interruptMonitor) startBargeWatch();
+    }
   });
   window.addEventListener('pagehide', function () { if (open) closeView(); });
 

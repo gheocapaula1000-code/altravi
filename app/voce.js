@@ -41,7 +41,7 @@
   function norm(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
 
   function unlock(keepSession) {
-    if (!keepSession) setAudioSession('playback');
+    if (!keepSession) setAudioSession(window.AltraviaInterrupt && window.AltraviaInterrupt.duplex() ? 'play-and-record' : 'playback');
     if (!useHtmlAudio()) {
       try {
         var C = window.AudioContext || window.webkitAudioContext;
@@ -113,6 +113,7 @@
     if (!s) return;
     clearButtonState();
     s.stopped = true;
+    s.queue = [];
     s.ctrl.abort();
     if (s.source) { try { s.source.onended = null; s.source.stop(); } catch (_) {} s.source = null; }
     if (s.url) { try { if (htmlAudio) htmlAudio.pause(); } catch (_) {} URL.revokeObjectURL(s.url); s.url = null; }
@@ -223,9 +224,12 @@
     if (blockedRetry) blockedRetry();
   });
 
+  function playbackSession() {
+    return window.AltraviaInterrupt && window.AltraviaInterrupt.duplex() ? 'play-and-record' : 'playback';
+  }
   async function play(s, audio) {
     if (s.stopped || current !== s) return;
-    setAudioSession('playback');
+    setAudioSession(playbackSession());
     if (ctx && !useHtmlAudio()) {
       await new Promise(function (resolve) {
         var c = ctx;
@@ -343,6 +347,8 @@
         var audio = await p;
         if (s.stopped || current !== s) break;
         s.speaking = true;
+        if (s.currentItem && s.currentItem !== item) { s.previousItem = s.currentItem; s.changedAt = Date.now(); }
+        s.currentItem = item;
         // Prepara la frase successiva se è arrivata mentre si generava la prima.
         if (s.queue.length) fetchItem(s, s.queue[0]);
         playing = true;
@@ -589,6 +595,34 @@
     reset: function () { stop(); latest = null; replay.clear(); say(''); clearButtons(); },
     isEnabled: function () { return enabled; },
     isSpeaking: function () { return !!(current && current.speaking && !current.stopped); },
+    spokenText: function () {
+      if (!current || current.stopped) return [];
+      var out = [];
+      if (current.currentItem) out.push(current.currentItem.text);
+      if (current.previousItem && Date.now() - (current.changedAt || 0) < 1800) out.push(current.previousItem.text);
+      return out;
+    },
+    interrupt: function () {
+      stop();
+      hideBlocked();
+      say('');
+      try { if (window.speechSynthesis && window.speechSynthesis.speaking) window.speechSynthesis.cancel(); } catch (_) {}
+    },
+    resumeAfterMic: function () {
+      var s = current;
+      if (!s || s.stopped) return;
+      try {
+        if (useHtmlAudio() && htmlAudio && s.url && s.speaking && htmlAudio.paused && !htmlAudio.ended && htmlAudio.currentTime > 0) {
+          var resume = htmlAudio.play();
+          if (resume && resume.catch) resume.catch(function () {});
+        }
+      } catch (_) {}
+      try {
+        if (ctx && !useHtmlAudio() && ctx.state !== 'running') {
+          var p = ctx.resume(); if (p && p.catch) p.catch(function () {});
+        }
+      } catch (_) {}
+    },
     split: take
   };
   window.AltraviaVoice = api;
