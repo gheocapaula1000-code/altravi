@@ -46,7 +46,7 @@
       h.textContent = p.name + (p.id === currentPlan ? ' (il tuo piano)' : '');
       var m = document.createElement('p');
       m.className = 'plan-card-meta';
-      m.textContent = p.points + ' punti · ' + p.voiceMinutes + ' min di voce · ' + p.images + ' immagini a ' + p.periodLabel;
+      m.textContent = p.points + ' punti · ' + p.voiceMinutes + ' min di voce · ' + p.images + ' immagini ' + (/^(al|a|per) /.test(p.periodLabel) ? p.periodLabel : (p.periodLabel === 'mese' ? 'al mese' : 'a ' + p.periodLabel));
       left.appendChild(h);
       left.appendChild(m);
       var right = document.createElement('div');

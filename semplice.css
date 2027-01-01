@@ -154,7 +154,7 @@ html body .limite-wa { margin: 8px 0 0; font-size: 14px; text-align: center; }
 html body .limite-wa a { color: #86efac; font-weight: 700; }
 html body #plan-cards.limite-evidenza { outline: 2px solid #a78bfa; outline-offset: 4px; border-radius: 14px; }
 
-/* --- Barra in alto 0.1.44: logo «Altravì» e sfera sempre interi, mai coperti dal piano --- */
+/* --- Barra in alto 0.1.45: logo «Altravì» e sfera sempre interi, mai coperti dal piano --- */
 html body header.top .top-left { flex: 0 0 auto !important; min-width: auto !important; }
 html body header.top .brand { flex: 0 0 auto !important; min-width: auto !important; }
 html body header.top .brand span { white-space: nowrap !important; overflow: visible !important; }

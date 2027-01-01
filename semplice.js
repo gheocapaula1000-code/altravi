@@ -38,9 +38,9 @@
   var lead = document.querySelector('#intro .lead');
   if (lead) lead.hidden = true;
 
-  /* ---------- Suggerimenti: al massimo tre ---------- */
+  /* ---------- Suggerimenti: al massimo quattro (due cose di tutti i giorni, due Speciale Italia) ---------- */
   var chips = document.querySelectorAll('#examples .chip');
-  for (var i = 3; i < chips.length; i++) chips[i].hidden = true;
+  for (var i = 4; i < chips.length; i++) chips[i].hidden = true;
   var exTitle = document.querySelector('#examples .examples-title');
   if (exTitle) exTitle.textContent = 'Prova con una di queste:';
 
