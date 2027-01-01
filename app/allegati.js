@@ -6,7 +6,7 @@
   var MAX_TOTAL_BYTES = 8 * 1024 * 1024;
   var MAX_IMG_DIM = 1280;
   var IMG_QUALITY = 0.82;
-  var SUPPORTED_EXT = /\.(jpg|jpeg|png|webp|gif|pdf|docx|txt|md|markdown|csv|tsv|json|xml|html|htm|log|rtf|zip)$/i;
+  var SUPPORTED_EXT = /\.(jpg|jpeg|png|webp|gif|opus|ogg|oga|m4a|mp3|wav|aac|weba|pdf|docx|txt|md|markdown|csv|tsv|json|xml|html|htm|log|rtf|zip)$/i;
 
   var pending = [];
   var strip = document.getElementById('attach-strip');
@@ -148,8 +148,9 @@
         break;
       }
       var isImg = /^image\//i.test(f.type || '') || /\.(jpg|jpeg|png|webp|gif|heic|heif)$/i.test(f.name || '');
-      if (!isImg && !SUPPORTED_EXT.test(f.name || '') && !/^(application\/(pdf|zip|x-zip-compressed|json|xml|vnd\.openxmlformats-officedocument\.wordprocessingml\.document)|text\/)/i.test(f.type || '')) {
-        err = 'Non riesco ad aprire «' + f.name + '». Puoi allegare foto, PDF, Word (.docx), testo o ZIP.';
+      var isAudio = !isImg && (/^audio\//i.test(f.type || '') || /\.(opus|ogg|oga|m4a|mp3|wav|aac|weba)$/i.test(f.name || ''));
+      if (!isImg && !isAudio && !SUPPORTED_EXT.test(f.name || '') && !/^(application\/(pdf|zip|x-zip-compressed|json|xml|vnd\.openxmlformats-officedocument\.wordprocessingml\.document)|text\/)/i.test(f.type || '')) {
+        err = 'Non riesco ad aprire «' + f.name + '». Puoi allegare foto, PDF, Word (.docx), testo, ZIP o messaggi vocali.';
         continue;
       }
       if (!isImg && f.size > MAX_FILE_BYTES) {

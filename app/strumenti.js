@@ -3,6 +3,11 @@
   var activeTool = null;
 
   var TOOL_INFO = {
+    riassumi: {
+      label: '📝 Riassumi',
+      hint: 'Incolla un link, oppure allega un PDF o un messaggio vocale di WhatsApp con il «+». Ti scrivo un riassunto breve con i punti principali.',
+      placeholder: 'Es. Riassumi questo link: https://…  Oppure allega un PDF o un vocale'
+    },
     studio: {
       label: '📚 Studia con me',
       hint: 'Scrivi un argomento, oppure allega appunti o un PDF. Ti spiego tutto in modo semplice e poi, se vuoi, ti faccio un quiz.',

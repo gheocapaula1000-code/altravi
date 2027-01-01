@@ -1,10 +1,10 @@
 /* Altravì — colonna delle conversazioni e personaggio. */
-  // 0.1.60: negli strumenti guidati il testo salvato inizia con le istruzioni interne: mostra solo la domanda della persona.
+  // 0.1.61: negli strumenti guidati il testo salvato inizia con le istruzioni interne: mostra solo la domanda della persona.
   function senzaIstruzioni(role, content) {
     var t = String(content || '');
     if (role !== 'user') return t;
     var taglio = t.indexOf('Richiesta della persona:\n');
-    if (/^MODALIT\u00c0 (GUIDATA|STUDIO)/.test(t) && taglio >= 0) return t.slice(taglio + 'Richiesta della persona:\n'.length);
+    if (/^MODALIT\u00c0 (GUIDATA|STUDIO|RIASSUNTO)/.test(t) && taglio >= 0) return t.slice(taglio + 'Richiesta della persona:\n'.length);
     return t;
   }
 (function () {

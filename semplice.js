@@ -92,6 +92,11 @@
     if (st && !st.classList.contains('active')) st.click();
     setTimeout(function () { try { input.focus({ preventScroll: true }); } catch (_) {} }, 50);
   }, 'studio-voce'));
+  menu.appendChild(voce('📝', 'Riassumi', 'Link, PDF e messaggi vocali di WhatsApp', function () {
+    var rs = document.querySelector('#tools-general .tool-btn[data-tool="riassumi"]');
+    if (rs && !rs.classList.contains('active')) rs.click();
+    setTimeout(function () { try { input.focus({ preventScroll: true }); } catch (_) {} }, 50);
+  }, 'riassumi-voce'));
   menu.appendChild(voce('👀', 'Guarda con me', 'Fotocamera dal vivo, mentre parli', function () { click('btn-tool-live'); }));
   menu.appendChild(voce('🖼️', 'Crea un\'immagine', '', function () { click('btn-tool-image'); }));
   var avMenu = voce('🎙️', 'Apri Altravì con la voce', 'Chiama Altravì con Siri o Google', function () {
@@ -260,7 +265,7 @@
       new MutationObserver(syncInst).observe(inst, { attributes: true, attributeFilter: ['hidden'] });
       fondo.insertBefore(mi, fondo.firstChild);
     }
-    // 0.1.60: «Studia con me» nel menu laterale, sopra lo Speciale Italia.
+    // 0.1.61: «Studia con me» nel menu laterale, sopra lo Speciale Italia.
     var stOrig = document.querySelector('#tools-general .tool-btn[data-tool="studio"]');
     if (stOrig && fondo) {
       var stb = el('button', 'menu-voce storico-secondario lato-strumento');
@@ -278,6 +283,27 @@
         setTimeout(function () { try { input.focus({ preventScroll: true }); } catch (_) {} }, 80);
       });
       fondo.parentNode.insertBefore(stb, fondo);
+    }
+    // 0.1.61: «Riassumi» nel menu laterale, sotto «Studia con me».
+    var rsOrig = document.querySelector('#tools-general .tool-btn[data-tool="riassumi"]');
+    if (rsOrig && fondo) {
+      var rsb = el('button', 'menu-voce storico-secondario lato-strumento');
+      rsb.type = 'button';
+      rsb.id = 'lato-riassumi';
+      var rsic = el('span', 'v-ico', '');
+      rsic.setAttribute('aria-hidden', 'true');
+      var rssvg = rsOrig.querySelector('.t-ico');
+      if (rssvg) rsic.innerHTML = rssvg.innerHTML;
+      rsb.appendChild(rsic);
+      rsb.appendChild(el('span', 'menu-testo', 'Riassumi'));
+      rsb.addEventListener('click', function () {
+        chiudiLaterale();
+        if (!rsOrig.classList.contains('active')) rsOrig.click();
+        setTimeout(function () { try { input.focus({ preventScroll: true }); } catch (_) {} }, 80);
+      });
+      var dopoStudio = document.getElementById('lato-studio');
+      if (dopoStudio && dopoStudio.nextSibling) dopoStudio.parentNode.insertBefore(rsb, dopoStudio.nextSibling);
+      else fondo.parentNode.insertBefore(rsb, fondo);
     }
     // 0.1.48: sezione «Speciale Italia» con tutti gli strumenti, nel menu laterale.
     var sez = el('div', 'lato-sezione');

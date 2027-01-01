@@ -1,4 +1,4 @@
-/* Altravì — tasto «Condividi» con il marchio Altravì su risposte, immagini e video. v0.1.60 */
+/* Altravì — tasto «Condividi» con il marchio Altravì su risposte, immagini e video. v0.1.61 */
 (function () {
   var FIRMA = 'Fatto con Altravì — altravi.com';
   var chat = document.getElementById('chat');
