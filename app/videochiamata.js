@@ -13,7 +13,6 @@
   var snapBadge = document.getElementById('vc-snap-badge');
   var orbEl = document.getElementById('vc-orb');
   var statusEl = document.getElementById('vc-status');
-  var captionEl = document.getElementById('vc-caption');
   var timerEl = document.getElementById('vc-timer');
   var limitEl = document.getElementById('vc-limit');
   var btnMic = document.getElementById('vc-btn-mic');
@@ -53,10 +52,12 @@
     } catch (_) { return 'web'; }
   }
 
+  var STATUS = { listening: 'Ti ascolto…', thinking: 'Sto pensando…', speaking: 'Sto parlando…', muted: 'Microfono spento' };
   function setState(st, msg) {
     orbEl.classList.remove('vc-listening', 'vc-thinking', 'vc-speaking', 'vc-muted');
     orbEl.classList.add('vc-' + st);
-    if (statusEl && msg) statusEl.textContent = msg;
+    orbEl.setAttribute('data-phase', st === 'muted' ? 'muted' : st);
+    if (statusEl) statusEl.textContent = msg || STATUS[st] || '';
   }
 
   function fmtTime(sec) {
@@ -176,7 +177,7 @@
     return await new Promise(function (resolve) {
       var a = new Audio('data:audio/mpeg;base64,' + d.audio);
       audioEl = a;
-      setState('speaking', 'Altravì sta parlando…');
+      setState('speaking');
       var finish = function () {
         if (audioEl === a) audioEl = null;
         resolve(true);
@@ -202,8 +203,7 @@
     busyTurn = true;
     stopListening();
     turnIndex++;
-    if (captionEl) captionEl.textContent = 'Tu: ' + clean;
-    setState('thinking', 'Ci penso…');
+    setState('thinking');
 
     try {
       var tok = getToken();
@@ -236,26 +236,22 @@
       if (!active) return { ok: false };
 
       if (res.status === 402) {
-        setState('muted', 'Hai usato tutto il limite di questa settimana.');
-        if (captionEl) captionEl.textContent = (d && d.error && d.error.message) || 'Hai usato tutto il limite di questa settimana.';
+        setState('muted', 'Limite della settimana finito.');
         if (window.AltraviaPiani) window.AltraviaPiani.showLimit(d && d.error);
         return { ok: false, status: 402 };
       }
       if (!res.ok || !d || !d.reply) {
-        if (captionEl) captionEl.textContent = (d && d.error && d.error.message) || 'Non ho capito bene, riprova pure.';
         return { ok: false, status: res.status };
       }
 
       if (d.conversationId) conversationId = d.conversationId;
       history.push({ role: 'user', text: clean });
       history.push({ role: 'assistant', text: d.reply });
-      if (captionEl) captionEl.textContent = d.reply;
 
       var spoke = await speakReply(d.reply);
       if (window.AltraviaPiani) window.AltraviaPiani.refresh();
       return { ok: true, reply: d.reply, sentFrame: sentFrame, spoke: spoke, turnIndex: turnIndex };
     } catch (_) {
-      if (captionEl) captionEl.textContent = 'Connessione lenta, riprova pure.';
       return { ok: false };
     } finally {
       busyTurn = false;
@@ -270,7 +266,7 @@
     if (!active || muted || busyTurn || !stream || !window.MediaRecorder) return;
     var audioTracks = stream.getAudioTracks ? stream.getAudioTracks() : [];
     if (!audioTracks.length) return;
-    setState('listening', 'Ti ascolto… parla pure');
+    setState('listening');
     try {
       var audioOnly = new MediaStream(audioTracks);
       var chunks = [];
@@ -280,7 +276,7 @@
         if (!active || muted || busyTurn || !chunks.length) return;
         var blob = new Blob(chunks, { type: recorder && recorder.mimeType ? recorder.mimeType : 'audio/webm' });
         if (blob.size < 1800) { beginListening(); return; }
-        setState('thinking', 'Ascolto quello che hai detto…');
+        setState('thinking');
         try {
           var b64 = await new Promise(function (res) {
             var rd = new FileReader();
@@ -357,7 +353,6 @@
           if (ev.results[i].isFinal) gotFinal += ' ' + t;
           else interim += t;
         }
-        if (captionEl && (gotFinal || interim)) captionEl.textContent = 'Tu: ' + (gotFinal + ' ' + interim).trim();
       };
       r.onerror = function (ev) {
         if (!active || muted || busyTurn) return;
@@ -406,9 +401,8 @@
     overlay.hidden = false;
     document.body.classList.add('vc-open');
     if (btnMic) { btnMic.classList.remove('is-muted'); btnMic.textContent = '🎙️ Microfono attivo'; btnMic.setAttribute('aria-pressed', 'false'); }
-    if (captionEl) captionEl.textContent = 'Parla pure: ti ascolto senza dover toccare nulla.';
     if (timerEl) timerEl.textContent = '00:00';
-    setState('listening', 'Avvio fotocamera e microfono…');
+    setState('listening', 'Un attimo…');
 
     await Promise.all([startCamera('user'), detectPlanLimit()]);
     if (!active) return;
@@ -418,8 +412,7 @@
       if (timerEl) timerEl.textContent = fmtTime(elapsed);
       if (maxSeconds > 0 && elapsed >= maxSeconds) {
         stopListening();
-        setState('muted', 'Tempo massimo della videochiamata Gratis raggiunto (3 minuti).');
-        if (captionEl) captionEl.textContent = 'Sul piano Gratis ogni videochiamata dura fino a 3 minuti. Puoi aprirne un’altra o passare a Base, Plus o Max.';
+        setState('muted', 'Tempo finito: sul piano Gratis la videochiamata dura 3 minuti.');
         clearInterval(callTick);
         callTick = null;
       }
