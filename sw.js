@@ -104,3 +104,42 @@ self.addEventListener('fetch', function (e) {
     );
   }
 });
+
+/* Web Push gratuito per promemoria e sveglie anche ad app chiusa */
+self.addEventListener('push', (event) => {
+  let data = { title: '🔔 Promemoria Altravì', body: 'Hai un promemoria adesso.', url: 'https://altravi.com/', id: '', isAlarm: false };
+  try {
+    if (event.data) {
+      const parsed = event.data.json();
+      if (parsed && typeof parsed === 'object') data = Object.assign(data, parsed);
+    }
+  } catch (_) {
+    try { if (event.data) data.body = event.data.text(); } catch (_) {}
+  }
+  event.waitUntil(
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
+      tag: 'altravi-rem-' + (data.id || Date.now()),
+      renotify: true,
+      requireInteraction: !!data.isAlarm,
+      data: { url: data.url || 'https://altravi.com/', id: data.id || '' }
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || 'https://altravi.com/';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const client of list) {
+        if (client.url && client.url.indexOf('altravi.com') !== -1 && 'focus' in client) {
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
+    })
+  );
+});

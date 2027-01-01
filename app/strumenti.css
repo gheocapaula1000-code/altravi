@@ -537,3 +537,44 @@
 .notizie-testo { margin: 0 0 12px; font-size: 16px; line-height: 1.55; color: #f8f7ff; }
 .notizie-fonti { font-size: 12.5px; line-height: 1.5; color: #c4b5fd; padding-top: 8px; border-top: 1px solid rgba(167,139,250,.22); margin-bottom: 10px; }
 .notizie-fonti a { color: #a5b4fc; text-decoration: underline; }
+
+/* ===== Promemoria e sveglie vocali ===== */
+.rem-card { display: flex; flex-direction: column; gap: 10px; }
+.rem-head { font-weight: 700; font-size: 1rem; color: #f4f1ff; }
+.rem-body { font-size: 1.02rem; line-height: 1.45; color: #e8e4ff; }
+.rem-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+.rem-btn {
+  padding: 9px 14px; border-radius: 12px; border: 1px solid rgba(167,139,250,.38);
+  background: rgba(255,255,255,.07); color: #f4f1ff; font: inherit; font-size: .92rem;
+  font-weight: 600; cursor: pointer;
+}
+.rem-btn:hover { background: rgba(167,139,250,.18); }
+.rem-btn-primary {
+  background: linear-gradient(135deg, #6d28d9, #7c3aed); border-color: #a78bfa; color: #fff;
+}
+.rem-push-ask {
+  margin-top: 4px; padding: 12px 14px; border-radius: 14px;
+  background: rgba(124,58,237,.16); border: 1px solid rgba(167,139,250,.38);
+}
+.rem-push-ask p { margin: 0 0 10px; font-size: .93rem; line-height: 1.4; color: #ede9fe; }
+.rem-push-ok { margin: 0; font-size: .93rem; color: #86efac; font-weight: 600; }
+.rem-push-status { margin-top: 8px; font-size: .86rem; color: #fde68a; }
+.rem-tip { margin: 2px 0 0; font-size: .86rem; color: #c4b5fd; line-height: 1.4; }
+.rem-alert-host {
+  position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+  width: min(94vw, 440px); z-index: 9999; display: flex; flex-direction: column; gap: 10px;
+}
+.rem-alert-card {
+  padding: 14px 16px; border-radius: 16px; background: #1e1538;
+  border: 2px solid #a78bfa; box-shadow: 0 14px 36px rgba(0,0,0,.55);
+  color: #f8f7ff; display: flex; flex-direction: column; gap: 8px;
+}
+.rem-alert-title { font-weight: 700; font-size: .98rem; color: #ddd6fe; }
+.rem-alert-body { font-size: 1.05rem; font-weight: 600; color: #fff; }
+.rem-alert-row { display: flex; gap: 8px; margin-top: 2px; }
+.note-edit-form {
+  margin-top: 10px; padding: 10px; border-radius: 12px;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(167,139,250,.3);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.note-edit-form input { width: 100%; box-sizing: border-box; }

@@ -221,6 +221,53 @@
     addUser(text, pendingFiles);
     input.value = '';
     autosize();
+    var P = window.AltraviaPromemoria;
+    var parsedRem = (!pendingFiles.length && P) ? P.parse(text) : null;
+    if (parsedRem) {
+      try {
+        if (window.AltraviaSession) await window.AltraviaSession.ensure();
+        var logged = !!(session && session.access_token);
+        var savedRem = parsedRem;
+        if (logged) {
+          var rRem = await apiCall('/notes', 'POST', {
+            content: parsedRem.content,
+            remindOn: parsedRem.remindOn,
+            remindAt: parsedRem.remindAt,
+            isAlarm: parsedRem.isAlarm
+          });
+          if (rRem.ok && rRem.data && rRem.data.note) savedRem = rRem.data.note;
+        } else {
+          savedRem = P.addLocal(parsedRem);
+        }
+        var dRem = document.createElement('div');
+        dRem.className = 'msg bot';
+        var nodeRem = P.createConfirmationNode(savedRem, {
+          loggedIn: logged,
+          apiCall: apiCall,
+          onOpenMine: function () {
+            if (!session || !session.access_token) { openDlg(dlgLogin); return; }
+            openDlg(dlgMine);
+            var tabBtn = document.querySelector('#dlg-mine .tab[data-tab="notes"]');
+            if (tabBtn) tabBtn.click();
+          }
+        });
+        dRem.appendChild(nodeRem);
+        chat.appendChild(dRem);
+        scrollDown();
+        var spokenConfirm = (parsedRem.isAlarm ? 'Perfetto, sveglia impostata ' : 'Perfetto, ti ricorderò ') +
+          P.formatWhen(parsedRem.remindAt) + (parsedRem.isAlarm ? '.' : ': ' + parsedRem.content + '.');
+        if (V && vs && spoken === true && V.speak) {
+          try { V.speak(spokenConfirm, vs); } catch (_) {}
+        }
+      } catch (_) {
+        addError('Non riesco a salvare il promemoria adesso. Riprova tra poco.');
+      } finally {
+        busy = false;
+        send.disabled = false;
+        input.focus();
+      }
+      return;
+    }
     var w = addWaiting();
     var ctrl = new AbortController();
     var interrupted = false;
@@ -625,12 +672,44 @@
     var r = await apiCall('/notes');
     if (!r.ok) { box.innerHTML = '<p class="muted">Non riesco a leggere le note adesso.</p>'; return; }
     var notes = r.data.notes || [];
-    if (!notes.length) { box.innerHTML = '<p class="muted">Non hai ancora note.</p>'; return; }
+    if (!notes.length) { box.innerHTML = '<p class="muted">Non hai ancora note o promemoria.</p>'; return; }
+    var P = window.AltraviaPromemoria;
     box.innerHTML = '';
     notes.forEach(function (n) {
       var d = document.createElement('div'); d.className = 'item' + (n.done ? ' done' : '');
-      d.innerHTML = '<div class="txt"></div>' + (n.remind_on ? '<div class="meta">Promemoria: ' + esc(new Date(n.remind_on + 'T00:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })) + '</div>' : '') + '<div class="row"><button type="button" class="fatto">' + (n.done ? 'Da fare' : 'Fatto') + '</button><button type="button" class="del">Cancella</button></div>';
+      var whenTxt = P ? P.formatWhen(n.remind_at, n.remind_on) : (n.remind_on || '');
+      var prefix = n.remind_at || n.remind_on ? (n.is_alarm ? '⏰ Sveglia: ' : '🔔 Promemoria: ') : '';
+      d.innerHTML = '<div class="txt"></div>' +
+        (whenTxt ? '<div class="meta">' + esc(prefix + whenTxt) + '</div>' : '') +
+        '<div class="row">' +
+        '<button type="button" class="edit">Modifica</button>' +
+        (n.remind_at || n.remind_on ? '<button type="button" class="ics">📅 Calendario</button>' : '') +
+        '<button type="button" class="fatto">' + (n.done ? 'Da fare' : 'Fatto') + '</button>' +
+        '<button type="button" class="del">Cancella</button>' +
+        '</div>';
       d.querySelector('.txt').textContent = n.content;
+      var bIcs = d.querySelector('.ics');
+      if (bIcs && P) bIcs.addEventListener('click', function () { P.downloadIcs(n); });
+      d.querySelector('.edit').addEventListener('click', function () {
+        if (d.querySelector('.note-edit-form')) return;
+        var f = document.createElement('div');
+        f.className = 'note-edit-form';
+        f.innerHTML = '<input type="text" class="ne-txt" maxlength="2000" />' +
+          '<input type="datetime-local" class="ne-dt" />' +
+          '<div class="row"><button type="button" class="ne-save">Salva</button><button type="button" class="ne-cancel">Annulla</button></div>';
+        f.querySelector('.ne-txt').value = n.content || '';
+        f.querySelector('.ne-dt').value = P ? P.toLocalInput(n.remind_at || (n.remind_on ? n.remind_on + 'T09:00:00' : '')) : '';
+        f.querySelector('.ne-cancel').addEventListener('click', function () { f.remove(); });
+        f.querySelector('.ne-save').addEventListener('click', async function () {
+          var txt = f.querySelector('.ne-txt').value.trim();
+          var dtVal = f.querySelector('.ne-dt').value;
+          if (!txt) return;
+          var iso = dtVal ? new Date(dtVal).toISOString() : null;
+          await apiCall('/notes', 'PATCH', { id: n.id, content: txt, remindAt: iso });
+          loadNotes();
+        });
+        d.appendChild(f);
+      });
       d.querySelector('.fatto').addEventListener('click', async function () { await apiCall('/notes', 'PATCH', { id: n.id, done: !n.done }); loadNotes(); });
       d.querySelector('.del').addEventListener('click', async function () { await apiCall('/notes?id=' + encodeURIComponent(n.id), 'DELETE'); loadNotes(); });
       box.appendChild(d);
@@ -639,10 +718,17 @@
   document.getElementById('btn-add-note').addEventListener('click', async function () {
     var content = document.getElementById('note-content').value.trim();
     if (!content) { document.getElementById('mine-msg').textContent = 'Scrivi la nota prima di salvarla.'; return; }
-    var r = await apiCall('/notes', 'POST', { content: content, remindOn: document.getElementById('note-date').value || null });
-    document.getElementById('mine-msg').textContent = r.ok ? 'Nota salvata.' : ((r.data.error && r.data.error.message) || 'Non riesco a salvare adesso.');
-    if (r.ok) { document.getElementById('note-content').value = ''; document.getElementById('note-date').value = ''; loadNotes(); }
+    var dtEl = document.getElementById('note-datetime');
+    var dtVal = dtEl ? dtEl.value : '';
+    var remindAt = dtVal ? new Date(dtVal).toISOString() : null;
+    var remindOn = dtVal ? dtVal.slice(0, 10) : null;
+    var r = await apiCall('/notes', 'POST', { content: content, remindOn: remindOn, remindAt: remindAt });
+    document.getElementById('mine-msg').textContent = r.ok ? (remindAt ? 'Promemoria salvato.' : 'Nota salvata.') : ((r.data.error && r.data.error.message) || 'Non riesco a salvare adesso.');
+    if (r.ok) { document.getElementById('note-content').value = ''; if (dtEl) dtEl.value = ''; loadNotes(); }
   });
+  if (window.AltraviaPromemoria) {
+    window.AltraviaPromemoria.startWatcher(function () { return session; }, apiCall, loadNotes);
+  }
 
   document.getElementById('btn-delete-all').addEventListener('click', async function () {
     if (!confirm('Vuoi cancellare per sempre le tue conversazioni, i documenti, le note e il tuo accesso?')) return;
