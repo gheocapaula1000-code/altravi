@@ -206,7 +206,7 @@
   opacity: 0.78;
   margin: 0 0 10px;
 }
-/* Crea un video (0.1.55) */
+/* Crea un video (0.1.56) */
 .video-formato {
   border: 0;
   padding: 0;
@@ -300,7 +300,7 @@
   gap: 4px;
 }
 
-/* Rendi viva una foto (0.1.55) */
+/* Rendi viva una foto (0.1.56) */
 .foto-viva-scegli {
   display: inline-flex;
   align-items: center;
@@ -347,7 +347,7 @@
   margin: 0;
 }
 
-/* La mia memoria (0.1.55) */
+/* La mia memoria (0.1.56) */
 .memoria-switch {
   display: flex;
   align-items: center;
@@ -410,7 +410,7 @@
   scroll-margin-top: 84px;
 }
 
-/* Tasto Condividi con il marchio Altravì (0.1.55) */
+/* Tasto Condividi con il marchio Altravì (0.1.56) */
 .azioni .condividi-altravi {
   display: inline-flex;
   align-items: center;
@@ -432,3 +432,14 @@
   background: url('/app/icons/avatar-sfera-96.webp') center / cover no-repeat;
   flex: none;
 }
+
+/* Invita un amico (0.1.56) */
+.invita-testo {
+  margin: 10px 0 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  background: rgba(124, 77, 255, 0.08);
+  line-height: 1.45;
+}
+.invita-manda { width: 100%; margin-bottom: 6px; }
