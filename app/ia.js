@@ -201,6 +201,72 @@
 
   var activeCancel = null;
   window.AltraviaCancelAnswer = function () { if (activeCancel) activeCancel(); };
+  function normalizeQuestion(t) {
+    return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, "'").trim();
+  }
+  function asksOwnName(q) {
+    return /(?:^|[.!?,;\s])(?:sai come mi chiamo(?: io)?|come mi chiamo(?: io)?|ti ricordi come mi chiamo(?: io)?|ricordi come mi chiamo(?: io)?|qual e'? il mio nome|sai il mio nome)\s*\??\s*$/.test(normalizeQuestion(q));
+  }
+  function companionGreeting(q) {
+    var n = normalizeQuestion(q);
+    if (asksOwnName(q)) return false;
+    return /^(?:ciao|buongiorno|buonasera|salve|ehi|come stai|facciamo due chiacchiere|altravi[,!\s]+(?:ciao|come stai))\b/.test(n) && n.split(/\s+/).length <= 8;
+  }
+  function introducesSelf(q) {
+    return /(presentati|chi sei|come ti chiami)/.test(normalizeQuestion(q));
+  }
+  async function polishCompanion(reply, q, tool, lang) {
+    var out = String(reply || '');
+    if (lang && lang !== 'it') return out;
+    if (tool !== 'compagnia' && tool !== 'medicine') {
+      if (!introducesSelf(q)) return out;
+      var intro = "Sono Altravì, faccio tutto quello che fanno le altre intelligenze artificiali, e in più ho una parte specifica per l'Italia: tasse, partite IVA, burocrazia, lettere dall'INPS o dall'Agenzia delle Entrate, bandi, contributi, ricongiungimenti familiari, bollette, reclami";
+      var idx = out.indexOf(intro);
+      if (idx < 0) return out;
+      var rest = out.slice(idx + intro.length);
+      if (/^\s*(?:[;:,.]|\s+e\b)\s*\S/.test(rest)) {
+        rest = rest.replace(/^\s*(?:[;:,.]|e\b)\s*/, '');
+        if (rest.trim()) return out.slice(0, idx) + 'Sono Altravì. ' + rest.charAt(0).toUpperCase() + rest.slice(1);
+      }
+      return out;
+    }
+    if (tool === 'compagnia' && asksOwnName(q)) {
+      var saved = '';
+      var memoryRead = false;
+      try {
+        var mr = await apiCall('/memory', 'GET');
+        var md = mr && typeof mr.json === 'function' ? await mr.json() : mr;
+        var items = md && (md.memories || (md.data && md.data.memories));
+        if (Array.isArray(items)) {
+          memoryRead = true;
+          items.forEach(function (it) {
+            var m = String((it && it.content) || '').match(/^(?:Si chiama|Il suo nome è)\s+([A-ZÀ-Ý][\p{L}'’-]+)/u);
+            if (m) saved = m[1];
+          });
+        }
+      } catch (_) {}
+      history.forEach(function (h) {
+        if (!h || h.role !== 'user' || !h.text) return;
+        var m = String(h.text).match(/(?:^|[.!?,]\s*|\b)(?:mi chiamo|il mio nome è|chiamami)\s+([A-ZÀ-Ý][\p{L}'’-]+)/u);
+        if (m && !/^(Altravì|Altravi)$/.test(m[1])) saved = m[1];
+      });
+      if (saved) return 'Ti chiami ' + saved + '.';
+      if (memoryRead) return 'Non mi hai ancora detto come ti chiami.';
+    }
+    if (tool === 'compagnia' && companionGreeting(q)) return out;
+    var parts = out.match(/[\s\S]+?(?:[.!?]+(?:\s+|$)|$)/g) || [];
+    var removed = false;
+    while (parts.length > 1 && /\?\s*$/.test(parts[parts.length - 1])) {
+      parts.pop();
+      removed = true;
+    }
+    if (removed) {
+      var trimmed = parts.join('').trim();
+      if (trimmed) out = trimmed;
+    }
+    return out;
+  }
+
   async function ask(text, spoken) {
     if (busy) return;
     var attApi = window.AltraviaAttachments;
@@ -211,6 +277,7 @@
     var displayText = text || (pendingFiles.some(function (f) { return f.isImage; }) ? 'Cosa vedi in questa foto?' : 'Leggi e riassumi questi file.');
     if (window.AltraviaStorico) window.AltraviaStorico.accountChanged();
     var requestEpoch = privateEpoch;
+    var selectedAtSend = window._altraviaOneShotTool || (window.AltraviaStrumenti && window.AltraviaStrumenti.getTool()) || null;
     if (window.AltraviaMic) window.AltraviaMic.cancel();
     busy = true;
     var V = window.AltraviaVoice;
@@ -287,7 +354,7 @@
     try {
       if (window.AltraviaSession) await window.AltraviaSession.ensure();
       if (requestEpoch !== privateEpoch) return;
-      var curTool = window._altraviaOneShotTool || (window.AltraviaStrumenti && window.AltraviaStrumenti.getTool()) || null;
+      var curTool = selectedAtSend || window._altraviaOneShotTool || (window.AltraviaStrumenti && window.AltraviaStrumenti.getTool()) || null;
       window._altraviaOneShotTool = null;
       var payload = { message: text, history: history.slice(-6), deviceId: deviceId(), conversationId: conversationId, documentId: activeDoc ? activeDoc.id : undefined, stream: true };
       if (curTool) payload.tool = curTool;
@@ -338,10 +405,10 @@
             if (V && V.setLanguage && d.language) V.setLanguage(vs, d.language);
           } else if (event === 'delta' && d.text) {
             shown += d.text; partialAnswer = shown; showLive();
-            if (V && !mayReplace) V.append(vs, d.text);
+            if (V && !mayReplace && curTool !== 'compagnia' && curTool !== 'medicine' && !introducesSelf(text)) V.append(vs, d.text);
           } else if (event === 'replace' && typeof d.text === 'string') {
             shown = d.text; partialAnswer = shown; showLive();
-            if (V && !mayReplace) V.correct(vs, d.text);
+            if (V && !mayReplace && curTool !== 'compagnia' && curTool !== 'medicine' && !introducesSelf(text)) V.correct(vs, d.text);
           } else if (event === 'done' || event === 'error') {
             data = d;
           }
@@ -374,6 +441,8 @@
       if (requestEpoch !== privateEpoch) return;
       if (interrupted) { keepInterrupted(); return; }
       if (res.ok && data && data.ok && data.reply) {
+        data.reply = await polishCompanion(data.reply, text, curTool, payload.lang);
+        if (requestEpoch !== privateEpoch) return;
         if (V) V.finish(vs, data.reply);
         addBot(data, text);
         history.push({ role: 'user', text: text });
