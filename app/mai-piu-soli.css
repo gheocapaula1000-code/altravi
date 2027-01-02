@@ -498,6 +498,7 @@ dialog.mps-sheet::backdrop {
   border-radius: 12px;
   border: 1.5px solid rgba(167, 139, 250, 0.28);
   background: rgba(255, 255, 255, 0.06);
+}
 html[data-facile="1"] #mps-home-figli-btn { display: none !important; }
 html[data-facile="1"] #mps-home .mps-grid { grid-template-columns: 1fr !important; }
 
