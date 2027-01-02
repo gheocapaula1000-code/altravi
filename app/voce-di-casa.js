@@ -52,18 +52,37 @@
   async function speak(text, category, messageId, statusEl) {
     if (!text) return false;
     if (statusEl) statusEl.textContent = 'Preparo la voce di casa…';
-    var r = await api('/family/voice/speak', 'POST', {
-      text: text,
-      category: category || 'preview',
-      messageId: messageId || undefined
-    });
-    if (!r.ok || !r.data || !r.data.audio) {
-      if (statusEl) statusEl.textContent = (r.data && r.data.error && r.data.error.message) || 'Non riesco a riprodurre la voce adesso.';
+    var tok = getToken();
+    var res;
+    try {
+      res = await fetch(BASE + '/family/voice/speak', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
+        body: JSON.stringify({ text: text, category: category || 'preview', messageId: messageId || undefined, stream: true }),
+        cache: 'no-store'
+      });
+    } catch (_) {
+      if (statusEl) statusEl.textContent = 'Non riesco a riprodurre la voce adesso.';
       return false;
     }
-    if (statusEl) statusEl.textContent = 'In ascolto con la voce di ' + (r.data.childName || 'casa') + '…';
+    var ct = res.headers.get('Content-Type') || '';
+    if (!res.ok || ct.indexOf('audio/') !== 0) {
+      var err = await res.json().catch(function () { return {}; });
+      if (statusEl) statusEl.textContent = (err && err.error && err.error.message) || 'Non riesco a riprodurre la voce adesso.';
+      return false;
+    }
+    var blob = await res.blob();
+    if (currentAudio) { try { currentAudio.pause(); } catch (_) {} currentAudio = null; }
+    var url = URL.createObjectURL(blob);
+    var audio = new Audio(url);
+    audio.controls = false;
+    audio.setAttribute('controlsList', 'nodownload noplaybackrate');
+    audio.setAttribute('disableRemotePlayback', '');
+    currentAudio = audio;
+    audio.onended = function () { try { URL.revokeObjectURL(url); } catch (_) {} };
+    if (statusEl) statusEl.textContent = 'In ascolto con la voce di casa…';
     try {
-      await playBase64Audio(r.data.audio, r.data.mimeType);
+      await audio.play();
       return true;
     } catch (_) {
       if (statusEl) statusEl.textContent = 'Tocca di nuovo il pulsante per avviare l’audio.';
@@ -176,10 +195,11 @@
     }
 
     html.push('<div class="mps-box">');
-    html.push('<h3>' + (state.hasVoice ? '🔄 Registra di nuovo la tua voce' : '1. Leggi questo testo ad alta voce (circa 1 minuto)') + '</h3>');
+    html.push('<h3>' + (state.hasVoice ? '🔄 Registra di nuovo la tua voce' : '1. Leggi ad alta voce il testo e la frase di controllo (circa 1 minuto)') + '</h3>');
     html.push('<div style="background:rgba(255,255,255,.06);border-radius:14px;padding:14px;font-size:1rem;line-height:1.55;color:#f1f5f9;margin-bottom:12px">');
     html.push('«Buongiorno! Spero che tu abbia dormito bene. Ricordati di premere Sto bene oggi, così so subito che va tutto bene e sto tranquillo. Hai preso la pastiglia della mattina con un bel bicchiere d’acqua? Non avere fretta, fai tutto con calma. Oggi è una bella giornata per fare due passi o ascoltare un po’ di musica. Se arriva un messaggio strano o una lettera complicata, non ti preoccupare: guardiamola insieme e non cliccare niente di fretta. Ti mando un abbraccio grande, ci sentiamo prestissimo!»');
     html.push('</div>');
+    html.push('<div id="vdc-phrase-box" style="background:rgba(124,58,237,.18);border:1.5px solid rgba(196,181,253,.5);border-radius:14px;padding:12px 14px;margin-bottom:12px"><strong>Frase di controllo, da leggere alla fine:</strong><p id="vdc-phrase" style="margin:6px 0 0;font-size:1.08rem;color:#fff">Sto preparando la frase…</p><p style="margin:6px 0 0;font-size:.86rem;color:#cbd5e1">Per sicurezza la voce si registra solo dal vivo con il microfono, senza caricare file.</p></div>');
     html.push('<div class="mps-field"><label for="vdc-child-name">Il tuo nome</label><input type="text" id="vdc-child-name" value="' + esc((v && v.childName) || '') + '" placeholder="Es. Marco o Giulia" /></div>');
     html.push('<div class="mps-field"><label for="vdc-parent-label">Come chiami il tuo genitore?</label><input type="text" id="vdc-parent-label" value="' + esc((v && v.parentLabel) || 'Mamma') + '" placeholder="Es. Mamma, Papà, Nonna" /></div>');
 
@@ -190,12 +210,11 @@
     html.push('</div>');
     html.push('<div style="height:8px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;margin-bottom:8px"><div id="vdc-meter" style="height:100%;width:0%;background:#22c55e;transition:width .1s"></div></div>');
     html.push('<p id="vdc-quality-msg" style="font-size:.9rem;color:#cbd5e1;margin:0 0 10px">Consiglio: registra in una stanza silenziosa, parlando vicino al telefono con tono caldo e naturale.</p>');
-    html.push('<audio id="vdc-preview-audio" controls hidden style="width:100%;margin-bottom:10px"></audio>');
-    html.push('<div style="margin-bottom:12px"><label style="font-size:.88rem;color:#94a3b8;display:block;margin-bottom:4px">Oppure carica un file audio pulito (MP3, M4A, WAV, max 10 MB):</label><input type="file" id="vdc-file" accept="audio/*" style="width:100%;font-size:.9rem" /></div>');
+    html.push('<audio id="vdc-preview-audio" controls controlslist="nodownload" hidden style="width:100%;margin-bottom:10px"></audio>');
 
     html.push('<div style="background:rgba(15,23,42,.7);border:1px solid rgba(196,181,253,.3);border-radius:12px;padding:12px;margin-bottom:12px;font-size:.9rem;display:grid;gap:8px">');
     html.push('<label style="display:flex;align-items:flex-start;gap:8px"><input type="checkbox" id="vdc-c1" /> <span>Dichiaro che questa è la <strong>mia voce</strong> e autorizzo Altravì a crearne una copia vocale per il mio familiare.</span></label>');
-    html.push('<label style="display:flex;align-items:flex-start;gap:8px"><input type="checkbox" id="vdc-c2" /> <span>Confermo che verrà usata <strong>solo per la mia famiglia</strong> e mai per chiamare o fingermi qualcun altro verso terzi. Posso eliminarla in qualsiasi momento (verrà rimossa anche da ElevenLabs).</span></label>');
+    html.push('<label style="display:flex;align-items:flex-start;gap:8px"><input type="checkbox" id="vdc-c2" /> <span>Confermo che verrà usata <strong>solo per la mia famiglia</strong> e mai per chiamare o fingermi qualcun altro verso terzi. So che la voce non può parlare di soldi, pagamenti o codici. Posso eliminarla in qualsiasi momento (verrà rimossa anche dal servizio tecnico di sintesi vocale).</span></label>');
     html.push('</div>');
     html.push('<button type="button" class="mps-btn mps-btn-green" id="vdc-create-btn" disabled>✨ Crea «La voce di casa»</button>');
     html.push('<p id="vdc-create-status" class="mps-status" role="status"></p>');
@@ -230,8 +249,8 @@
       };
       var btnDel = root.querySelector('#vdc-delete-btn');
       if (btnDel) btnDel.onclick = async function () {
-        if (!window.confirm('Vuoi eliminare definitivamente «La voce di casa»? Verrà cancellata subito sia da Altravì sia da ElevenLabs.')) return;
-        stMan.textContent = 'Elimino la voce da Altravì e da ElevenLabs…';
+        if (!window.confirm('Vuoi eliminare definitivamente «La voce di casa»? Verrà cancellata subito sia da Altravì sia dal servizio tecnico di sintesi vocale.')) return;
+        stMan.textContent = 'Elimino la voce di casa…';
         var r = await api('/family/voice', 'DELETE');
         if (r.ok) {
           state.hasVoice = false; state.voice = null;
@@ -262,7 +281,18 @@
     }
 
     // Wire recorder + file upload + quality check
+    var phraseToken = '';
+    var recordedLive = false;
+    async function loadPhrase() {
+      var el = root.querySelector('#vdc-phrase');
+      if (!el) return;
+      var pr = await api('/family/voice/phrase', 'GET');
+      if (pr.ok && pr.data && pr.data.phrase) { phraseToken = pr.data.phraseToken || ''; el.textContent = '«' + pr.data.phrase + '»'; }
+      else el.textContent = 'Non riesco a mostrare la frase adesso. Ricarica la pagina.';
+    }
+    loadPhrase();
     var recordedBlob = null;
+
     var recordedSec = 0;
     var mediaRec = null;
     var stream = null;
@@ -276,7 +306,6 @@
     var meterEl = root.querySelector('#vdc-meter');
     var qualEl = root.querySelector('#vdc-quality-msg');
     var prevAudio = root.querySelector('#vdc-preview-audio');
-    var fileInp = root.querySelector('#vdc-file');
     var btnCreate = root.querySelector('#vdc-create-btn');
     var stCreate = root.querySelector('#vdc-create-status');
     var c1 = root.querySelector('#vdc-c1');
@@ -288,16 +317,6 @@
     c1.onchange = updateReady;
     c2.onchange = updateReady;
 
-    fileInp.onchange = function () {
-      var f = fileInp.files && fileInp.files[0];
-      if (!f) return;
-      recordedBlob = f;
-      recordedSec = 45;
-      prevAudio.src = URL.createObjectURL(f);
-      prevAudio.hidden = false;
-      qualEl.textContent = 'File caricato: ' + f.name + ' (' + Math.round(f.size / 1024) + ' KB). Ascoltalo per verificare che sia pulito.';
-      updateReady();
-    };
 
     function stopRecording() {
       if (timerId) { clearInterval(timerId); timerId = null; }
@@ -311,13 +330,13 @@
 
     btnStart.onclick = async function () {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        qualEl.textContent = 'Questo browser non permette la registrazione diretta: puoi caricare un file audio pulito qui sotto.';
+        qualEl.textContent = 'Questo browser non permette la registrazione dal microfono. Apri Altravì da Chrome o Safari aggiornati.';
         return;
       }
       try {
         stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
       } catch (_) {
-        qualEl.textContent = 'Permesso microfono negato. Consentilo dalle impostazioni oppure carica un file audio.';
+        qualEl.textContent = 'Permesso microfono negato. Consentilo dalle impostazioni del browser e riprova.';
         return;
       }
       var chunks = [];
@@ -329,6 +348,7 @@
       mediaRec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
       mediaRec.onstop = function () {
         recordedBlob = new Blob(chunks, { type: mediaRec.mimeType || 'audio/webm' });
+        recordedLive = true;
         prevAudio.src = URL.createObjectURL(recordedBlob);
         prevAudio.hidden = false;
         var avgRms = rmsCount ? (rmsSum / rmsCount) : 0.05;
@@ -388,6 +408,8 @@
           consentVoice: true,
           consentFamilyOnly: true,
           consentNoImpersonation: true,
+          recordedLive: recordedLive === true,
+          phraseToken: phraseToken,
         });
         if (r.ok && r.data && r.data.voice) {
           state.hasVoice = true;

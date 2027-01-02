@@ -648,4 +648,38 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', handlePlanUrl);
   else handlePlanUrl();
 
+
+  // Senza piano a pagamento restano gratis solo il QR di emergenza e l'SOS (chiamata al 112).
+  // Ogni altra funzione apre la scelta del piano.
+  (function () {
+    var ALLOW = '#mps-card-qr, #dlg-qr, #dlg-qr *, #mps-card-sos, #dlg-sos, #dlg-plan, #dlg-plan *, #btn-plan, #btn-menu, #btn-account, #btn-logout, #btn-tema, #dlg-login, #dlg-login *, .mps-role-btn, [data-role], #mps-facile-btn, .mps-sw-btn, #mps-sw-figli, #mps-sw-anziano, #mps-install, #mps-install *, a[href^="/privacy"], a[href^="/termini"], a[href^="/cookie"], a[href^="/contatti"], a[href^="https://wa.me"], a[href^="tel:112"], [data-close], .mps-x, dialog[open] > .sheet-inner > button[aria-label="Chiudi"]';
+    function unpaid() { return !!(window.AltraviaPiani && window.AltraviaPiani.status() && !window.AltraviaPiani.status().paying); }
+    function allowed(t) {
+      if (!t || !t.closest) return true;
+      if (t.closest(ALLOW)) return true;
+      // dentro l'SOS il tasto del QR resta libero
+      return false;
+    }
+    function block(e) {
+      if (!unpaid()) return;
+      var t = e.target;
+      if (allowed(t)) return;
+      var interactive = t.closest && t.closest('button, a, input, textarea, select, summary, [role="button"], label');
+      if (!interactive && e.type !== 'submit') return;
+      // chiusura dei riquadri sempre permessa
+      if (interactive && (interactive.classList.contains('mps-x') || /^\s*(✕|Chiudi)\s*$/.test(interactive.textContent || ''))) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      window.AltraviaPiani.openUpgrade('Per usare Altravì – Mai più soli scegli un piano. Il QR di emergenza è gratis per tutti.');
+    }
+    document.addEventListener('click', block, true);
+    document.addEventListener('submit', function (e) {
+      if (!unpaid()) return;
+      if (e.target && e.target.closest && e.target.closest('#dlg-qr, #dlg-plan, #dlg-login')) return;
+      block(e);
+    }, true);
+  })();
+
 })();
+
