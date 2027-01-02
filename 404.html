@@ -1,200 +1,124 @@
 <!doctype html>
 <html lang="it">
-  <head>
-<!-- https-subito -->
-<script>
-(function () {
-  try {
-    var h = location.hostname;
-    if (location.protocol === 'http:' && (h === 'altravi.com' || h === 'www.altravi.com')) {
-      location.replace('https://altravi.com' + location.pathname + location.search + location.hash);
-    }
-  } catch (e) {}
-})();
-</script>
-<script>
-(function () {
-function altraviNuovoIndirizzo(raw) {
-  var u = new URL(raw, location.origin);
-  var rest = u.pathname.replace(/^\/ia(?=\/|$)/, '');
-  var target = '/';
-  if (["/ia/allegati.css","/ia/allegati.js","/ia/conversazione.css","/ia/conversazione.js","/ia/ia.css","/ia/ia.js","/ia/icons/AltraV_AI_icona-16.png","/ia/icons/AltraV_AI_icona-180.png","/ia/icons/AltraV_AI_icona-192.png","/ia/icons/AltraV_AI_icona-32.png","/ia/icons/AltraV_AI_icona-512.png","/ia/icons/AltraV_AI_icona.png","/ia/icons/avatar-sfera-192.webp","/ia/icons/avatar-sfera-320.webp","/ia/icons/avatar-sfera-96.webp","/ia/icons/avatar-sfera.png","/ia/icons/favicon.ico","/ia/icons/icon-maskable-512.png","/ia/manifest.webmanifest","/ia/microfono.js","/ia/nuovo.css","/ia/piani.css","/ia/piani.js","/ia/pwa.css","/ia/pwa.js","/ia/registrazione.js","/ia/storico.js","/ia/strumenti.css","/ia/strumenti.js","/ia/voce.js"].indexOf('/ia' + rest) >= 0) target = '/app' + rest;
-  return location.origin + target + u.search + u.hash;
-}
-function altraviSalvaLostey() {
-  try {
-    var dati = {};
-    for (var i = 0; i < localStorage.length; i++) {
-      var k = localStorage.key(i);
-      if (k && (k.indexOf('altravi-assistente') === 0 || k.indexOf('unione-') === 0 || k.indexOf('lostey') === 0)) dati[k] = localStorage.getItem(k);
-    }
-    if (Object.keys(dati).length) window.name = 'unione-trasferimento-v1' + JSON.stringify(dati);
-  } catch (e) {}
-}
-function altraviLostey(raw) {
-  var u = new URL(raw, location.origin);
-  var rest = u.pathname.replace(/^\/assistente(?=\/|$)/, '');
-  if (!rest || rest === '/' || rest === '/index.html') rest = '/';
-  rest = '/' + rest.replace(/^\/+/, '');
-  return 'https://lostey.app' + rest + u.search + u.hash;
-}
-  var path = location.pathname;
-  if (/^\/ia(\/|$)/.test(path)) {
-    location.replace(altraviNuovoIndirizzo(location.href));
-  } else if (/^\/assistente(\/|$)/.test(path)) {
-    document.title = 'Lostey, sempre con me!';
-    altraviSalvaLostey();
-    location.replace(altraviLostey(location.href));
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Altravì — In arrivo</title>
+<meta name="description" content="Stiamo preparando qualcosa di nuovo. Torniamo presto." />
+<link rel="canonical" href="https://altravi.com/" />
+<link rel="icon" href="/favicon.ico" />
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 20px 40px;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: #f4f1ff;
+    background-color: #070814;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,255,255,.9), transparent),
+      radial-gradient(1px 1px at 28% 72%, rgba(255,255,255,.7), transparent),
+      radial-gradient(1.5px 1.5px at 46% 32%, rgba(255,255,255,.85), transparent),
+      radial-gradient(1px 1px at 63% 14%, rgba(255,255,255,.65), transparent),
+      radial-gradient(1.5px 1.5px at 78% 58%, rgba(255,255,255,.8), transparent),
+      radial-gradient(1px 1px at 88% 26%, rgba(255,255,255,.7), transparent),
+      radial-gradient(1px 1px at 18% 88%, rgba(255,255,255,.55), transparent),
+      radial-gradient(1.5px 1.5px at 54% 84%, rgba(255,255,255,.75), transparent),
+      radial-gradient(1px 1px at 72% 90%, rgba(255,255,255,.6), transparent),
+      radial-gradient(1px 1px at 36% 48%, rgba(255,255,255,.5), transparent),
+      radial-gradient(900px 520px at 50% -10%, rgba(88, 70, 180, .38), transparent 70%),
+      radial-gradient(700px 420px at 80% 110%, rgba(30, 80, 140, .28), transparent 70%),
+      linear-gradient(180deg, #0b0d22 0%, #070814 55%, #05060f 100%);
+    background-attachment: fixed;
   }
-})();
-</script>
-    <script>
-    /* Indirizzi di Altravì OS che non sono file veri: restano gestiti da Altravì OS.
-       Tutti gli altri indirizzi inesistenti mostrano «Pagina non trovata» di Altravì. */
-    (function () {
-      var path = location.pathname;
-      var os = /^\/os(\/|$)/.test(path)
-        || /^\/(en|es|fr|de|pt)(\/|$)/.test(path)
-        || /^\/(dashboard|accounts|deal|pipeline|plans|settings|tasks)(\/|$)/.test(path);
-      if (os || /^\/ia(\/|$)/.test(path) || /^\/assistente(\/|$)/.test(path)) return;
-      window.__altraviNonTrovata = true;
-      document.write('<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Pagina non trovata — Altravì<\/title>'
-        + '<meta name="robots" content="noindex, follow"><meta name="theme-color" content="#0c0a24">'
-        + '<link rel="icon" href="/app/icons/AltraV_AI_icona-32.png" type="image/png">'
-        + '<link rel="apple-touch-icon" href="/app/icons/AltraV_AI_icona-180.png">'
-        + '<style>'
-        + 'html,body{margin:0;min-height:100%;background:#060714;color:#f3f1ff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}'
-        + 'body{background:radial-gradient(ellipse at 50% -10%,#2a1d5c 0%,#0c0a24 45%,#060714 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}'
-        + '.nf{max-width:26rem;width:100%;text-align:center;background:rgba(20,18,50,.72);border:1px solid rgba(150,130,255,.28);border-radius:24px;padding:32px 22px;box-shadow:0 20px 60px rgba(0,0,0,.45)}'
-        + '.nf img{width:96px;height:96px;border-radius:50%;box-shadow:0 0 40px rgba(140,110,255,.55)}'
-        + '.nf h1{font-size:28px;margin:18px 0 10px;color:#f3f1ff !important;-webkit-text-fill-color:#f3f1ff !important}'
-        + '.nf p{font-size:18px;line-height:1.5;margin:0 0 22px;color:#d6d1f5}'
-        + '.nf a.b{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:16px;font-weight:700;font-size:19px;text-decoration:none;margin-top:12px}'
-        + '.nf a.p{background:linear-gradient(135deg,#7c4dff,#3f8cff);color:#fff}'
-        + '.nf a.s{border:2px solid rgba(170,150,255,.6);color:#e6e1ff}'
-        + '.nf a.w{color:#b9f5c8;font-size:17px}'
-        + '</style>');
-      document.addEventListener('DOMContentLoaded', function () {
-        document.body.innerHTML = '<main class="nf"><img src="/app/icons/avatar-sfera-192.webp" alt="Altravì" width="96" height="96">'
-          + '<h1>Pagina non trovata</h1>'
-          + '<p>Questa pagina non esiste o è stata spostata.</p>'
-          + '<a class="b p" href="/">Apri Altravì</a>'
-          + '<a class="b s" href="/app/">Vedi tutte le app</a>'
-          + '<a class="b w" href="https://wa.me/393520966114?text=Ciao%2C%20ti%20scrivo%20da%20Altrav%C3%AC">Chatta con noi!</a>'
-          + '</main>';
-        document.title = 'Pagina non trovata — Altravì';
-      });
-    })();
-    </script>
-    <meta charset="UTF-8" />
-    <meta name="robots" content="noindex, follow" />
-    <meta name="google-site-verification" content="OY_ax2BUA9IBOO_AhyvhOrnVYTDHSSLXreV3y1R_yz8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Pagina non trovata — Altravì OS</title>
-    <meta name="description" content="Questa pagina non esiste." />
-    <link rel="canonical" href="https://altravi.com/" />
-    <link rel="alternate" hreflang="it" href="https://altravi.com/" />
-    <link rel="alternate" hreflang="en" href="https://altravi.com/en" />
-    <link rel="alternate" hreflang="es" href="https://altravi.com/es" />
-    <link rel="alternate" hreflang="fr" href="https://altravi.com/fr" />
-    <link rel="alternate" hreflang="de" href="https://altravi.com/de" />
-    <link rel="alternate" hreflang="pt" href="https://altravi.com/pt" />
-    <link rel="alternate" hreflang="x-default" href="https://altravi.com/" />
-    <meta property="og:locale:alternate" content="en_US" />
-    <meta property="og:locale:alternate" content="es_ES" />
-    <meta property="og:locale:alternate" content="fr_FR" />
-    <meta property="og:locale:alternate" content="de_DE" />
-    <meta property="og:locale:alternate" content="pt_PT" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Altravì OS" />
-    <meta property="og:locale" content="it_IT" />
-    <meta property="og:url" content="https://altravi.com/" />
-    <meta property="og:title" content="Pagina non trovata — Altravì OS" />
-    <meta property="og:description" content="Questa pagina non esiste." />
-    <meta property="og:image" content="https://altravi.com/icons/icon-512.png" />
-    <meta name="twitter:card" content="summary" />
-    <meta name="theme-color" content="#060912" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="Altravì OS" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <script>
-      // Tema e dimensione del testo prima del primo disegno (niente lampo bianco).
-      try {
-        var p = JSON.parse(localStorage.getItem('altravi-os-prefs') || 'null') || {};
-        var dark = p.theme === 'dark' || ((p.theme || 'auto') === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-        if (p.scale) document.documentElement.style.fontSize = p.scale + '%';
-        var m = /^\/(en|es|fr|de|pt)(\/|$)/.exec(location.pathname);
-        document.documentElement.lang = m ? m[1] : (p.lang || 'it');
-        // Manifest dell'app nella lingua della pagina (nome «Altravì OS» uguale in tutte le lingue).
-        var mf = document.querySelector('link[rel="manifest"]');
-        if (mf) mf.setAttribute('href', m ? '/manifest.' + m[1] + '.webmanifest' : '/manifest.webmanifest');
-      } catch (e) {}
-    </script>
-    <script>if (!window.__altraviNonTrovata) document.write('<script type="module" crossorigin src="/assets/index-WoxDHV9F.js"><\/script>');</script>
-    <link rel="modulepreload" crossorigin href="/assets/rolldown-runtime-XKyaHtl9.js">
-    <link rel="modulepreload" crossorigin href="/assets/react-DJstovfA.js">
-    <link rel="modulepreload" crossorigin href="/assets/dexie-C417Ubne.js">
-    <link rel="modulepreload" crossorigin href="/assets/dates-BETiexcS.js">
-    <link rel="modulepreload" crossorigin href="/assets/supabase-DzUOT4m4.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-J3mPdmdb.css">    <style>#seo-fallback{max-width:40rem;margin:2rem auto;padding:1.25rem;font-family:system-ui,sans-serif;line-height:1.5}#seo-fallback[hidden]{display:none}body:has(#root:not(:empty)) #seo-fallback{display:none!important}</style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"contactPoint": {"@type":"ContactPoint","name":"Chatta con noi!","contactType":"customer support","url":"https://wa.me/393520966114?text=Ciao%20Paula%2C%20ti%20scrivo%20da%20Altrav%C3%AC","description":"Chatta con noi! Solo messaggi WhatsApp.","availableLanguage":"Italian"}, "@type":"Organization","name":"Pi.Gi Service","legalName":"Pi.Gi Service di Gheoca Paula","url":"https://altravi.com/","email":"info@pigiservice.com","telephone":"+39 352 0966114","vatID":"IT05770260288","address":{"@type":"PostalAddress","streetAddress":"Via Guido Reni 8","postalCode":"35133","addressLocality":"Padova","addressRegion":"PD","addressCountry":"IT"}},{"@type":"SoftwareApplication","name":"Altravì OS","operatingSystem":"Web","applicationCategory":"BusinessApplication","description":"Clienti, trattative, attività e note in un solo posto. Mobile-first e funziona anche offline.","url":"https://altravi.com/","inLanguage":"it"}]}</script></head>
-  <body>
-        <article id="seo-fallback">
-      <h1>Pagina non trovata</h1>
-      <p>Questa pagina non esiste o è stata spostata.</p>
-      <p>Se stai aprendo un indirizzo dell’app, attendi il caricamento oppure torna all’inizio.</p>
-      <p><a href="/">Torna all’inizio</a></p>
-    </article>
-
-    <!-- Banner crowdfunding Altravì (solo home) -->
-    <aside id="cf-banner" aria-label="Crowdfunding Altravì" hidden>
-      <div class="cf-in">
-        <p class="cf-txt"><span class="cf-dot" aria-hidden="true"></span><span><strong>È partito il crowdfunding di Altravì!</strong> Sostieni le nostre app semplici e pratiche.</span></p>
-        <div class="cf-acts">
-          <a class="cf-primary" href="/sostieni/">Sostieni Altravì — da 9&nbsp;€</a>
-          <a class="cf-secondary" href="/licenza-aziende/">Licenze Aziende</a>
-        </div>
-      </div>
-    </aside>
-    <style>
-      #cf-banner{--cf-brand:rgb(var(--c-brand,15 118 110));--cf-ink:rgb(var(--c-ink,17 24 39));--cf-surface:rgb(var(--c-surface,255 255 255));--cf-on:rgb(var(--c-brand-ink,255 255 255));box-sizing:border-box;width:100%;background:linear-gradient(90deg,color-mix(in srgb,var(--cf-brand) 16%,var(--cf-surface)),color-mix(in srgb,var(--cf-brand) 8%,var(--cf-surface)));border-bottom:1px solid color-mix(in srgb,var(--cf-brand) 30%,transparent);color:var(--cf-ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.4}
-      #cf-banner[hidden]{display:none!important}
-      #cf-banner *{box-sizing:border-box}
-      #cf-banner .cf-in{max-width:72rem;margin:0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 20px}
-      #cf-banner .cf-txt{margin:0;display:flex;align-items:center;gap:10px;font-size:1rem;text-align:left;text-wrap:pretty}
-      #cf-banner .cf-txt strong{font-weight:800}
-      #cf-banner .cf-dot{flex:none;width:10px;height:10px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.2)}
-      #cf-banner .cf-acts{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}
-      #cf-banner a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:12px;font-weight:700;font-size:1rem;text-decoration:none;white-space:nowrap;line-height:1.2}
-      #cf-banner a:focus-visible{outline:3px solid var(--cf-brand);outline-offset:2px}
-      #cf-banner .cf-primary{background:var(--cf-brand);color:var(--cf-on);box-shadow:0 6px 16px color-mix(in srgb,var(--cf-brand) 28%,transparent)}
-      #cf-banner .cf-primary:hover{filter:brightness(1.07)}
-      #cf-banner .cf-secondary{background:var(--cf-surface);color:var(--cf-brand);border:2px solid var(--cf-brand)}
-      #cf-banner .cf-secondary:hover{background:color-mix(in srgb,var(--cf-brand) 10%,var(--cf-surface))}
-      @media (max-width:560px){#cf-banner .cf-in{padding:12px 14px;gap:10px}#cf-banner .cf-txt{justify-content:center;text-align:center}#cf-banner .cf-acts{width:100%}#cf-banner .cf-primary{flex:1 1 100%}#cf-banner .cf-secondary{flex:1 1 100%}}
-    </style>
-    <div id="root"></div>
-    <script>
-      (function(){
-        var b=document.getElementById('cf-banner'); if(!b) return;
-        var root=document.getElementById('root');
-        var home=/^\/(?:(?:en|es|fr|de|pt)(?:\.html|\/)?)?$|^\/index\.html$/;
-        function upd(){
-          var onHome=home.test(location.pathname);
-          // Visibile solo sulla pagina iniziale pubblica (titolo «Il tuo team…»), non dentro l'app né sulle altre pagine.
-          var landing=!!(root && root.querySelector('[data-testid="demo-seed"]'));
-          b.hidden=!(onHome && landing);
-        }
-        upd();
-        if(root) new MutationObserver(upd).observe(root,{childList:true,subtree:true});
-        window.addEventListener('popstate',function(){ setTimeout(upd,0); });
-      })();
-    </script>
-    <noscript>Altravì OS richiede JavaScript. / Altravì OS requires JavaScript. / Altravì OS necesita JavaScript. / Altravì OS nécessite JavaScript. / Altravì OS benötigt JavaScript. / Altravì OS precisa de JavaScript.</noscript>
-  </body>
+  main {
+    width: min(560px, 100%);
+    text-align: center;
+    padding: 42px 28px 34px;
+    border: 1px solid rgba(196, 181, 253, .22);
+    border-radius: 28px;
+    background: linear-gradient(165deg, rgba(22, 20, 52, .72), rgba(10, 14, 36, .78));
+    box-shadow: 0 24px 80px rgba(0, 0, 0, .38);
+    backdrop-filter: blur(10px);
+  }
+  .kicker {
+    margin: 0 0 14px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    font-size: 13px;
+    color: #c4b5fd;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(48px, 12vw, 76px);
+    font-weight: 650;
+    letter-spacing: .01em;
+    line-height: 1;
+    background: linear-gradient(90deg, #f5e9ff 0%, #c4b5fd 48%, #7dd3fc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  p.line {
+    margin: 22px 0 0;
+    font-size: clamp(18px, 4.4vw, 22px);
+    line-height: 1.45;
+    color: #e7e4f7;
+  }
+  a.wa {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 30px;
+    min-height: 52px;
+    padding: 0 26px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: 650;
+    color: #062016;
+    background: #25d366;
+    box-shadow: 0 10px 28px rgba(37, 211, 102, .28);
+  }
+  a.wa:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .solo { margin: 10px 0 0; font-size: 14px; color: #b7b3d4; }
+  nav {
+    margin-top: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    justify-content: center;
+    font-size: 15px;
+  }
+  nav a { color: #d4cff5; text-decoration: none; border-bottom: 1px solid rgba(212, 207, 245, .35); }
+  nav a:hover { color: #fff; }
+</style>
+</head>
+<body>
+  <main>
+    <p class="kicker">In arrivo</p>
+    <h1>Altravì</h1>
+    <p class="line">Stiamo preparando qualcosa di nuovo.<br />Torniamo presto.</p>
+    <a class="wa" href="https://wa.me/393520966114?text=Ciao%2C%20ti%20scrivo%20da%20Altrav%C3%AC" target="_blank" rel="noopener">Chatta con noi!</a>
+    <p class="solo">Solo WhatsApp</p>
+    <nav aria-label="Informazioni legali">
+      <a href="/privacy/">Privacy</a>
+      <a href="/termini/">Termini</a>
+      <a href="/cookie/">Cookie</a>
+      <a href="/contatti/">Contatti</a>
+    </nav>
+  </main>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).catch(function () {});
+    }
+  </script>
+</body>
 </html>

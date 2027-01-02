@@ -1,146 +1,124 @@
 <!doctype html>
 <html lang="it">
 <head>
-<!-- https-subito -->
-<script>
-(function () {
-  try {
-    var h = location.hostname;
-    if (location.protocol === 'http:' && (h === 'altravi.com' || h === 'www.altravi.com')) {
-      location.replace('https://altravi.com' + location.pathname + location.search + location.hash);
-    }
-  } catch (e) {}
-})();
-</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="robots" content="index, follow, max-image-preview:large" />
-<title>Termini di licenza B2B — Licenza perpetua Altravì per aziende</title>
-<meta name="description" content="Termini di licenza B2B Altravì: licenza d'uso perpetua non esclusiva per uso interno aziendale, divieto di rivendita, 12 mesi di aggiornamenti, costi esterni esclusi." />
-<link rel="canonical" href="https://altravi.com/licenza-aziende/termini/" />
-<meta property="og:type" content="website" />
-<meta property="og:site_name" content="Altravì" />
-<meta property="og:locale" content="it_IT" />
-<meta property="og:url" content="https://altravi.com/licenza-aziende/termini/" />
-<meta property="og:title" content="Termini di licenza B2B — Licenza perpetua Altravì per aziende" />
-<meta property="og:description" content="Termini di licenza B2B Altravì: licenza d'uso perpetua non esclusiva per uso interno aziendale, divieto di rivendita, 12 mesi di aggiornamenti, costi esterni esclusi." />
-<meta property="og:image" content="https://altravi.com/icons/icon-512.png" />
-<meta name="twitter:card" content="summary" />
-<meta name="theme-color" content="#0f5c4d" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-title" content="Altravì" />
-<meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-<link rel="manifest" href="/manifest.webmanifest" />
-<link rel="stylesheet" href="/sostieni/altravi-pass.css?v=20261224b" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Altravì — In arrivo</title>
+<meta name="description" content="Stiamo preparando qualcosa di nuovo. Torniamo presto." />
+<link rel="canonical" href="https://altravi.com/" />
+<link rel="icon" href="/favicon.ico" />
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 20px 40px;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: #f4f1ff;
+    background-color: #070814;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,255,255,.9), transparent),
+      radial-gradient(1px 1px at 28% 72%, rgba(255,255,255,.7), transparent),
+      radial-gradient(1.5px 1.5px at 46% 32%, rgba(255,255,255,.85), transparent),
+      radial-gradient(1px 1px at 63% 14%, rgba(255,255,255,.65), transparent),
+      radial-gradient(1.5px 1.5px at 78% 58%, rgba(255,255,255,.8), transparent),
+      radial-gradient(1px 1px at 88% 26%, rgba(255,255,255,.7), transparent),
+      radial-gradient(1px 1px at 18% 88%, rgba(255,255,255,.55), transparent),
+      radial-gradient(1.5px 1.5px at 54% 84%, rgba(255,255,255,.75), transparent),
+      radial-gradient(1px 1px at 72% 90%, rgba(255,255,255,.6), transparent),
+      radial-gradient(1px 1px at 36% 48%, rgba(255,255,255,.5), transparent),
+      radial-gradient(900px 520px at 50% -10%, rgba(88, 70, 180, .38), transparent 70%),
+      radial-gradient(700px 420px at 80% 110%, rgba(30, 80, 140, .28), transparent 70%),
+      linear-gradient(180deg, #0b0d22 0%, #070814 55%, #05060f 100%);
+    background-attachment: fixed;
+  }
+  main {
+    width: min(560px, 100%);
+    text-align: center;
+    padding: 42px 28px 34px;
+    border: 1px solid rgba(196, 181, 253, .22);
+    border-radius: 28px;
+    background: linear-gradient(165deg, rgba(22, 20, 52, .72), rgba(10, 14, 36, .78));
+    box-shadow: 0 24px 80px rgba(0, 0, 0, .38);
+    backdrop-filter: blur(10px);
+  }
+  .kicker {
+    margin: 0 0 14px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    font-size: 13px;
+    color: #c4b5fd;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(48px, 12vw, 76px);
+    font-weight: 650;
+    letter-spacing: .01em;
+    line-height: 1;
+    background: linear-gradient(90deg, #f5e9ff 0%, #c4b5fd 48%, #7dd3fc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  p.line {
+    margin: 22px 0 0;
+    font-size: clamp(18px, 4.4vw, 22px);
+    line-height: 1.45;
+    color: #e7e4f7;
+  }
+  a.wa {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 30px;
+    min-height: 52px;
+    padding: 0 26px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: 650;
+    color: #062016;
+    background: #25d366;
+    box-shadow: 0 10px 28px rgba(37, 211, 102, .28);
+  }
+  a.wa:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .solo { margin: 10px 0 0; font-size: 14px; color: #b7b3d4; }
+  nav {
+    margin-top: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    justify-content: center;
+    font-size: 15px;
+  }
+  nav a { color: #d4cff5; text-decoration: none; border-bottom: 1px solid rgba(212, 207, 245, .35); }
+  nav a:hover { color: #fff; }
+</style>
 </head>
 <body>
-<a class="skip" href="#contenuto">Vai al contenuto principale</a>
-<div id="ptr" aria-hidden="true"><span class="spin"></span><span class="ptr-label">Trascina per aggiornare</span></div>
-<header class="site-header">
-  <div class="header-inner">
-    <a class="brand" href="/sostieni/" aria-label="Altravì — Sostieni"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#0b1022"/><g fill="none" stroke-linecap="round" stroke-width="44"><path d="M150 110 C150 210 256 220 256 300 V398" stroke="#4fd1c5"/><path d="M362 110 C362 210 256 220 256 300 V398" stroke="#ffb84d"/></g><circle cx="256" cy="398" r="28" fill="#f4f2ec"/></svg><span>Altravì</span></a>
-    <nav class="nav" aria-label="Navigazione della pagina"><a href="/sostieni/">Sostieni Altravì</a><a href="/sostieni/#pass">I Pass</a><a href="/licenza-aziende/">Licenza aziende</a></nav>
-    <a class="btn btn-primary btn-sm" href="/sostieni/#pass">Scegli il tuo Pass</a>
-  </div>
-</header>
-<main id="contenuto">
-<section class="section-white" style="padding-top:48px">
-  <div class="container legal">
-    <span class="kicker">Licenza aziende</span>
-    <h1>Termini di licenza B2B</h1>
-    <p class="updated">Ultimo aggiornamento: 25 dicembre 2026</p>
-
-    <div class="toc"><strong>Indice</strong><ol>
-      <li><a href="#parti">Parti e definizioni</a></li><li><a href="#oggetto">Oggetto della licenza</a></li><li><a href="#limiti">Limiti d'uso e divieti</a></li>
-      <li><a href="#proprieta">Proprietà intellettuale</a></li><li><a href="#durata">Durata</a></li><li><a href="#aggiornamenti">Aggiornamenti, supporto e costi esterni</a></li>
-      <li><a href="#corrispettivo">Corrispettivo, pagamento e fattura</a></li><li><a href="#consegna">Consegna e attivazione</a></li><li><a href="#setup">Setup personalizzato</a></li>
-      <li><a href="#disponibilita">Disponibilità e responsabilità</a></li><li><a href="#dati">Dati personali e riservatezza</a></li><li><a href="#risoluzione">Risoluzione</a></li><li><a href="#legge">Legge applicabile e foro</a></li>
-    </ol></div>
-
-    <h2 id="parti">1. Parti e definizioni</h2>
-    <p>Il fornitore è <strong>Paula Gheoca</strong>, titolare della ditta individuale <strong>Pi.Gi Service di Gheoca Paula</strong>, Via Guido Reni 8, 35133 Padova (PD), <span class="nowrap">P.IVA&nbsp;05770260288</span>, email <a href="mailto:info@pigiservice.com">info@pigiservice.com</a>, <a href="https://wa.me/393520966114?text=Ciao%20Paula%2C%20ti%20scrivo%20da%20Altrav%C3%AC">Chatta con noi! <small style="font-size:0.85em;opacity:0.8">solo messaggi WhatsApp</small></a> (di seguito «Altravì»).</p>
-    <p>Il <strong>Licenziatario</strong> è l'impresa, lo studio o il professionista che acquista la licenza per la propria attività. La <strong>Suite</strong> è l'insieme delle applicazioni web di Altravì disponibili al momento dell'attivazione e indicate nella proposta. Per <strong>Collaboratori</strong> si intendono titolari, dipendenti e collaboratori del Licenziatario autorizzati a usare la Suite.</p>
-
-    <h2 id="oggetto">2. Oggetto della licenza</h2>
-    <p>Con il pagamento del corrispettivo, Altravì concede al Licenziatario una <strong>licenza d'uso perpetua, non esclusiva, non trasferibile e non sublicenziabile</strong> della Suite completa Altravì, esclusivamente per <strong>uso interno aziendale</strong>, fino al numero di Collaboratori previsto dalla formula scelta:</p>
-    <table>
-      <tr><th>Formula</th><th>Collaboratori</th><th>Prezzo (una tantum)</th><th>Incluso</th></tr>
-      <tr><td>Licenza PMI</td><td>fino a 10</td><td>499&nbsp;€</td><td>Suite completa; 12 mesi di aggiornamenti e supporto</td></tr>
-      <tr><td>Licenza Azienda Estesa</td><td>fino a 25</td><td>899&nbsp;€</td><td>Suite completa; setup personalizzato; 12 mesi di aggiornamenti e supporto</td></tr>
-    </table>
-    <p>La licenza è unica per l'azienda. Ogni Collaboratore usa un <strong>proprio accesso personale</strong>, senza credenziali condivise, entro il numero di Collaboratori previsto dalla formula scelta.</p>
-    <p>La licenza è concessa in modalità software come servizio (accesso via web). Non comprende la consegna del codice sorgente.</p>
-
-    <h2 id="limiti">3. Limiti d'uso e divieti</h2>
-    <p>Il Licenziatario si impegna a non:</p>
-    <ul>
-      <li>rivendere, noleggiare, prestare, sublicenziare o cedere a terzi la licenza o l'accesso alla Suite, in tutto o in parte;</li>
-      <li>consentire l'uso della Suite a soggetti diversi dai propri Collaboratori, inclusi clienti o altre aziende del gruppo, salvo accordo scritto;</li>
-      <li>superare il numero di Collaboratori della formula scelta senza concordare un ampliamento;</li>
-      <li>condividere le credenziali di accesso tra più persone;</li>
-      <li>copiare, modificare, decompilare, disassemblare o fare reverse engineering della Suite, salvo quanto consentito da norme inderogabili di legge;</li>
-      <li>rimuovere marchi, loghi o indicazioni di titolarità;</li>
-      <li>usare la Suite per attività illecite o lesive di diritti di terzi.</li>
-    </ul>
-
-    <h2 id="proprieta">4. Proprietà intellettuale</h2>
-    <p>La licenza <strong>non costituisce cessione di proprietà</strong> del software, del codice sorgente, dei marchi o dei diritti d'autore. La proprietà intellettuale e il codice restano al 100% di Paula Gheoca, che resta libera di usare, sviluppare e concedere in licenza la Suite ad altri soggetti.</p>
-
-    <h2 id="durata">5. Durata</h2>
-    <p>Il diritto d'uso è <strong>perpetuo</strong>: non ha scadenza e non richiede canoni per restare attivo. Restano fermi i casi di risoluzione previsti al punto 12 e l'eventuale dismissione di singole app per ragioni tecniche od organizzative; in tal caso, quando possibile, viene offerto un accesso a una funzione equivalente o viene dato un preavviso ragionevole.</p>
-
-    <h2 id="aggiornamenti">6. Aggiornamenti, supporto e costi esterni</h2>
-    <ul>
-      <li>Sono inclusi <strong>12 mesi di aggiornamenti e supporto</strong> a partire dalla data di attivazione. Gli aggiornamenti comprendono correzioni, miglioramenti e nuove versioni delle app della Suite rilasciati in quel periodo.</li>
-      <li>Dopo i 12 mesi, aggiornamenti e supporto possono essere rinnovati su richiesta, a condizioni comunicate prima del rinnovo. <strong>Il rinnovo è facoltativo e mai automatico.</strong> Senza rinnovo il Licenziatario continua a usare la Suite nella versione disponibile.</li>
-      <li>Il supporto è fornito via email e WhatsApp nei giorni lavorativi.</li>
-      <li>Sono <strong>esclusi</strong> eventuali costi di servizi esterni o API a consumo (ad esempio servizi di terze parti a pagamento in base all'uso), che, se necessari, vengono comunicati e concordati prima.</li>
-    </ul>
-
-    <h2 id="corrispettivo">7. Corrispettivo, pagamento e fattura</h2>
-    <p>Il corrispettivo è di 499&nbsp;€ per la Licenza PMI e di 899&nbsp;€ per la Licenza Azienda Estesa, una tantum. Il pagamento avviene tramite link di pagamento sicuro Stripe. Viene emessa <strong>fattura elettronica</strong> in regime forfettario, senza IVA («Operazione effettuata ai sensi dell'art. 1, commi da 54 a 89, della Legge n. 190/2014 – Regime forfettario»), con imposta di bollo di 2,00&nbsp;€. La deducibilità del costo per il Licenziatario dipende dal suo regime contabile; la valutazione spetta al Licenziatario e al suo consulente.</p>
-
-    <h2 id="consegna">8. Consegna e attivazione</h2>
-    <p>Dopo il pagamento, di norma entro 2 giorni lavorativi, Altravì attiva la licenza e mette a disposizione del referente dell'azienda lo strumento per invitare i Collaboratori via email. Ogni Collaboratore attiva il proprio accesso personale dall'invito ricevuto. In alternativa, il referente può inviare ad Altravì l'elenco dei nomi e degli indirizzi email dei Collaboratori: in questo caso gli inviti li invia Altravì. Per richieste confermate e pagate in tempo utile entro fine anno, consegna, attivazione e fattura avvengono entro il 31/12/2026.</p>
-
-    <h2 id="setup">9. Setup personalizzato</h2>
-    <p>La Licenza Azienda Estesa include un setup personalizzato: configurazione iniziale delle app più utili all'attività del Licenziatario e indicazioni d'uso per i Collaboratori, svolti a distanza. Tempi e contenuti vengono concordati dopo l'acquisto.</p>
-
-    <h2 id="disponibilita">10. Disponibilità e responsabilità</h2>
-    <p>Altravì si impegna a mantenere la Suite funzionante e a intervenire sui malfunzionamenti in tempi ragionevoli. Non garantisce un funzionamento ininterrotto, che può dipendere anche da servizi di terzi e dalla connessione del Licenziatario. Le informazioni fornite dalle app hanno scopo orientativo e non sostituiscono il parere di professionisti abilitati. Nei limiti consentiti dalla legge, la responsabilità di Altravì è limitata al corrispettivo pagato per la licenza; restano esclusi i casi di dolo o colpa grave.</p>
-
-    <h2 id="dati">11. Dati personali e riservatezza</h2>
-    <p>I dati del Licenziatario sono trattati secondo l'<a href="/sostieni/privacy/">informativa privacy e GDPR</a>. Se l'uso della Suite comporta il trattamento di dati personali di terzi per conto del Licenziatario, le parti regolano tale trattamento secondo l'art. 28 GDPR. Ciascuna parte mantiene riservate le informazioni non pubbliche ricevute dall'altra.</p>
-
-    <h2 id="risoluzione">12. Risoluzione</h2>
-    <p>In caso di violazione grave dei divieti del punto 3, in particolare rivendita, sublicenza o cessione a terzi, Altravì può sospendere l'accesso e risolvere la licenza, dopo contestazione scritta rimasta senza rimedio per 15 giorni. In caso di risoluzione per fatto del Licenziatario non è dovuto alcun rimborso.</p>
-
-    <h2 id="legge">13. Legge applicabile e foro</h2>
-    <p>Questi termini sono regolati dalla legge italiana. Per ogni controversia è competente il Foro di Padova, salvo norme inderogabili di legge. Le licenze sono destinate a imprese e professionisti: non si applica il diritto di recesso previsto per i consumatori.</p>
-    <p style="margin-top:32px"><a class="btn btn-primary" href="/licenza-aziende/#licenze">Torna alle licenze →</a></p>
-
-  </div>
-</section>
-</main>
-<footer>
-  <div class="footer-inner">
-    <div class="footer-links">
-      <a href="/sostieni/">Sostieni Altravì</a>
-      <a href="/licenza-aziende/">Licenza per aziende</a>
-      <a href="/sostieni/condizioni/">Condizioni di vendita e recesso</a>
-      <a href="/licenza-aziende/termini/">Termini di licenza B2B</a>
-      <a href="/sostieni/privacy/">Privacy e GDPR</a>
-      <a href="/contatti">Contatti</a>
-      <a href="/cookie">Cookie</a>
-    </div>
-    <div>© 2026 <strong>Altravì</strong> · altravi.com · Paula Gheoca, Padova</div>
-    <div>Dati legali e fiscali: Pi.Gi Service di Gheoca Paula · Via Guido Reni 8, 35133 Padova (PD) · <span class="nowrap">P.IVA&nbsp;05770260288</span> · <a href="mailto:info@pigiservice.com" style="color:#e6f4ef">info@pigiservice.com</a></div>
-  </div>
-</footer>
-<div id="upd" role="status" aria-live="polite" hidden><span>Nuova versione disponibile</span><button type="button" id="upd-btn">Aggiorna</button></div>
-<script src="/sostieni/altravi-pass.js?v=20261224b" defer></script>
+  <main>
+    <p class="kicker">In arrivo</p>
+    <h1>Altravì</h1>
+    <p class="line">Stiamo preparando qualcosa di nuovo.<br />Torniamo presto.</p>
+    <a class="wa" href="https://wa.me/393520966114?text=Ciao%2C%20ti%20scrivo%20da%20Altrav%C3%AC" target="_blank" rel="noopener">Chatta con noi!</a>
+    <p class="solo">Solo WhatsApp</p>
+    <nav aria-label="Informazioni legali">
+      <a href="/privacy/">Privacy</a>
+      <a href="/termini/">Termini</a>
+      <a href="/cookie/">Cookie</a>
+      <a href="/contatti/">Contatti</a>
+    </nav>
+  </main>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).catch(function () {});
+    }
+  </script>
 </body>
 </html>

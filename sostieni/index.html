@@ -1,381 +1,124 @@
 <!doctype html>
 <html lang="it">
 <head>
-<!-- https-subito -->
-<script>
-(function () {
-  try {
-    var h = location.hostname;
-    if (location.protocol === 'http:' && (h === 'altravi.com' || h === 'www.altravi.com')) {
-      location.replace('https://altravi.com' + location.pathname + location.search + location.hash);
-    }
-  } catch (e) {}
-})();
-</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="robots" content="index, follow, max-image-preview:large" />
-<title>Sostieni Altravì — Pass Fondatore per app semplici, anche senza essere esperti di computer</title>
-<meta name="description" content="Sostieni Altravì, le app italiane semplici create da Paula Gheoca a Padova. Pass Fondatore da 9 € per usare in autonomia telefono, documenti, email e PEC." />
-<link rel="canonical" href="https://altravi.com/sostieni/" />
-<meta property="og:type" content="website" />
-<meta property="og:site_name" content="Altravì" />
-<meta property="og:locale" content="it_IT" />
-<meta property="og:url" content="https://altravi.com/sostieni/" />
-<meta property="og:title" content="Sostieni Altravì — Pass Fondatore per app semplici, anche senza essere esperti di computer" />
-<meta property="og:description" content="Sostieni Altravì, le app italiane semplici create da Paula Gheoca a Padova. Pass Fondatore da 9 € per usare in autonomia telefono, documenti, email e PEC." />
-<meta property="og:image" content="https://altravi.com/sostieni/media/og-altravi-sostieni.png" />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:image" content="https://altravi.com/sostieni/media/og-altravi-sostieni.png" />
-<meta name="theme-color" content="#0f5c4d" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-title" content="Altravì" />
-<meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-<link rel="manifest" href="/manifest.webmanifest" />
-<link rel="stylesheet" href="/sostieni/altravi-pass.css?v=20261225b" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Altravì — In arrivo</title>
+<meta name="description" content="Stiamo preparando qualcosa di nuovo. Torniamo presto." />
+<link rel="canonical" href="https://altravi.com/" />
+<link rel="icon" href="/favicon.ico" />
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 20px 40px;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: #f4f1ff;
+    background-color: #070814;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,255,255,.9), transparent),
+      radial-gradient(1px 1px at 28% 72%, rgba(255,255,255,.7), transparent),
+      radial-gradient(1.5px 1.5px at 46% 32%, rgba(255,255,255,.85), transparent),
+      radial-gradient(1px 1px at 63% 14%, rgba(255,255,255,.65), transparent),
+      radial-gradient(1.5px 1.5px at 78% 58%, rgba(255,255,255,.8), transparent),
+      radial-gradient(1px 1px at 88% 26%, rgba(255,255,255,.7), transparent),
+      radial-gradient(1px 1px at 18% 88%, rgba(255,255,255,.55), transparent),
+      radial-gradient(1.5px 1.5px at 54% 84%, rgba(255,255,255,.75), transparent),
+      radial-gradient(1px 1px at 72% 90%, rgba(255,255,255,.6), transparent),
+      radial-gradient(1px 1px at 36% 48%, rgba(255,255,255,.5), transparent),
+      radial-gradient(900px 520px at 50% -10%, rgba(88, 70, 180, .38), transparent 70%),
+      radial-gradient(700px 420px at 80% 110%, rgba(30, 80, 140, .28), transparent 70%),
+      linear-gradient(180deg, #0b0d22 0%, #070814 55%, #05060f 100%);
+    background-attachment: fixed;
+  }
+  main {
+    width: min(560px, 100%);
+    text-align: center;
+    padding: 42px 28px 34px;
+    border: 1px solid rgba(196, 181, 253, .22);
+    border-radius: 28px;
+    background: linear-gradient(165deg, rgba(22, 20, 52, .72), rgba(10, 14, 36, .78));
+    box-shadow: 0 24px 80px rgba(0, 0, 0, .38);
+    backdrop-filter: blur(10px);
+  }
+  .kicker {
+    margin: 0 0 14px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    font-size: 13px;
+    color: #c4b5fd;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(48px, 12vw, 76px);
+    font-weight: 650;
+    letter-spacing: .01em;
+    line-height: 1;
+    background: linear-gradient(90deg, #f5e9ff 0%, #c4b5fd 48%, #7dd3fc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  p.line {
+    margin: 22px 0 0;
+    font-size: clamp(18px, 4.4vw, 22px);
+    line-height: 1.45;
+    color: #e7e4f7;
+  }
+  a.wa {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 30px;
+    min-height: 52px;
+    padding: 0 26px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: 650;
+    color: #062016;
+    background: #25d366;
+    box-shadow: 0 10px 28px rgba(37, 211, 102, .28);
+  }
+  a.wa:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .solo { margin: 10px 0 0; font-size: 14px; color: #b7b3d4; }
+  nav {
+    margin-top: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    justify-content: center;
+    font-size: 15px;
+  }
+  nav a { color: #d4cff5; text-decoration: none; border-bottom: 1px solid rgba(212, 207, 245, .35); }
+  nav a:hover { color: #fff; }
+</style>
 </head>
 <body>
-<a class="skip" href="#contenuto">Vai al contenuto principale</a>
-<div id="ptr" aria-hidden="true"><span class="spin"></span><span class="ptr-label">Trascina per aggiornare</span></div>
-<header class="site-header">
-  <div class="header-inner">
-    <a class="brand" href="/sostieni/" aria-label="Altravì — Sostieni"><picture><source srcset="/sostieni/media/logo-altravi-header.webp" type="image/webp" /><img src="/sostieni/media/logo-altravi-header.png" alt="Logo Altravì" width="38" height="38" /></picture><span>Altravì</span></a>
-    <nav class="nav" aria-label="Navigazione della pagina"><a href="#storia">Chi c'è dietro</a><a href="#oggi">Già oggi</a><a href="#pass">I Pass</a><a href="#traguardi">Traguardi</a><a href="#domande">Domande</a></nav>
-    <a class="btn btn-primary btn-sm" href="#pass">Scegli il tuo Pass</a>
-  </div>
-</header>
-<main id="contenuto">
-
-<!-- BLOCCO 1 — Hero + storia di Paula -->
-<section class="hero" id="inizio">
-  <div class="container hero-grid">
-    <div>
-      <div class="eyebrow"><span class="dot"></span> Raccolta aperta · Obiettivo primo traguardo: 3.000&nbsp;€</div>
-      <h1>Non serve essere esperti di computer per cavarsela da soli tra INPS, email, PEC e documenti.</h1>
-      <p class="lead">Con <strong>Altravì</strong> hai app italiane semplici, pensate per chi non è pratico di tecnologia e già utilizzabili oggi dal telefono, direttamente dal browser e senza App Store. Oggi quasi tutto si fa su internet: pensione, ISEE, bonus, PEC, appuntamenti. E deve farlo anche chi ha più di ottant'anni. Ma i siti della pubblica amministrazione, come quello dell'INPS, mettono in difficoltà perfino gli esperti. Per questo dobbiamo essere noi, tutti insieme, ad aiutare chi sa meno. I fondi raccolti servono proprio a questo: strumenti ancora più semplici per capire documenti e pratiche e sapere subito cosa fare.</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#pass">Scegli il tuo Pass →</a>
-        <a class="btn btn-secondary" href="#oggi">Guarda cosa funziona già oggi</a>
-      </div>
-      <div class="trust"><span>✓ Pagamento unico</span><span>✓ Nessun rinnovo automatico</span><span>✓ Recesso entro 14 giorni</span></div>
-      <div class="goal" aria-label="Obiettivo della raccolta">
-        <div class="goal-top"><span>Raccolta aperta</span><span class="g">Obiettivo primo traguardo: 3.000&nbsp;€</span></div>
-        <div class="goal-bar" role="img" aria-label="Raccolta appena aperta"><span></span></div>
-        <p class="small muted">La raccolta è appena partita. L'avanzamento verrà aggiornato solo con gli importi realmente ricevuti.</p>
-      </div>
-    </div>
-    <div class="hero-visual">
-      <div class="pitch-card">
-        <div class="pitch-head"><span class="play-dot" aria-hidden="true"></span><span>Guarda e ascolta il video pitch di Altravì · 1 minuto e 20, con audio</span></div>
-        <video class="pitch-video" controls playsinline preload="metadata" poster="/sostieni/media/poster-pitch-altravi.jpg" aria-label="Video pitch narrato di Altravì con audio in italiano">
-          <source src="/sostieni/media/video-pitch-altravi-16x9.mp4" type="video/mp4" />
-          Il tuo browser non supporta il video HTML5. <a href="/sostieni/media/video-pitch-altravi-16x9.mp4">Scarica il video pitch (MP4)</a>.
-        </video>
-        <div class="pitch-foot">
-          <span>Presentazione completa in 8 slide</span>
-          <a class="btn btn-secondary" href="/sostieni/media/Altravi-DirittiOk-Pitch-2026.pdf" download>Scarica la presentazione completa (PDF)</a>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- BLOCCO 1B — Campagna su Produzioni dal Basso -->
-<section class="pdb-section" id="produzioni-dal-basso" aria-labelledby="pdb-title" hidden>
-  <div class="container">
-    <div class="pdb-card">
-      <div class="pdb-copy">
-        <span class="kicker">Un altro modo per sostenerci</span>
-        <h2 id="pdb-title">Preferisci sostenerci su Produzioni dal Basso?</h2>
-        <p>La nostra campagna è anche lì: puoi sostenerla a partire da 9&nbsp;€.</p>
-      </div>
-      <a class="btn btn-primary pdb-btn" href="https://www.produzionidalbasso.com/project/altravi-nessuno-resti-indietro-con-la-tecnologia/" target="_blank" rel="noopener">Vai alla campagna su Produzioni dal Basso <span aria-hidden="true">↗</span></a>
-    </div>
-  </div>
-</section>
-
-<section class="section-white" id="storia">
-  <div class="container story">
-    <div class="portrait">
-      <div class="avatar" aria-hidden="true">PG</div>
-      <strong>Paula Gheoca</strong>
-      <span>Fondatrice, sviluppatrice e responsabile di Altravì · Padova</span>
-    </div>
-    <div>
-      <span class="kicker">Chi c'è dietro Altravì</span>
-      <h2>Una sola persona, un'idea semplice: la tecnologia deve aiutare, non complicare.</h2>
-      <p class="quote">«Sono Paula e da Padova ho ideato, costruito e seguo in prima persona <strong>Altravì</strong>: un unico contenitore di app italiane semplici, pensate per la vita di tutti i giorni e per il lavoro.»</p>
-      <p>Ho visto troppe persone fermarsi davanti a un portale complicato, a una email che non si riesce a scrivere o a una PEC che fa paura solo a nominarla. Per questo le app di Altravì sono fatte con pochi passaggi chiari, testi leggibili e sempre un'indicazione su cosa fare dopo.</p>
-      <p>Con questa raccolta voglio aiutare sempre di più chi fa fatica con la tecnologia, ora che quasi tutto si fa via internet: <strong>strumenti ancora più semplici</strong> per capire documenti e pratiche e sapere subito cosa fare, senza essere esperti.</p>
-      <a class="btn btn-primary" href="#pass">Scegli il tuo Pass →</a>
-    </div>
-  </div>
-</section>
-
-<!-- BLOCCO 2 — Cosa funziona già oggi -->
-<section id="oggi">
-  <div class="container">
-    <div class="section-head">
-      <span class="kicker">Cosa funziona già oggi</span>
-      <h2>App vere, già online e utilizzabili subito</h2>
-      <p>Per tanti anni la pensione si ritirava alle poste e le bollette si pagavano con il bollettino allo sportello. Oggi quasi tutto si fa online, e chi non è pratico di computer rischia di restare solo. <strong>Noi tutti insieme aiutiamo chi sa meno</strong>: queste app di Altravì sono già attive e sono una prova concreta di questo aiuto. Si aprono dal browser del telefono o del computer, senza passare dall'App Store. Tocca un'app per aprirla e provarla.</p>
-    </div>
-    <div class="apps">
-<a class="app" href="https://dirittiok.com/" rel="noopener">
-  <div class="app-top"><span class="app-ico c1" aria-hidden="true">D</span><strong>DirittiOk</strong></div>
-  <p>Bonus, ISEE e diritti spiegati in modo semplice: scopri quali aiuti puoi chiedere.</p><span class="dom">dirittiok.com →</span></a>
-<a class="app" href="https://lostey.app/" rel="noopener">
-  <div class="app-top"><span class="app-ico c2" aria-hidden="true">L</span><strong>Lostey</strong></div>
-  <p>QR di emergenza per anziani e persone fragili, da tenere sempre con sé.</p><span class="dom">lostey.app →</span></a>
-<a class="app" href="https://bastauno.com/" rel="noopener">
-  <div class="app-top"><span class="app-ico c3" aria-hidden="true">B</span><strong>BastaUno</strong></div>
-  <p>Fatturazione elettronica e gestione semplice per partite IVA, forfettari e PMI.</p><span class="dom">bastauno.com →</span></a>
-<a class="app" href="https://filogik.com/" rel="noopener">
-  <div class="app-top"><span class="app-ico c4" aria-hidden="true">F</span><strong>Filogik</strong></div>
-  <p>Salva PDF, foto e link dal telefono: li mette in ordine da solo e ricorda le scadenze.</p><span class="dom">filogik.com →</span></a>
-<a class="app" href="https://newfill.app/" rel="noopener">
-  <div class="app-top"><span class="app-ico c5" aria-hidden="true">N</span><strong>NewFill</strong></div>
-  <p>Richiami, agenda e buoni regalo per centri estetici.</p><span class="dom">newfill.app →</span></a>
-<a class="app" href="https://wyloni.com/" rel="noopener">
-  <div class="app-top"><span class="app-ico c6" aria-hidden="true">W</span><strong>Wyloni</strong></div>
-  <p>Legge contratti e segnala le clausole da guardare prima di firmare, spiega le bollette di luce e gas e prepara verbali di consegna e prestito in PDF.</p><span class="dom">wyloni.com →</span></a>
-<a class="app" href="https://ueradar.com/" rel="noopener">
-  <div class="app-top"><span class="app-ico c7" aria-hidden="true">U</span><strong>UEradar</strong></div>
-  <p>Bandi e incentivi adatti al tuo profilo, con la bozza della domanda.</p><span class="dom">ueradar.com →</span></a>
-<a class="app" href="https://keydraft.app/" rel="noopener">
-  <div class="app-top"><span class="app-ico c8" aria-hidden="true">K</span><strong>KeyDraft</strong></div>
-  <p>Annunci immobiliari pronti a partire dalle foto.</p><span class="dom">keydraft.app →</span></a>
-<a class="app" href="https://ricongiungimenti.it/" rel="noopener">
-  <div class="app-top"><span class="app-ico c9" aria-hidden="true">R</span><strong>Ricongiungimenti</strong></div>
-  <p>Requisiti, documenti e plico PDF per il ricongiungimento familiare, in 7 lingue.</p><span class="dom">ricongiungimenti.it →</span></a>
-<a class="app" href="https://sqoober.com/" rel="noopener">
-  <div class="app-top"><span class="app-ico c10" aria-hidden="true">S</span><strong>Sqoober</strong></div>
-  <p>Medaglietta QR per cani e gatti: chi li trova ti contatta subito.</p><span class="dom">sqoober.com →</span></a>
-<a class="app" href="https://b2bfinder.eu/" rel="noopener">
-  <div class="app-top"><span class="app-ico c11" aria-hidden="true">B2B</span><strong>B2B Finder</strong></div>
-  <p>Per le fiere: fotografa il biglietto, apre la trattativa e prepara il messaggio.</p><span class="dom">b2bfinder.eu →</span></a>
-    </div>
-    <div class="next"><a class="btn btn-primary" href="#pass">Scegli il tuo Pass →</a></div>
-  </div>
-</section>
-
-<!-- BLOCCO 2B — Video vetrina DirittiOk + Presentazione PDF -->
-<section class="section-white" id="presentazione">
-  <div class="container">
-    <div class="section-head">
-      <span class="kicker">Guarda in azione &amp; scarica il PDF</span>
-      <h2>DirittiOk da 9&nbsp;€ e la presentazione completa di Altravì</h2>
-      <p>Guarda il breve video con audio dedicato a DirittiOk oppure scarica subito il PDF con i traguardi, tutti i Pass e la licenza per aziende.</p>
-    </div>
-    <div class="media-grid">
-      <div class="reel-card">
-        <video class="reel-video" controls playsinline preload="metadata" poster="/sostieni/media/poster-video1-dirittiok.jpg" aria-label="Video vetrina DirittiOk a 9 euro con audio italiano e sottotitoli">
-          <source src="/sostieni/media/video1-dirittiok-vetrina-9euro.mp4" type="video/mp4" />
-          <a href="/sostieni/media/video1-dirittiok-vetrina-9euro.mp4">Scarica il video DirittiOk (MP4)</a>
-        </video>
-        <div class="reel-cap">DirittiOk · Video vetrina 9&nbsp;€ (37 s con audio)</div>
-      </div>
-      <div class="visual-card">
-        <img src="/sostieni/media/pass-unico-card-visual.png" alt="Pass Unico Altravì: 11 web app italiane già online, a partire da DirittiOk" loading="lazy" />
-        <p class="small muted" style="margin:0">Vuoi condividere il progetto con la famiglia, un'associazione o un'azienda? Scarica la presentazione ufficiale in PDF (8 slide chiare, 518 KB) oppure passa subito ai 4 Pass qui sotto.</p>
-        <div class="visual-actions">
-          <a class="btn btn-primary" href="/sostieni/media/Altravi-DirittiOk-Pitch-2026.pdf" download>Scarica la presentazione completa (PDF)</a>
-          <a class="btn btn-secondary" href="#pass">Scegli il tuo Pass →</a>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- BLOCCO 3 — I 4 Pass -->
-<section class="section-soft" id="pass">
-  <div class="container">
-    <div class="section-head">
-      <span class="kicker">Il Pass unico Altravì</span>
-      <h2>Scegli il Pass giusto per te</h2>
-      <p>Tutti i Pass sono un pagamento unico: nessun abbonamento nascosto e nessun rinnovo automatico. Inizi dalla singola app a 9&nbsp;€ oppure scegli subito tutto Altravì.</p>
-    </div>
-    <div class="consent" id="consenso-art59" role="group" aria-label="Consensi necessari per procedere">
-      <label class="consent-label" for="termini-check">
-        <input type="checkbox" id="termini-check" name="termini" required aria-describedby="art59-msg" />
-        <span class="consent-text">Ho letto e accetto le <a href="/sostieni/condizioni/">Condizioni di vendita e recesso</a> e l’<a href="/sostieni/privacy/">Informativa privacy</a>.</span>
-      </label>
-      <label class="consent-label" for="art59-check">
-        <input type="checkbox" id="art59-check" name="art59" required aria-describedby="art59-msg" />
-        <span class="consent-text">Richiedo l’attivazione immediata dell’accesso digitale ai servizi Altravì e accetto espressamente di perdere il diritto di recesso di 14 giorni dal momento dell’attivazione (<a href="/sostieni/condizioni/#art59">art. 59, comma 1, lett. o, Codice del Consumo – D.Lgs. 206/2005</a>).</span>
-      </label>
-      <p class="consent-msg" id="art59-msg" role="alert" hidden>Spunta prima la casella qui sopra per confermare l’attivazione immediata del servizio digitale.</p>
-    </div>
-    <div class="tiers">
-
-      <article class="tier" id="vetrina">
-        <span class="badge warm">Punta di diamante</span>
-        <div class="num">1 · App Vetrina</div>
-        <h3>DirittiOk e le altre app</h3>
-        <p class="for">Per iniziare con una sola app, semplice da capire in pochi secondi.</p>
-        <div class="price"><b>9&nbsp;€</b><span>una tantum</span></div>
-        <ul>
-          <li><strong>1 app di Altravì a scelta</strong>, a partire da DirittiOk, per 12&nbsp;mesi</li>
-          <li>Aggiornamenti inclusi per 12&nbsp;mesi</li>
-          <li>Il tuo nome tra i Fondatori (se vuoi)</li>
-        </ul>
-        <div class="cta">
-      <a class="btn btn-primary btn-block" href="https://buy.stripe.com/4gMaEX5Xp680fr361OcZa12" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Paga 9&nbsp;€ con Stripe</a>
-      <a class="btn btn-secondary btn-block" href="https://wa.me/393520966114?text=Ciao%20Paula%2C%20vorrei%20attivare%20%C2%ABApp%20Vetrina%20%E2%80%94%20DirittiOk%2012%20mesi%C2%BB%20%289%20%E2%82%AC%20una%20tantum%29%20della%20raccolta%20Altrav%C3%AC.%20Puoi%20mandarmi%20il%20link%20di%20pagamento%3F" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1.1 2.7a9.2 9.2 0 0 0 5.6 4.9c2 .6 2.4.5 2.9.4.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2z"/></svg>Chatta con noi!</a>
-      <a class="btn btn-secondary btn-block" href="mailto:info@pigiservice.com?subject=Altrav%C3%AC%20%E2%80%94%20App%20Vetrina%20%E2%80%94%20DirittiOk%2012%20mesi%20%289%20%E2%82%AC%29&body=Ciao%20Paula%2C%0A%0Avorrei%20attivare%20%C2%ABApp%20Vetrina%20%E2%80%94%20DirittiOk%2012%20mesi%C2%BB%20%289%20%E2%82%AC%20una%20tantum%29.%0A%0ANome%20e%20cognome%3A%0AEmail%20per%20l%27attivazione%3A%0A%0AGrazie%21"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Richiedi via email</a>
-    </div>
-      </article>
-
-      <article class="tier featured" id="fondatore">
-        <span class="badge">Più scelta</span>
-        <div class="num">2 · Pass Fondatore</div>
-        <h3>Tutto Altravì</h3>
-        <p class="for">Per chi vuole tutte le app di Altravì e i nuovi strumenti di aiuto.</p>
-        <div class="price"><b>49&nbsp;€</b><span>una tantum</span></div>
-        <ul>
-          <li><strong>Tutte le app di Altravì per 12&nbsp;mesi</strong>: quelle già attive oggi e i nuovi strumenti di aiuto</li>
-          <li><strong>Prezzo Fondatore bloccato per sempre</strong> sui rinnovi futuri, se vorrai rinnovare</li>
-          <li>Voto sulle prossime funzioni</li>
-          <li>Il tuo nome tra i Fondatori (se vuoi)</li>
-        </ul>
-        <div class="cta">
-      <a class="btn btn-primary btn-block" href="https://buy.stripe.com/dRm28r85xeEwbaN61OcZa13" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Paga 49&nbsp;€ con Stripe</a>
-      <a class="btn btn-secondary btn-block" href="https://wa.me/393520966114?text=Ciao%20Paula%2C%20vorrei%20attivare%20%C2%ABPass%20Fondatore%20%E2%80%94%20Tutto%20Altrav%C3%AC%C2%BB%20%2849%20%E2%82%AC%20una%20tantum%29%20della%20raccolta%20Altrav%C3%AC.%20Puoi%20mandarmi%20il%20link%20di%20pagamento%3F" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1.1 2.7a9.2 9.2 0 0 0 5.6 4.9c2 .6 2.4.5 2.9.4.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2z"/></svg>Chatta con noi!</a>
-      <a class="btn btn-secondary btn-block" href="mailto:info@pigiservice.com?subject=Altrav%C3%AC%20%E2%80%94%20Pass%20Fondatore%20%E2%80%94%20Tutto%20Altrav%C3%AC%20%2849%20%E2%82%AC%29&body=Ciao%20Paula%2C%0A%0Avorrei%20attivare%20%C2%ABPass%20Fondatore%20%E2%80%94%20Tutto%20Altrav%C3%AC%C2%BB%20%2849%20%E2%82%AC%20una%20tantum%29.%0A%0ANome%20e%20cognome%3A%0AEmail%20per%20l%27attivazione%3A%0A%0AGrazie%21"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Richiedi via email</a>
-    </div>
-      </article>
-
-      <article class="tier" id="famiglia">
-        <div class="num">3 · Pass Famiglia</div>
-        <h3>Tutto Altravì per 3 persone</h3>
-        <p class="for">Per genitori o familiari poco pratici con il computer.</p>
-        <div class="price"><b>99&nbsp;€</b><span>una tantum</span></div>
-        <ul>
-          <li><strong>Tutto Altravì per 12&nbsp;mesi fino a 3 persone</strong></li>
-          <li>Nuovi strumenti di aiuto per tutti e tre</li>
-          <li>Prezzo Fondatore bloccato per sempre sui rinnovi futuri, se vorrete rinnovare</li>
-          <li>I vostri nomi tra i Fondatori (se volete)</li>
-        </ul>
-        <div class="cta">
-      <a class="btn btn-primary btn-block" href="https://buy.stripe.com/8x29ATgC3eEwgv7eykcZa14" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Paga 99&nbsp;€ con Stripe</a>
-      <a class="btn btn-secondary btn-block" href="https://wa.me/393520966114?text=Ciao%20Paula%2C%20vorrei%20attivare%20%C2%ABPass%20Famiglia%20%283%20persone%29%C2%BB%20%2899%20%E2%82%AC%20una%20tantum%29%20della%20raccolta%20Altrav%C3%AC.%20Puoi%20mandarmi%20il%20link%20di%20pagamento%3F" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1.1 2.7a9.2 9.2 0 0 0 5.6 4.9c2 .6 2.4.5 2.9.4.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2z"/></svg>Chatta con noi!</a>
-      <a class="btn btn-secondary btn-block" href="mailto:info@pigiservice.com?subject=Altrav%C3%AC%20%E2%80%94%20Pass%20Famiglia%20%283%20persone%29%20%2899%20%E2%82%AC%29&body=Ciao%20Paula%2C%0A%0Avorrei%20attivare%20%C2%ABPass%20Famiglia%20%283%20persone%29%C2%BB%20%2899%20%E2%82%AC%20una%20tantum%29.%0A%0ANome%20e%20cognome%3A%0AEmail%20per%20l%27attivazione%3A%0A%0AGrazie%21"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Richiedi via email</a>
-    </div>
-      </article>
-
-      <article class="tier" id="partner">
-        <div class="num">4 · Partner Aziende</div>
-        <h3>Tutto Altravì per 5 collaboratori</h3>
-        <p class="for">Per piccole attività, studi e negozi.</p>
-        <div class="price"><b>249&nbsp;€</b><span>una tantum</span></div>
-        <ul>
-          <li><strong>Tutto Altravì per 12&nbsp;mesi fino a 5 collaboratori</strong></li>
-          <li>Setup guidato su 1 app per la tua attività</li>
-          <li>Logo e link aziendale tra i Partner Fondatori su altravi.com</li>
-          <li>Fattura per la tua azienda</li>
-        </ul>
-        <div class="cta">
-      <a class="btn btn-primary btn-block" href="https://buy.stripe.com/dRm8wP3PheEw92F75ScZa15" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Paga 249&nbsp;€ con Stripe</a>
-      <a class="btn btn-secondary btn-block" href="https://wa.me/393520966114?text=Ciao%20Paula%2C%20vorrei%20attivare%20%C2%ABPartner%20Aziende%C2%BB%20%28249%20%E2%82%AC%20una%20tantum%29%20della%20raccolta%20Altrav%C3%AC.%20Puoi%20mandarmi%20il%20link%20di%20pagamento%3F" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1.1 2.7a9.2 9.2 0 0 0 5.6 4.9c2 .6 2.4.5 2.9.4.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2z"/></svg>Chatta con noi!</a>
-      <a class="btn btn-secondary btn-block" href="mailto:info@pigiservice.com?subject=Altrav%C3%AC%20%E2%80%94%20Partner%20Aziende%20%28249%20%E2%82%AC%29&body=Ciao%20Paula%2C%0A%0Avorrei%20attivare%20%C2%ABPartner%20Aziende%C2%BB%20%28249%20%E2%82%AC%20una%20tantum%29.%0A%0ANome%20e%20cognome%3A%0AEmail%20per%20l%27attivazione%3A%0A%0AGrazie%21"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Richiedi via email</a>
-    </div>
-      </article>
-
-    </div>
-
-    <div class="upgrade">
-      <div class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#ffb84d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div>
-      <div>
-        <h3>Hai preso l'App Vetrina a 9&nbsp;€? Passa a Tutto Altravì.</h3>
-        <p>Entro 30 giorni dall'acquisto puoi passare al Pass Fondatore pagando solo la differenza: <strong>40&nbsp;€</strong> invece di 49&nbsp;€. Così sblocchi tutte le app di Altravì per 12&nbsp;mesi al prezzo Fondatore.</p>
-      </div>
-      <a class="btn btn-warm" href="https://wa.me/393520966114?text=Ciao%20Paula%2C%20ho%20l%27App%20Vetrina%20a%209%20%E2%82%AC%20e%20vorrei%20passare%20al%20Pass%20Fondatore%20Tutto%20Altrav%C3%AC%20pagando%20la%20differenza%20di%2040%20%E2%82%AC." rel="noopener">Chatta con noi!</a>
-    </div>
-
-    <p class="pay-note"><strong>Come si attiva:</strong> spunta le due caselle qui sopra, poi tocca «Paga con Stripe» sul Pass che preferisci. Il pagamento è unico e sicuro sulla pagina Stripe: appena è confermato, Paula ti invia via email le istruzioni di accesso. Preferisci pagare con bonifico o hai una domanda? Usa «Richiedi su WhatsApp» o «Richiedi via email». Non c'è alcun rinnovo automatico.</p>
-  </div>
-</section>
-
-<!-- BLOCCO 4 — Traguardi -->
-<section id="traguardi">
-  <div class="container">
-    <div class="section-head">
-      <span class="kicker">Traguardi trasparenti</span>
-      <h2>A cosa serve la raccolta</h2>
-      <p>Oggi quasi tutto si fa su internet: pensione, ISEE, bonus, PEC, appuntamenti. E deve farlo anche chi ha più di ottant'anni. Ma i siti della pubblica amministrazione, come quello dell'INPS, mettono in difficoltà perfino gli esperti. Per questo dobbiamo essere noi, tutti insieme, ad aiutare chi sa meno. I fondi raccolti servono proprio a questo: strumenti ancora più semplici per capire documenti e pratiche e sapere subito cosa fare. Le nuove funzioni arrivano prima a chi ha un Pass Fondatore, Famiglia o Partner.</p>
-    </div>
-    <div class="miles">
-      <div class="mile"><div class="amt">1.500&nbsp;€</div><h3>Primo nuovo strumento di aiuto</h3><p>Un nuovo strumento, ancora più semplice, per capire documenti e pratiche senza essere esperti.</p><span class="tag">Primo passo</span></div>
-      <div class="mile"><div class="amt">3.000&nbsp;€</div><h3>Guide passo-passo</h3><p>Guide passo-passo per le pratiche di ogni giorno, così nessuno resta indietro.</p><span class="tag">Obiettivo primo traguardo</span></div>
-    </div>
-    <p class="miles-note">Se supereremo l'obiettivo, ogni euro in più servirà ad aiutare ancora più persone.</p>
-    <div class="next"><a class="btn btn-primary" href="#pass">Scegli il tuo Pass →</a></div>
-  </div>
-</section>
-
-<!-- BLOCCO 5 — FAQ, tutele, B2B -->
-<section class="section-soft" id="domande">
-  <div class="container">
-    <div class="section-head">
-      <span class="kicker">Domande e tutele</span>
-      <h2>Tutto chiaro, prima di scegliere</h2>
-    </div>
-    <div class="faq">
-      <details open><summary>Quando ricevo l'accesso?</summary><p>Le app già attive oggi vengono attivate dopo la conferma del pagamento: ricevi via email le istruzioni di accesso. I nuovi strumenti di aiuto vengono resi disponibili ai Fondatori appena sono pronti; ti aggiorneremo via email sullo stato della raccolta e dei traguardi.</p></details>
-      <details><summary>C'è un rinnovo automatico?</summary><p>No. Ogni Pass è un pagamento unico e non viene rinnovato in automatico. Alla fine dei 12&nbsp;mesi decidi tu se continuare; chi ha il prezzo Fondatore bloccato mantiene quel prezzo anche sui rinnovi futuri.</p></details>
-      <details><summary>Posso cambiare idea e chiedere il rimborso?</summary><p>Sì. Se sei un consumatore hai 14&nbsp;giorni di tempo per recedere senza dover dare spiegazioni. Per i contenuti digitali attivati subito, il diritto di recesso può decadere solo se hai chiesto espressamente l'attivazione immediata e hai riconosciuto di perdere il recesso (art.&nbsp;59 del Codice del Consumo). Tutti i dettagli sono nelle <a href="/sostieni/condizioni/">Condizioni di vendita e recesso</a>.</p></details>
-      <details><summary>L'app entra al posto mio su INPS, SPID o nella mia PEC?</summary><p>No. Altravì ti aiuta a capire documenti e pratiche e ti indica cosa fare. L'accesso ai portali e l'invio restano sempre tuoi, fatti da te con le tue credenziali.</p></details>
-      <details><summary>Devo installare qualcosa dall'App Store?</summary><p>No. Le app di Altravì si aprono dal browser del telefono o del computer e puoi aggiungerle alla schermata Home come una normale app.</p></details>
-      <details><summary>Ricevo la fattura?</summary><p>Sì. Per aziende, studi e partite IVA la fattura viene emessa su richiesta con i dati fiscali che ci indichi. Anche i privati possono chiederla.</p></details>
-      <details><summary>Come vengono trattati i miei dati?</summary><p>Usiamo i tuoi dati solo per gestire la richiesta, il pagamento e l'attivazione del Pass. Leggi l'<a href="/sostieni/privacy/">informativa privacy e GDPR</a>.</p></details>
-    </div>
-
-    <div style="margin-top:44px" class="b2b">
-      <div>
-        <span class="kicker">Per aziende e studi</span>
-        <h2>Cerchi una licenza per la tua azienda?</h2>
-        <p>Per le aziende c'è un'offerta separata: la <strong>licenza d'uso perpetua non esclusiva</strong> della suite completa Altravì per uso interno, da 499&nbsp;€ una tantum, con fattura elettronica.</p>
-      </div>
-      <a class="btn btn-secondary" href="/licenza-aziende/">Scopri la licenza aziende →</a>
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="container">
-    <div class="contact">
-      <h2>Pronto a fare il primo passo?</h2>
-      <p>Scegli il Pass più adatto a te o a chi vuoi aiutare. Paula ti risponde di persona.</p>
-      <div class="hero-actions">
-        <a class="btn btn-warm" href="#pass">Scegli il tuo Pass →</a>
-        <a class="btn btn-secondary" href="https://wa.me/393520966114?text=Ciao%20Paula%2C%20vorrei%20informazioni%20sulla%20raccolta%20Altrav%C3%AC%20e%20sui%20Pass%20Fondatore." rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1.1 2.7a9.2 9.2 0 0 0 5.6 4.9c2 .6 2.4.5 2.9.4.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2z"/></svg>Chatta con noi!</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-</main>
-<footer>
-  <div class="footer-inner">
-    <div class="footer-links">
-      <a href="/sostieni/">Sostieni Altravì</a>
-      <a href="/licenza-aziende/">Licenza per aziende</a>
-      <a href="/sostieni/condizioni/">Condizioni di vendita e recesso</a>
-      <a href="/licenza-aziende/termini/">Termini di licenza B2B</a>
-      <a href="/sostieni/privacy/">Privacy e GDPR</a>
-      <a href="/contatti">Contatti</a>
-      <a href="/cookie">Cookie</a>
-    </div>
-    <div>© 2026 <strong>Altravì</strong> · altravi.com · Paula Gheoca, Padova</div>
-    <div>Dati legali e fiscali: Pi.Gi Service di Gheoca Paula · Via Guido Reni 8, 35133 Padova (PD) · <span class="nowrap">P.IVA&nbsp;05770260288</span> · <a href="mailto:info@pigiservice.com" style="color:#e6f4ef">info@pigiservice.com</a></div>
-  </div>
-</footer>
-<div id="upd" role="status" aria-live="polite" hidden><span>Nuova versione disponibile</span><button type="button" id="upd-btn">Aggiorna</button></div>
-<script src="/sostieni/altravi-pass.js?v=20261224b" defer></script>
+  <main>
+    <p class="kicker">In arrivo</p>
+    <h1>Altravì</h1>
+    <p class="line">Stiamo preparando qualcosa di nuovo.<br />Torniamo presto.</p>
+    <a class="wa" href="https://wa.me/393520966114?text=Ciao%2C%20ti%20scrivo%20da%20Altrav%C3%AC" target="_blank" rel="noopener">Chatta con noi!</a>
+    <p class="solo">Solo WhatsApp</p>
+    <nav aria-label="Informazioni legali">
+      <a href="/privacy/">Privacy</a>
+      <a href="/termini/">Termini</a>
+      <a href="/cookie/">Cookie</a>
+      <a href="/contatti/">Contatti</a>
+    </nav>
+  </main>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).catch(function () {});
+    }
+  </script>
 </body>
 </html>

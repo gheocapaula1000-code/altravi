@@ -1,60 +1,124 @@
 <!doctype html>
 <html lang="it">
 <head>
-<!-- https-subito -->
-<script>
-(function () {
-  try {
-    var h = location.hostname;
-    if (location.protocol === 'http:' && (h === 'altravi.com' || h === 'www.altravi.com')) {
-      location.replace('https://altravi.com' + location.pathname + location.search + location.hash);
-    }
-  } catch (e) {}
-})();
-</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Altravì — Fa tutto quello che fanno le altre AI, e in più conosce l'Italia</title>
-<script>
-(function () {
-function altraviNuovoIndirizzo(raw) {
-  var u = new URL(raw, location.origin);
-  var rest = u.pathname.replace(/^\/ia(?=\/|$)/, '');
-  var target = '/';
-  if (["/ia/allegati.css","/ia/allegati.js","/ia/conversazione.css","/ia/conversazione.js","/ia/ia.css","/ia/ia.js","/ia/icons/AltraV_AI_icona-16.png","/ia/icons/AltraV_AI_icona-180.png","/ia/icons/AltraV_AI_icona-192.png","/ia/icons/AltraV_AI_icona-32.png","/ia/icons/AltraV_AI_icona-512.png","/ia/icons/AltraV_AI_icona.png","/ia/icons/avatar-sfera-192.webp","/ia/icons/avatar-sfera-320.webp","/ia/icons/avatar-sfera-96.webp","/ia/icons/avatar-sfera.png","/ia/icons/favicon.ico","/ia/icons/icon-maskable-512.png","/ia/manifest.webmanifest","/ia/microfono.js","/ia/nuovo.css","/ia/piani.css","/ia/piani.js","/ia/pwa.css","/ia/pwa.js","/ia/registrazione.js","/ia/storico.js","/ia/strumenti.css","/ia/strumenti.js","/ia/voce.js"].indexOf('/ia' + rest) >= 0) target = '/app' + rest;
-  return location.origin + target + u.search + u.hash;
-}
-function altraviSalvaLostey() {
-  try {
-    var dati = {};
-    for (var i = 0; i < localStorage.length; i++) {
-      var k = localStorage.key(i);
-      if (k && (k.indexOf('altravi-assistente') === 0 || k.indexOf('unione-') === 0 || k.indexOf('lostey') === 0)) dati[k] = localStorage.getItem(k);
-    }
-    if (Object.keys(dati).length) window.name = 'unione-trasferimento-v1' + JSON.stringify(dati);
-  } catch (e) {}
-}
-function altraviLostey(raw) {
-  var u = new URL(raw, location.origin);
-  var rest = u.pathname.replace(/^\/assistente(?=\/|$)/, '');
-  if (!rest || rest === '/' || rest === '/index.html') rest = '/';
-  rest = '/' + rest.replace(/^\/+/, '');
-  return 'https://lostey.app' + rest + u.search + u.hash;
-}
-  try {
-    var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
-    if (standalone && localStorage.getItem('altravia_da_vecchio_ia') !== 'visto') localStorage.setItem('altravia_da_vecchio_ia', '1');
-  } catch (e) {}
-  location.replace(altraviNuovoIndirizzo(location.href));
-})();
-</script>
 <meta name="robots" content="noindex, nofollow" />
+<title>Altravì — In arrivo</title>
+<meta name="description" content="Stiamo preparando qualcosa di nuovo. Torniamo presto." />
 <link rel="canonical" href="https://altravi.com/" />
-<link rel="manifest" href="/manifest.webmanifest" />
-<link rel="apple-touch-icon" href="/app/icons/AltraV_AI_icona-180.png" />
-<noscript><meta http-equiv="refresh" content="0; url=/" /></noscript>
+<link rel="icon" href="/favicon.ico" />
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 20px 40px;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: #f4f1ff;
+    background-color: #070814;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,255,255,.9), transparent),
+      radial-gradient(1px 1px at 28% 72%, rgba(255,255,255,.7), transparent),
+      radial-gradient(1.5px 1.5px at 46% 32%, rgba(255,255,255,.85), transparent),
+      radial-gradient(1px 1px at 63% 14%, rgba(255,255,255,.65), transparent),
+      radial-gradient(1.5px 1.5px at 78% 58%, rgba(255,255,255,.8), transparent),
+      radial-gradient(1px 1px at 88% 26%, rgba(255,255,255,.7), transparent),
+      radial-gradient(1px 1px at 18% 88%, rgba(255,255,255,.55), transparent),
+      radial-gradient(1.5px 1.5px at 54% 84%, rgba(255,255,255,.75), transparent),
+      radial-gradient(1px 1px at 72% 90%, rgba(255,255,255,.6), transparent),
+      radial-gradient(1px 1px at 36% 48%, rgba(255,255,255,.5), transparent),
+      radial-gradient(900px 520px at 50% -10%, rgba(88, 70, 180, .38), transparent 70%),
+      radial-gradient(700px 420px at 80% 110%, rgba(30, 80, 140, .28), transparent 70%),
+      linear-gradient(180deg, #0b0d22 0%, #070814 55%, #05060f 100%);
+    background-attachment: fixed;
+  }
+  main {
+    width: min(560px, 100%);
+    text-align: center;
+    padding: 42px 28px 34px;
+    border: 1px solid rgba(196, 181, 253, .22);
+    border-radius: 28px;
+    background: linear-gradient(165deg, rgba(22, 20, 52, .72), rgba(10, 14, 36, .78));
+    box-shadow: 0 24px 80px rgba(0, 0, 0, .38);
+    backdrop-filter: blur(10px);
+  }
+  .kicker {
+    margin: 0 0 14px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    font-size: 13px;
+    color: #c4b5fd;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(48px, 12vw, 76px);
+    font-weight: 650;
+    letter-spacing: .01em;
+    line-height: 1;
+    background: linear-gradient(90deg, #f5e9ff 0%, #c4b5fd 48%, #7dd3fc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  p.line {
+    margin: 22px 0 0;
+    font-size: clamp(18px, 4.4vw, 22px);
+    line-height: 1.45;
+    color: #e7e4f7;
+  }
+  a.wa {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 30px;
+    min-height: 52px;
+    padding: 0 26px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: 650;
+    color: #062016;
+    background: #25d366;
+    box-shadow: 0 10px 28px rgba(37, 211, 102, .28);
+  }
+  a.wa:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .solo { margin: 10px 0 0; font-size: 14px; color: #b7b3d4; }
+  nav {
+    margin-top: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    justify-content: center;
+    font-size: 15px;
+  }
+  nav a { color: #d4cff5; text-decoration: none; border-bottom: 1px solid rgba(212, 207, 245, .35); }
+  nav a:hover { color: #fff; }
+</style>
 </head>
-<body style="font-family:system-ui,sans-serif;background:#fff8ef;color:#48205e;padding:24px;font-size:18px">
-<p>Altravì si è spostata. <a href="/">Apri Altravì</a>.</p>
+<body>
+  <main>
+    <p class="kicker">In arrivo</p>
+    <h1>Altravì</h1>
+    <p class="line">Stiamo preparando qualcosa di nuovo.<br />Torniamo presto.</p>
+    <a class="wa" href="https://wa.me/393520966114?text=Ciao%2C%20ti%20scrivo%20da%20Altrav%C3%AC" target="_blank" rel="noopener">Chatta con noi!</a>
+    <p class="solo">Solo WhatsApp</p>
+    <nav aria-label="Informazioni legali">
+      <a href="/privacy/">Privacy</a>
+      <a href="/termini/">Termini</a>
+      <a href="/cookie/">Cookie</a>
+      <a href="/contatti/">Contatti</a>
+    </nav>
+  </main>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).catch(function () {});
+    }
+  </script>
 </body>
 </html>
