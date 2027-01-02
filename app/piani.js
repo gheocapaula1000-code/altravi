@@ -4,19 +4,35 @@
   var DEFAULT_PLANS = [
     {
       id: 'essenziale', name: 'Essenziale', priceEur: 9.9, yearlyEur: 99,
-      description: 'Domande scritte, voce Livia e Andrea, dettato, immagini, ritocco foto, riassunti, Studia con me, notizie, interprete, promemoria e memoria.'
+      description: 'Per le necessità di ogni giorno.',
+      features: [
+        '«Sto bene» ogni giorno',
+        'SOS con avvisi automatici ai familiari',
+        'Promemoria per le medicine',
+        '«È una truffa?» e «Lettere spiegate»',
+        'Un po’ di conversazione a voce'
+      ]
     },
     {
-      id: 'base', name: 'Base', priceEur: 19.9, yearlyEur: 199,
-      description: "Tutto l'Essenziale più video, «Rendi viva una foto», canzoni, videochiamata e Invita un amico."
+      id: 'base', name: 'Anziano', priceEur: 19.9, yearlyEur: 199,
+      description: 'Tutto per la persona anziana.',
+      features: [
+        'Tutto quello che c’è in Essenziale',
+        'Compagnia a voce ogni giorno con Livia o Andrea',
+        'Notizie, musica, foto e tutte le altre funzioni per te',
+        'I figli si collegano per ricevere gli avvisi'
+      ]
     },
     {
-      id: 'plus', name: 'Plus', priceEur: 69.9, yearlyEur: 699,
-      description: 'Tutte le funzioni e molto più spazio ogni settimana, anche a voce e video.'
-    },
-    {
-      id: 'max', name: 'Max', priceEur: 149, yearlyEur: 1490,
-      description: 'Tutte le funzioni per chi usa Altravì tutto il giorno.'
+      id: 'famiglia', name: 'Famiglia', priceEur: 24.9, yearlyEur: 249,
+      description: 'Per la persona anziana e fino a due figli.',
+      features: [
+        'Tutto quello che c’è in Anziano',
+        'Fino a due figli collegati',
+        'Per i figli: aiuto con documenti, pratiche e salute',
+        'Bacheca famiglia per vedere come sta il tuo caro',
+        'Lo stesso utilizzo settimanale condiviso in famiglia'
+      ]
     }
   ];
 
@@ -64,11 +80,15 @@
 
   function normalizePlanId(id) {
     var k = String(id || 'nessuno').toLowerCase().trim();
-    if (k === 'curioso' || k === 'sicuro') return 'base';
+    if (k === 'curioso' || k === 'sicuro' || k === 'anziano') return 'base';
     if (k === 'esperto') return 'plus';
     if (k === 'premium') return 'max';
-    if (k === 'essenziale' || k === 'base' || k === 'plus' || k === 'max') return k;
+    if (k === 'essenziale' || k === 'base' || k === 'famiglia' || k === 'plus' || k === 'max') return k;
     return 'nessuno';
+  }
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
   function getToken() {
@@ -80,6 +100,20 @@
     } catch (_) { return ''; }
   }
 
+  var payFor = '';
+  var relatives = [];
+  var pendingBuy = null;
+
+  function currentForPayment(currentPlan) {
+    if (!payFor && lastStatus && lastStatus.unlimited) return 'nessuno';
+    if (!payFor) return normalizePlanId(currentPlan);
+    var found = relatives.find(function (r) { return r.id === payFor; });
+    return normalizePlanId(found && found.plan);
+  }
+  function selectedRelative() {
+    return relatives.find(function (r) { return r.id === payFor; }) || null;
+  }
+
   function st0Checkout() {
     if (!lastStatus) return true;
     return lastStatus.checkoutEnabled !== false;
@@ -87,72 +121,51 @@
 
   function renderCards(currentPlan, list) {
     if (!cardsEl) return;
-    var cur = normalizePlanId(currentPlan);
-    var src = (Array.isArray(list) && list.length) ? list : DEFAULT_PLANS;
-    var plans = src.filter(function (p) { return normalizePlanId(p.id) !== 'nessuno'; });
-    if (!plans.length) plans = DEFAULT_PLANS;
+    var cur = currentForPayment(currentPlan);
     cardsEl.innerHTML = '';
-    plans.forEach(function (p) {
-      var pid = normalizePlanId(p.id);
+    DEFAULT_PLANS.forEach(function (p, index) {
+      var pid = p.id;
       var card = document.createElement('div');
-      card.className = 'plan-card' + (pid === cur ? ' active' : '') + (pid === 'base' ? ' recommended' : '');
-
-      var top = document.createElement('div');
-      top.className = 'plan-card-top';
-
-      var left = document.createElement('div');
-      var h = document.createElement('p');
-      h.className = 'plan-card-title';
-      h.textContent = p.name + (pid === cur ? ' (il tuo piano)' : '');
-      var m = document.createElement('p');
-      m.className = 'plan-card-meta';
-      var defMatch = DEFAULT_PLANS.find(function (d) { return d.id === pid; });
-      m.textContent = (defMatch && defMatch.description) || p.description || '';
-      left.appendChild(h);
-      left.appendChild(m);
-
-      var right = document.createElement('div');
-      right.className = 'plan-card-prices';
-      var monthly = document.createElement('div');
-      monthly.className = 'plan-card-price';
-      if (p.priceEur && periodo === 'year' && p.yearlyEur) {
-        monthly.textContent = fmtEur(p.yearlyEur) + '/anno';
-        right.appendChild(monthly);
-        var yearly = document.createElement('div');
-        yearly.className = 'plan-card-yearly';
-        yearly.textContent = '2 mesi in meno';
-        right.appendChild(yearly);
-      } else {
-        monthly.textContent = fmtEur(p.priceEur) + '/mese';
-        right.appendChild(monthly);
-        if (p.yearlyEur) {
-          var yearly2 = document.createElement('div');
-          yearly2.className = 'plan-card-yearly';
-          yearly2.textContent = fmtEur(p.yearlyEur) + '/anno';
-          right.appendChild(yearly2);
-        }
-      }
-
-      top.appendChild(left);
-      top.appendChild(right);
-      card.appendChild(top);
-
+      card.className = 'plan-card mps-plan' + (pid === cur ? ' active' : '') + (pid === 'base' ? ' recommended' : '');
+      card.setAttribute('data-plan', pid);
+      var price = periodo === 'year' ? fmtEur(p.yearlyEur) : fmtEur(p.priceEur);
+      var unit = periodo === 'year' ? 'all’anno' : 'al mese';
+      var other = periodo === 'year' ? 'oppure ' + fmtEur(p.priceEur) + ' al mese' : 'oppure ' + fmtEur(p.yearlyEur) + ' all’anno';
+      card.innerHTML =
+        (pid === 'base' ? '<div class="mps-plan-badge">Consigliato</div>' : '') +
+        '<div class="mps-plan-head"><div><h3>' + (index + 1) + '. ' + esc(p.name) + '</h3><p class="mps-plan-desc">' + esc(p.description) + '</p></div>' +
+        (pid === cur ? '<span class="mps-plan-current">Piano attivo</span>' : '') + '</div>' +
+        '<div class="mps-plan-price"><strong>' + price + '</strong><span>' + unit + '</span><small>' + other + '</small></div>' +
+        '<ul>' + p.features.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>';
       if (pid !== cur && st0Checkout()) {
         var buy = document.createElement('button');
         buy.type = 'button';
-        buy.className = 'btn btn-primary plan-buy';
+        buy.className = 'btn plan-buy ' + (pid === 'base' ? 'btn-primary' : 'mps-plan-secondary');
         buy.setAttribute('data-buy-plan', pid);
-        buy.textContent = 'Scegli ' + p.name;
+        var rel = selectedRelative();
+        buy.textContent = rel ? 'Paga ' + p.name + ' per ' + rel.name : 'Scegli ' + p.name;
         card.appendChild(buy);
       }
       cardsEl.appendChild(card);
     });
+    var qr = document.createElement('div');
+    qr.className = 'plan-card mps-plan mps-plan-qr';
+    qr.setAttribute('data-plan', 'qr');
+    qr.innerHTML = '<div class="mps-plan-head"><div><h3>4. QR di emergenza</h3><p class="mps-plan-desc">Un biglietto da stampare con contatti, allergie e medicine, utile in caso di emergenza.</p></div></div>' +
+      '<div class="mps-plan-price"><strong>Gratis</strong><span>senza abbonamento</span></div>' +
+      '<button type="button" class="btn plan-buy mps-plan-secondary" id="plan-open-qr">Crea il QR di emergenza</button>';
+    cardsEl.appendChild(qr);
   }
 
   function renderSummary(st) {
     if (!summaryEl) return;
     if (!st || !st.paying) {
       summaryEl.hidden = true;
+      return;
+    }
+    if (st.unlimited) {
+      summaryEl.hidden = false;
+      summaryEl.innerHTML = '<div class="plan-summary-head"><strong>Account amministratore</strong><span>Senza limiti</span></div>';
       return;
     }
     var pct = Math.max(0, Math.min(100, Math.round(Number(st.percent_used || 0))));
@@ -211,33 +224,80 @@
     if (btnC) btnC.onclick = function () { dismissedWarnLevel = level; existing.remove(); };
   }
 
+  async function loadRelatives() {
+    var tok = getToken();
+    if (!tok) { relatives = []; payFor = ''; return; }
+    try {
+      var res = await fetch(API + '/family', { headers: { Authorization: 'Bearer ' + tok } });
+      if (!res.ok) return;
+      var data = await res.json();
+      var seen = {};
+      relatives = [];
+      (data.linkedSeniors || []).forEach(function (entry) {
+        var l = entry.link || {};
+        if (!l.senior_user_id || seen[l.senior_user_id]) return;
+        seen[l.senior_user_id] = true;
+        relatives.push({
+          id: l.senior_user_id,
+          name: (entry.status && entry.status.display_name) || l.senior_name || l.senior_email || 'il tuo familiare',
+          plan: entry.plan && entry.plan.paying ? entry.plan.plan : 'nessuno'
+        });
+      });
+      if (payFor && !seen[payFor]) payFor = '';
+    } catch (_) {}
+  }
+
+  function rerender() {
+    renderShop(lastStatus);
+    renderCards((lastStatus && lastStatus.plan) || 'nessuno', DEFAULT_PLANS);
+    updateBuyState();
+  }
+
   function openDialog(opts) {
     if (!dlg) return;
     opts = opts || {};
     var st = opts.status || lastStatus;
     var resetText = formatReset((opts.resets_at) || (st && st.resets_at));
-    var needsPlan = !st || !st.paying;
-    if (opts.upgradeMessage) {
-      titleEl.textContent = 'Passa a un piano superiore';
-      introEl.textContent = opts.upgradeMessage;
-    } else if (opts.exhausted) {
-      titleEl.textContent = 'Hai usato tutto il limite di questa settimana';
-      introEl.textContent = 'Aggiungi una ricarica da 5 € per continuare subito, oppure aspetta ' + resetText + '.';
-    } else if (needsPlan) {
-      titleEl.textContent = 'Scegli il tuo piano Altravì';
-      introEl.textContent = 'Per iniziare a usare Altravì scegli il piano adatto a te. I tuoi ricordi e le tue cose salvate restano al sicuro.';
+    pendingBuy = null;
+    if (opts.forUserId) {
+      payFor = opts.forUserId;
+      var exists = relatives.find(function (r) { return r.id === payFor; });
+      if (!exists) relatives.push({ id: payFor, name: opts.forName || 'il tuo familiare', plan: opts.forPlan || 'nessuno' });
     } else {
-      titleEl.textContent = 'Il tuo piano Altravì';
-      introEl.textContent = 'Un solo limite settimanale per tutto. Si azzera ogni lunedì.';
+      payFor = '';
     }
-    exhaustedView = !!opts.exhausted;
-    renderSummary(st);
+    if (opts.interval) periodo = opts.interval === 'year' ? 'year' : 'month';
+    if (opts.upgradeMessage) {
+      titleEl.textContent = 'Scegli il piano che ti serve';
+      introEl.textContent = opts.upgradeMessage.replace(/Base, Plus e Max|Base, Plus o Max/g, 'Anziano e Famiglia');
+    } else if (opts.exhausted) {
+      titleEl.textContent = 'Hai usato tutto per questa settimana';
+      introEl.textContent = 'Puoi aggiungere una ricarica da 5 € oppure aspettare ' + resetText + '.';
+    } else {
+      titleEl.textContent = 'Scegli il tuo piano';
+      introEl.textContent = payFor ? 'Puoi pagare tu il piano per il tuo familiare.' : 'Tre piani per Altravì – Mai più soli e il QR di emergenza gratis.';
+    }
+    exhaustedView = !!opts.exhausted || !!opts.focusRicarica;
+    renderSummary(payFor ? null : st);
     renderShop(lastStatus || st);
-    renderCards(opts.plan || (st && st.plan) || 'nessuno', (lastStatus && lastStatus.plans) || DEFAULT_PLANS);
+    renderCards(opts.choose ? ((st && st.plan) || 'nessuno') : (opts.plan || (st && st.plan) || 'nessuno'), DEFAULT_PLANS);
     updateBuyState();
     placeManage(lastStatus || st);
     if (ctaEl) ctaEl.href = WA;
     try { if (!dlg.open) dlg.showModal(); } catch (_) { dlg.setAttribute('open', ''); }
+    var inner = dlg.querySelector('.sheet-inner');
+    if (inner) inner.scrollTop = 0;
+    if (opts.plan && opts.choose) {
+      pendingBuy = { plan: normalizePlanId(opts.plan) };
+      rerender();
+      setTimeout(function () {
+        var box = document.getElementById('plan-confirmation');
+        if (box) box.scrollIntoView({ block: 'center' });
+      }, 50);
+    }
+    loadRelatives().then(function () {
+      if (dlg.open && getToken()) rerender();
+    });
     if (opts.focusRicarica) {
       var ric = document.getElementById('plan-ricarica');
       if (ric && ric.scrollIntoView) ric.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -271,9 +331,9 @@
           btnPlan.setAttribute('aria-label', 'Scegli un piano Altravì per iniziare');
           btnPlan.classList.add('low');
         } else {
-          btnPlan.textContent = data.planName || 'Piano';
-          btnPlan.setAttribute('title', 'Piano ' + (data.planName || '') + ' — ' + pct + '% usato questa settimana');
-          btnPlan.setAttribute('aria-label', 'Piano ' + (data.planName || '') + ', utilizzo di questa settimana ' + pct + '%. Tocca per vedere il piano');
+          btnPlan.textContent = data.unlimited ? 'Piani' : (data.planName || 'Piano');
+          btnPlan.setAttribute('title', data.unlimited ? 'Account amministratore, senza limiti' : 'Piano ' + (data.planName || '') + ' — ' + pct + '% usato questa settimana');
+          btnPlan.setAttribute('aria-label', data.unlimited ? 'Account amministratore, senza limiti. Vedi i piani' : 'Piano ' + (data.planName || '') + ', utilizzo di questa settimana ' + pct + '%. Tocca per vedere il piano');
           btnPlan.classList.toggle('low', pct >= 80);
         }
       }
@@ -294,26 +354,42 @@
 
   // ---------- Acquisto: periodo, ricarica, caselle obbligatorie, gestione abbonamento ----------
   var shopEl = null;
+  var confirmEl = null;
   function ensureShop() {
     if (shopEl || !cardsEl) return shopEl;
     shopEl = document.createElement('div');
     shopEl.id = 'plan-shop';
     shopEl.className = 'plan-shop';
     cardsEl.parentNode.insertBefore(shopEl, cardsEl);
+    confirmEl = document.createElement('div');
+    confirmEl.id = 'plan-confirmation';
+    confirmEl.className = 'mps-plan-confirmation';
+    cardsEl.parentNode.insertBefore(confirmEl, cardsEl.nextSibling);
     shopEl.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('[data-periodo]') : null;
       if (!b) return;
       periodo = b.getAttribute('data-periodo') === 'year' ? 'year' : 'month';
-      renderShop(lastStatus);
-      renderCards((lastStatus && lastStatus.plan) || 'nessuno', (lastStatus && lastStatus.plans) || DEFAULT_PLANS);
-      updateBuyState();
+      rerender();
     });
     shopEl.addEventListener('change', function (e) {
+      if (e.target && e.target.id === 'plan-pay-for') {
+        payFor = e.target.value || '';
+        pendingBuy = null;
+        rerender();
+      }
+    });
+    confirmEl.addEventListener('change', function (e) {
       if (e.target && e.target.matches && e.target.matches('.plan-check input')) updateBuyState();
     });
     dlg.addEventListener('click', function (e) {
       var buy = e.target.closest ? e.target.closest('[data-buy-plan], [data-buy-ricarica]') : null;
       if (buy) { startCheckout(buy); return; }
+      if (e.target.closest && e.target.closest('#plan-open-qr')) {
+        try { dlg.close(); } catch (_) {}
+        var qr = document.getElementById('mps-card-qr');
+        if (qr) qr.click();
+        return;
+      }
       var man = e.target.closest ? e.target.closest('#plan-manage') : null;
       if (man) openPortal(man);
     });
@@ -321,7 +397,7 @@
   }
 
   function consentBoxes() {
-    return shopEl ? Array.prototype.slice.call(shopEl.querySelectorAll('.plan-check input')) : [];
+    return confirmEl ? Array.prototype.slice.call(confirmEl.querySelectorAll('.plan-check input')) : [];
   }
   function allChecked() {
     var b = consentBoxes();
@@ -329,10 +405,11 @@
   }
   function updateBuyState() {
     var ok = allChecked();
-    Array.prototype.forEach.call(dlg.querySelectorAll('[data-buy-plan], [data-buy-ricarica]'), function (btn) {
-      btn.disabled = !ok;
-      btn.setAttribute('aria-disabled', ok ? 'false' : 'true');
-    });
+    var finalBtn = document.getElementById('plan-confirm-pay');
+    if (finalBtn) {
+      finalBtn.disabled = !ok;
+      finalBtn.setAttribute('aria-disabled', ok ? 'false' : 'true');
+    }
     var hint = document.getElementById('plan-check-hint');
     if (hint) hint.hidden = ok;
   }
@@ -360,7 +437,18 @@
     var prev = consentBoxes().map(function (x) { return x.checked; });
     var on = st0Checkout();
     var html = '';
-    if (st && st.paying) {
+    if (relatives.length) {
+      html += '<label class="mps-pay-for" for="plan-pay-for">Per chi vuoi pagare?</label><select id="plan-pay-for" class="mps-pay-for-select"><option value="">Per me</option>' +
+        relatives.map(function (r) {
+          return '<option value="' + esc(r.id) + '"' + (r.id === payFor ? ' selected' : '') + '>Per ' + esc(r.name) + '</option>';
+        }).join('') + '</select>';
+    }
+    if (on) {
+      html += '<div class="plan-periodo" role="group" aria-label="Pagamento mensile o annuale">' +
+        '<button type="button" data-periodo="month" aria-pressed="' + (periodo === 'month') + '">Mensile</button>' +
+        '<button type="button" data-periodo="year" aria-pressed="' + (periodo === 'year') + '">Annuale</button></div>';
+    }
+    if (st && st.paying && (exhaustedView || (pendingBuy && pendingBuy.ricarica))) {
       html += '<div class="plan-ricarica" id="plan-ricarica">' +
         '<div class="plan-ricarica-text"><p class="plan-card-title">Ricarica da 5 €</p>' +
         '<p class="plan-card-meta">Aggiungi 5 € e continui a usare Altravì</p></div>' +
@@ -368,34 +456,48 @@
             : '<span class="plan-soon">Presto disponibile</span>') +
         '</div>';
     }
+    shopEl.innerHTML = html;
+
+    var chosen = pendingBuy && pendingBuy.plan ? DEFAULT_PLANS.find(function (p) { return p.id === pendingBuy.plan; }) : null;
+    var rel = selectedRelative();
+    var label = '';
+    var attrs = '';
+    if (chosen) {
+      label = chosen.name + ' · ' + fmtEur(periodo === 'year' ? chosen.yearlyEur : chosen.priceEur) + (periodo === 'year' ? ' all’anno' : ' al mese') + (rel ? ' · per ' + rel.name : '');
+      attrs = 'data-buy-plan="' + chosen.id + '" data-final="1"';
+    } else if (pendingBuy && pendingBuy.ricarica) {
+      label = 'Ricarica da 5 €';
+      attrs = 'data-buy-ricarica="1" data-final="1"';
+    }
+    var bottom = '';
     if (on) {
-      html += '<div class="plan-periodo" role="group" aria-label="Pagamento mensile o annuale">' +
-        '<button type="button" data-periodo="month" aria-pressed="' + (periodo === 'month') + '">Mensile</button>' +
-        '<button type="button" data-periodo="year" aria-pressed="' + (periodo === 'year') + '">Annuale (10 mesi)</button></div>';
-      html += '<div class="plan-checks" id="plan-checks">' +
+      bottom += '<h3>' + (label ? esc(label) : 'Prima di pagare') + '</h3>';
+      bottom += '<div class="plan-checks" id="plan-checks">' +
         '<label class="plan-check"><input type="checkbox" id="plan-check-termini"> <span>Accetto i <a href="/termini/" target="_blank" rel="noopener">Termini</a></span></label>' +
         '<label class="plan-check"><input type="checkbox" id="plan-check-privacy"> <span>Ho letto la <a href="/privacy/" target="_blank" rel="noopener">Privacy</a></span></label>' +
         '<label class="plan-check"><input type="checkbox" id="plan-check-recesso"> <span>' + WAIVER + '</span></label>' +
         '<p class="plan-check-hint" id="plan-check-hint">Per continuare, spunta le tre caselle.</p>' +
         '</div>';
+      if (label) bottom += '<button type="button" class="btn btn-primary plan-buy" id="plan-confirm-pay" ' + attrs + '>Vai al pagamento sicuro</button>';
+      bottom += '<p class="mps-plan-note">Il pagamento si rinnova ogni mese o ogni anno, secondo la tua scelta. Puoi disdire quando vuoi.</p>';
     }
-    html += '<p class="plan-pay-err" id="plan-pay-err" hidden></p>';
-    shopEl.innerHTML = html;
-    var boxes = consentBoxes();
-    boxes.forEach(function (box, i) { if (prev[i]) box.checked = true; });
+    bottom += '<p class="plan-pay-err" id="plan-pay-err" hidden></p>';
+    confirmEl.hidden = !pendingBuy;
+    confirmEl.innerHTML = bottom;
+    consentBoxes().forEach(function (box, i) { if (prev[i]) box.checked = true; });
     updateBuyState();
   }
 
   function showErr(msg) {
     var e = document.getElementById('plan-pay-err');
     if (!e) return;
+    if (msg && confirmEl) confirmEl.hidden = false;
     e.textContent = msg || '';
     e.hidden = !msg;
   }
 
   async function startCheckout(btn) {
     showErr('');
-    if (!allChecked()) { updateBuyState(); return; }
     var tok = getToken();
     if (!tok) {
       try { dlg.close(); } catch (_) {}
@@ -403,6 +505,13 @@
       return;
     }
     var isRic = btn.hasAttribute('data-buy-ricarica');
+    if (!btn.hasAttribute('data-final')) {
+      pendingBuy = isRic ? { ricarica: true } : { plan: btn.getAttribute('data-buy-plan') };
+      rerender();
+      confirmEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    if (!allChecked()) { updateBuyState(); return; }
     var payload = {
       consenso_termini: true,
       consenso_privacy: true,
@@ -413,7 +522,12 @@
     } else {
       payload.plan = btn.getAttribute('data-buy-plan');
       payload.interval = periodo;
+      if (payFor) payload.forUserId = payFor;
       try { var ic = localStorage.getItem('altravia_invite_code'); if (ic) payload.inviteCode = ic; } catch (_) {}
+    }
+    if (window.AltraviaSession && window.AltraviaSession.ensure) {
+      try { await window.AltraviaSession.ensure(); } catch (_) {}
+      tok = getToken();
     }
     var orig = btn.textContent;
     btn.disabled = true;
@@ -470,14 +584,14 @@
     refresh: refresh,
     open: function (opts) { return openDialog(opts || { exhausted: false }); },
     openExhausted: function (info) { return openDialog(Object.assign({ exhausted: true }, info || {})); },
-    openUpgrade: function (msg) { return openDialog({ exhausted: false, upgradeMessage: msg || 'Questa funzione è inclusa dai piani Base, Plus e Max.' }); },
+    openUpgrade: function (msg) { return openDialog({ exhausted: false, upgradeMessage: msg || 'Questa funzione è inclusa nei piani Anziano e Famiglia.' }); },
     showLimit: function (err) {
       var code = err && err.code ? String(err.code) : '';
       if (code === 'plan_required' || (err && err.requires_plan)) {
         return openDialog({ exhausted: false, plan: 'nessuno' });
       }
       if (code === 'plan_upgrade_required' || code === 'video_plan_required' || code === 'paid_plan_required') {
-        return openDialog({ exhausted: false, upgradeMessage: (err && err.message) || 'Questa funzione è inclusa dai piani Base, Plus e Max.' });
+        return openDialog({ exhausted: false, upgradeMessage: (err && err.message) || 'Questa funzione è inclusa nei piani Anziano e Famiglia.' });
       }
       return openDialog(Object.assign({ exhausted: true }, err || {}));
     },
@@ -494,4 +608,44 @@
   window.addEventListener('storage', function (e) {
     if (e.key === 'altravia_session') { autoOpenedPlan = false; refresh(); }
   });
+  function handlePlanUrl() {
+    var params = new URLSearchParams(location.search);
+    var wants = params.get('piani') === '1' || params.has('piano') || params.get('qr') === '1';
+    var paid = params.get('pagamento') === 'ok';
+    if (!wants && !paid) return;
+    setTimeout(function () {
+      refresh().then(function () {
+        if (params.get('qr') === '1') {
+          var qr = document.getElementById('mps-card-qr');
+          if (qr) { qr.click(); return; }
+        }
+        if (paid) {
+          alert('Pagamento ricevuto. Il piano si attiva tra pochi istanti.');
+          return;
+        }
+        var plan = normalizePlanId(params.get('piano'));
+        var valid = DEFAULT_PLANS.some(function (p) { return p.id === plan; });
+        if (params.get('area') === 'figli' && window.AltraviFamiglia) window.AltraviFamiglia.setRole('figli');
+        if (valid && lastStatus && lastStatus.plan === plan && !params.get('area')) valid = false;
+        if (params.get('area') === 'figli') {
+          var linked = false;
+          loadRelatives().then(function () {
+            linked = relatives.length > 0;
+            openDialog({
+              exhausted: false,
+              interval: params.get('periodo') === 'year' ? 'year' : 'month',
+              forUserId: linked ? relatives[0].id : undefined,
+              plan: valid ? plan : undefined,
+              choose: valid && linked && normalizePlanId(relatives[0].plan) !== plan
+            });
+          });
+        } else {
+          openDialog({ exhausted: false, interval: params.get('periodo') === 'year' ? 'year' : 'month', plan: valid ? plan : undefined, choose: valid });
+        }
+      });
+    }, 700);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', handlePlanUrl);
+  else handlePlanUrl();
+
 })();

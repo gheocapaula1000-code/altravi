@@ -68,7 +68,32 @@
     return getParents().find(function (x) { return x.id === w; }) || getParents()[0];
   }
 
+  var checkingFamily = false;
   function openDlg() {
+    var d = $('dlg-figli');
+    if (!d) return;
+    if (!checkingFamily) {
+      var piani = window.AltraviaPiani;
+      if (!piani) return;
+      checkingFamily = true;
+      piani.refresh().then(function (st) {
+        checkingFamily = false;
+        st = st || piani.status();
+        if (st && st.has_family_features) {
+          checkingFamily = true;
+          try { showFigli(); } finally { checkingFamily = false; }
+        } else {
+          piani.openUpgrade('Tutta l’area «Per i figli» e la bacheca famiglia sono incluse nel piano Famiglia: 24,90 € al mese oppure 249 € all’anno, fino a due figli.');
+        }
+      }).catch(function () {
+        checkingFamily = false;
+        piani.openUpgrade('Tutta l’area «Per i figli» è inclusa nel piano Famiglia.');
+      });
+      return;
+    }
+    showFigli();
+  }
+  function showFigli() {
     var d = $('dlg-figli');
     if (!d) return;
     if (window.AltraviMps) window.AltraviMps.closeSidebarOnMobile();

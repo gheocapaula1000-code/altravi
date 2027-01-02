@@ -4,9 +4,11 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="robots" content="noindex, nofollow" />
-<title>Altravì — In arrivo</title>
+<title>Altravì – Mai più soli · In arrivo</title>
 <meta name="description" content="Stiamo preparando qualcosa di nuovo. Torniamo presto." />
 <link rel="canonical" href="https://altravi.com/" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta name="googlebot" content="noindex, nofollow, noimageindex" />
 <link rel="icon" href="/favicon.ico" />
 <style>
   :root { color-scheme: dark; }
@@ -100,14 +102,33 @@
   nav a { color: #d4cff5; text-decoration: none; border-bottom: 1px solid rgba(212, 207, 245, .35); }
   nav a:hover { color: #fff; }
 </style>
+<style>
+  h1 { font-size: clamp(32px, 8.5vw, 58px); line-height: 1.08; padding-bottom: 4px; }
+  .login-toggle { display:block; margin:24px auto 0; background:none; border:0; color:#c4b5fd; font:inherit; font-size:15px; text-decoration:underline; cursor:pointer; padding:8px; }
+  .login { margin-top:18px; text-align:left; }
+  .login[hidden], [hidden] { display:none !important; }
+  .login label { display:block; margin:10px 0 6px; font-size:16px; }
+  .login input { width:100%; min-height:48px; border-radius:12px; border:1px solid rgba(196,181,253,.35); background:#11132c; color:#fff; padding:10px 12px; font:inherit; font-size:16px; }
+  .login button { width:100%; min-height:48px; margin-top:12px; border:0; border-radius:999px; background:#6d28d9; color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+  .login button:disabled { opacity:.6; }
+  .message { min-height:22px; margin:12px 0 0; color:#fde68a; font-size:15px; }
+</style>
+
+<style>.soon{display:block;font-size:.55em;margin-top:14px;letter-spacing:.08em;color:#c4b5fd;-webkit-text-fill-color:#c4b5fd}</style>
 </head>
 <body>
   <main>
-    <p class="kicker">In arrivo</p>
-    <h1>Altravì</h1>
+    <h1>Altravì – Mai più soli<span class="soon">In arrivo</span></h1>
     <p class="line">Stiamo preparando qualcosa di nuovo.<br />Torniamo presto.</p>
     <a class="wa" href="https://wa.me/393520966114?text=Ciao%2C%20ti%20scrivo%20da%20Altrav%C3%AC" target="_blank" rel="noopener">Chatta con noi!</a>
     <p class="solo">Solo WhatsApp</p>
+    <button type="button" class="login-toggle" id="login-toggle" aria-expanded="false" aria-controls="login">Accedi</button>
+    <form class="login" id="login" hidden>
+      <div id="email-step"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required /></div>
+      <div id="code-step" hidden><label for="code">Codice ricevuto via email</label><input id="code" inputmode="numeric" autocomplete="one-time-code" /></div>
+      <button type="submit" id="login-go">Continua</button>
+    </form>
+    <p class="message" id="message" role="status" aria-live="polite"></p>
     <nav aria-label="Informazioni legali">
       <a href="/privacy/">Privacy</a>
       <a href="/termini/">Termini</a>
@@ -116,9 +137,224 @@
     </nav>
   </main>
   <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).catch(function () {});
+(function () {
+  'use strict';
+  var BASE = 'https://jpunnzgixcghuydstdlt.supabase.co/functions/v1/altravi-ia';
+  var KEY = 'altravia_session';
+  function $(id) { return document.getElementById(id); }
+  if (location.protocol === 'http:' && (location.hostname === 'altravi.com' || location.hostname === 'www.altravi.com')) {
+    location.replace('https://altravi.com' + location.pathname + location.search + location.hash);
+    return;
+  }
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).catch(function () {});
+  }
+
+  var step = 'email';
+  var email = '';
+  var opening = false;
+  function read() {
+    try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) { return null; }
+  }
+  function save(s) {
+    try { if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY); } catch (_) {}
+  }
+  function message(t) { $('message').textContent = t || ''; }
+  async function request(path, method, body, token) {
+    var headers = { 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = 'Bearer ' + token;
+    var r = await fetch(BASE + path, {
+      method: method || 'GET', headers: headers,
+      body: body ? JSON.stringify(body) : undefined,
+      cache: 'no-store'
+    });
+    var data = await r.json().catch(function () { return {}; });
+    return { ok: r.ok, status: r.status, data: data || {} };
+  }
+  async function refresh(s) {
+    if (!s || !s.refresh_token) return null;
+    var run = async function () {
+      var latest = read();
+      if (latest && latest.access_token && latest.access_token !== s.access_token) return latest;
+      var r = await request('/refresh', 'POST', { refresh_token: s.refresh_token });
+      if (r.ok && r.data.access_token) {
+        var next = { access_token: r.data.access_token, refresh_token: r.data.refresh_token || s.refresh_token, email: s.email || '' };
+        save(next);
+        return next;
+      }
+      if (r.status === 403 || r.status === 401) {
+        if (r.status === 403) message('Altravì – Mai più soli non è ancora disponibile per questo account.');
+        save(null);
+      }
+      return null;
+    };
+    if (navigator.locks && navigator.locks.request) return navigator.locks.request('altravia-session-refresh', run);
+    return run();
+  }
+  function expiring(s) {
+    try {
+      var part = String(s.access_token).split('.')[1];
+      part = part.split('-').join('+').split('_').join('/');
+      while (part.length % 4) part += '=';
+      var d = JSON.parse(atob(part));
+      return !d.exp || d.exp * 1000 - Date.now() < 60000;
+    } catch (_) { return true; }
+  }
+
+  async function openApp() {
+    if (opening) return;
+    opening = true;
+    var r = await fetch('/app/mai-piu-soli.html?v=0.1.90', { cache: 'no-store' });
+    if (!r.ok) { opening = false; throw new Error('app'); }
+    var html = await r.text();
+    await renderApp(html);
+  }
+
+  async function renderApp(html) {
+    var parsed = new DOMParser().parseFromString(html, 'text/html');
+    var scripts = Array.prototype.slice.call(parsed.querySelectorAll('script'));
+    var markers = scripts.map(function (sc) {
+      var marker = parsed.createComment('script');
+      sc.parentNode.replaceChild(marker, sc);
+      return { marker: marker, script: sc };
+    });
+    var root = document.documentElement;
+    Array.prototype.slice.call(root.attributes).forEach(function (a) { root.removeAttribute(a.name); });
+    Array.prototype.slice.call(parsed.documentElement.attributes).forEach(function (a) { root.setAttribute(a.name, a.value); });
+    document.head.replaceChildren.apply(document.head, Array.prototype.slice.call(parsed.head.childNodes).map(function (n) { return document.adoptNode(n); }));
+    document.body.replaceChildren.apply(document.body, Array.prototype.slice.call(parsed.body.childNodes).map(function (n) { return document.adoptNode(n); }));
+    for (var i = 0; i < markers.length; i++) {
+      var old = markers[i].script;
+      var marker = markers[i].marker;
+      var sc = document.createElement('script');
+      Array.prototype.slice.call(old.attributes).forEach(function (a) {
+        if (a.name !== 'defer' && a.name !== 'async') sc.setAttribute(a.name, a.value);
+      });
+      if (old.hasAttribute('src')) {
+        sc.async = false;
+        await new Promise(function (resolve) {
+          sc.onload = resolve;
+          sc.onerror = resolve;
+          marker.parentNode.replaceChild(sc, marker);
+        });
+      } else {
+        sc.textContent = old.textContent;
+        marker.parentNode.replaceChild(sc, marker);
+      }
     }
-  </script>
+    document.dispatchEvent(new Event('DOMContentLoaded', { bubbles: true }));
+    window.dispatchEvent(new Event('load'));
+    document.documentElement.setAttribute('data-altravi-pronto', '1');
+  }
+
+  async function check() {
+    var s = read();
+    if (!s || !s.access_token) return false;
+    if (expiring(s) && s.refresh_token) {
+      var refreshed = await refresh(s);
+      if (refreshed) s = refreshed;
+      else if (!read()) return false;
+    }
+    var r = await request('/access', 'GET', null, s.access_token);
+    if (r.status === 401 && s.refresh_token) {
+      var again = await refresh(s);
+      if (again) r = await request('/access', 'GET', null, again.access_token);
+    }
+    if (r.ok && r.data.allowed === true) {
+      await openApp();
+      return true;
+    }
+    if (r.status === 401 || r.status === 403) {
+      save(null);
+      message('Altravì – Mai più soli non è ancora disponibile per questo account.');
+    } else {
+      message('Non riesco a controllare l’accesso adesso. Riprova tra poco.');
+    }
+    return false;
+  }
+
+  async function emailLink() {
+    var raw = String(location.hash || '');
+    if (raw.charAt(0) === '#') raw = raw.slice(1);
+    if (!raw) return;
+    var params = new URLSearchParams(raw);
+    var link = params.get('altravi_token');
+    var access = params.get('access_token');
+    if (!link && !access) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    if (link) {
+      var r = await request('/verify', 'POST', { token_hash: link, type: params.get('type') || 'magiclink' });
+      if (r.ok && r.data.access_token) {
+        save({ access_token: r.data.access_token, refresh_token: r.data.refresh_token || '', email: r.data.email || '' });
+      } else {
+        message('Questo accesso non è disponibile oppure il link è scaduto.');
+      }
+    } else {
+      var me = await request('/access', 'GET', null, access);
+      if (me.ok && me.data.allowed === true) {
+        save({ access_token: access, refresh_token: params.get('refresh_token') || '', email: me.data.email || '' });
+      } else {
+        message('Altravì – Mai più soli non è ancora disponibile per questo account.');
+      }
+    }
+  }
+
+  $('login-toggle').addEventListener('click', function () {
+    var f = $('login');
+    f.hidden = !f.hidden;
+    $('login-toggle').setAttribute('aria-expanded', f.hidden ? 'false' : 'true');
+    if (!f.hidden) $('email').focus();
+  });
+  $('login').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var btn = $('login-go');
+    btn.disabled = true;
+    try {
+      if (step === 'email') {
+        email = $('email').value.trim().toLowerCase();
+        if (!email) { message('Scrivi la tua email.'); return; }
+        message('Sto mandando il codice…');
+        var r = await request('/login', 'POST', { email: email, source: 'ia' });
+        if (!r.ok) {
+          message(r.status === 403 ? 'Altravì – Mai più soli non è ancora disponibile per questo account.' :
+            ((r.data.error && r.data.error.message) || 'Non riesco a mandare il codice adesso.'));
+          return;
+        }
+        step = 'code';
+        $('email-step').hidden = true;
+        $('code-step').hidden = false;
+        message('Ti abbiamo mandato un’email con un codice. Scrivilo qui sotto.');
+        $('code').focus();
+      } else {
+        var code = $('code').value.trim();
+        message('Controllo il codice…');
+        var v = await request('/verify', 'POST', { email: email, code: code });
+        if (!v.ok || !v.data.access_token) {
+          message(v.status === 403 ? 'Altravì – Mai più soli non è ancora disponibile per questo account.' :
+            ((v.data.error && v.data.error.message) || 'Il codice non è giusto o è scaduto.'));
+          return;
+        }
+        save({ access_token: v.data.access_token, refresh_token: v.data.refresh_token || '', email: v.data.email || email });
+        message('');
+        await check();
+      }
+    } catch (_) {
+      message('Non riesco a controllare l’accesso adesso. Riprova tra poco.');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  emailLink().then(check).catch(function () {
+    opening = false;
+    message('Non riesco a controllare l’accesso adesso. Riprova tra poco.');
+  });
+
+  window.addEventListener('storage', function (e) {
+    if (document.documentElement.hasAttribute('data-altravi-pronto') || opening) return;
+    if (e.key === KEY && read()) check().catch(function () {});
+  });
+})();
+</script>
 </body>
 </html>

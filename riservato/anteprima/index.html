@@ -35,13 +35,34 @@
     .legal-box strong { color:var(--warn); }
     footer { border-top:1px solid var(--border); margin-top:36px; padding-top:20px; font-size:.9rem; color:#94a3b8; display:flex; flex-direction:column; gap:10px; }
     footer a { color:#c4b5fd; }
+
+    .plans-section { max-width:640px; margin:36px auto; scroll-margin-top:20px; }
+    .plans-section > h2 { text-align:center; font-size:2rem; margin:0 0 8px; }
+    .plans-intro { text-align:center; color:var(--muted); margin:0 0 20px; font-size:1.05rem; }
+    .plans-intro a { color:#c4b5fd; }
+    .plans-list { display:grid; gap:16px; }
+    .plans-list + .plans-intro { margin-top:20px; }
+    .land-plan { background:var(--card); border:1.5px solid var(--border); border-radius:22px; padding:22px; }
+    .land-plan h3 { margin:0 0 5px; font-size:1.5rem; }
+    .land-desc { margin:0 0 14px; color:var(--muted); }
+    .land-recommended { border:2px solid #a78bfa; background:linear-gradient(145deg,#24194d,#121530); }
+    .land-badge { display:inline-block; background:#6d28d9; color:#fff; padding:3px 11px; border-radius:999px; font-size:.85rem; font-weight:800; margin-bottom:10px; }
+    .land-prices { display:flex; flex-wrap:wrap; gap:8px 24px; align-items:baseline; padding-bottom:14px; margin-bottom:14px; border-bottom:1px solid var(--border); }
+    .land-prices strong { font-size:1.8rem; }
+    .land-prices .land-year { color:var(--muted); }
+    .land-prices .land-year strong { font-size:1.25rem; color:var(--ink); }
+    .land-plan ul { margin:0 0 18px; padding-left:22px; color:var(--muted); }
+    .land-plan li { margin-bottom:7px; font-size:1.03rem; }
+    .land-actions { display:flex; flex-wrap:wrap; gap:10px; }
+    .land-actions .btn { flex:1 1 180px; padding:10px 14px; font-size:.98rem; text-align:center; }
+    .land-qr { border-color:rgba(110,231,183,.45); background:linear-gradient(145deg,rgba(6,78,59,.55),rgba(18,21,48,.92)); }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="draft-bar">Anteprima riservata (non pubblica) · I piani e i prezzi definitivi sono in valutazione</div>
+    <div class="draft-bar">Anteprima riservata</div>
     <header>
-      <a class="brand" href="/riservato/"><img src="/app/icons/AltraV_AI_icona-192.png?v=0.1.37" alt="" />Altravì – Mai più soli</a>
+      <a class="brand" href="/"><img src="/app/icons/AltraV_AI_icona-192.png?v=0.1.37" alt="" />Altravì – Mai più soli</a>
       <a class="btn btn-wa" href="https://wa.me/393520966114?text=Ciao!%20Vorrei%20informazioni%20su%20Altrav%C3%AC%20%E2%80%93%20Mai%20pi%C3%B9%20soli." target="_blank" rel="noopener">💬 Chatta con noi!</a>
     </header>
 
@@ -49,7 +70,8 @@
       <h1>Una voce amica ogni giorno.<br/>Tranquillità vera per chi ti vuole bene.</h1>
       <p>Altravì – Mai più soli è pensata per chi vive da solo e per i suoi figli: due aree semplici e separate, una con testi grandi e voce chiara per la persona anziana, l’altra per i familiari con avvisi automatici e pratiche di ogni giorno.</p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="/riservato/">Apri l’app riservata</a>
+        <a class="btn btn-primary" href="/">Apri Altravì</a>
+        <a class="btn btn-soft" href="#piani">Vedi i piani</a>
         <a class="btn btn-wa" href="https://wa.me/393520966114?text=Ciao!%20Vorrei%20informazioni%20su%20Altrav%C3%AC%20%E2%80%93%20Mai%20pi%C3%B9%20soli." target="_blank" rel="noopener">💬 Chatta con noi! (WhatsApp)</a>
       </div>
     </section>
@@ -76,11 +98,37 @@
       </div>
     </section>
 
-    <section class="qr-box">
-      <h2>🪪 QR di emergenza <span class="badge-free">Gratis per tutti</span></h2>
-      <p style="margin:0 0 12px;color:#d1fae5">Crea e stampa il tuo biglietto con QR di emergenza (nome, contatti familiari, allergie, medicine). Funziona anche senza internet, senza abbonamento. È l’unica funzione gratis di Altravì – Mai più soli; per tutte le altre funzioni si sceglie un piano a pagamento, senza piani gratuiti né prove a sorpresa.</p>
-      <a class="btn btn-soft" href="/riservato/">Crea il QR di emergenza</a>
-    </section>
+<section class="plans-section" id="piani" aria-labelledby="piani-title">
+<h2 id="piani-title">Scegli il tuo piano</h2>
+<p class="plans-intro">Puoi pagare ogni mese oppure una volta all’anno. Anche un figlio può pagare per mamma o papà.</p>
+<div class="plans-list">
+<article class="land-plan">
+<h3>1. Essenziale</h3><p class="land-desc">Per le necessità di ogni giorno.</p>
+<div class="land-prices"><div><strong>9,90 €</strong> al mese</div><div class="land-year"><strong>99 €</strong> all’anno</div></div>
+<ul><li>«Sto bene» ogni giorno</li><li>SOS con avvisi automatici ai familiari</li><li>Promemoria per le medicine</li><li>«È una truffa?» e «Lettere spiegate»</li><li>Un po’ di conversazione a voce</li></ul>
+<div class="land-actions"><a class="btn btn-soft" href="/?piano=essenziale&amp;periodo=month">Scegli Essenziale · mese</a><a class="btn btn-soft" href="/?piano=essenziale&amp;periodo=year">Scegli l’anno</a></div>
+</article>
+<article class="land-plan land-recommended">
+<span class="land-badge">Consigliato</span>
+<h3>2. Anziano</h3><p class="land-desc">Tutto per la persona anziana.</p>
+<div class="land-prices"><div><strong>19,90 €</strong> al mese</div><div class="land-year"><strong>199 €</strong> all’anno</div></div>
+<ul><li>Tutto quello che c’è in Essenziale</li><li>Compagnia a voce ogni giorno con Livia o Andrea</li><li>Notizie, musica, foto e tutte le altre funzioni per te</li><li>I figli si collegano per ricevere gli avvisi</li></ul>
+<div class="land-actions"><a class="btn btn-primary" href="/?piano=base&amp;periodo=month">Scegli Anziano · mese</a><a class="btn btn-soft" href="/?piano=base&amp;periodo=year">Scegli l’anno</a></div>
+</article>
+<article class="land-plan">
+<h3>3. Famiglia</h3><p class="land-desc">Per la persona anziana e fino a due figli.</p>
+<div class="land-prices"><div><strong>24,90 €</strong> al mese</div><div class="land-year"><strong>249 €</strong> all’anno</div></div>
+<ul><li>Tutto quello che c’è in Anziano</li><li>Fino a due figli collegati</li><li>Per i figli: aiuto con documenti, pratiche e salute</li><li>Bacheca famiglia per vedere come sta il tuo caro</li><li>Lo stesso utilizzo settimanale condiviso in famiglia</li></ul>
+<div class="land-actions"><a class="btn btn-soft" href="/?piano=famiglia&amp;periodo=month">Scegli Famiglia · mese</a><a class="btn btn-soft" href="/?piano=famiglia&amp;periodo=year">Scegli l’anno</a></div>
+</article>
+<article class="land-plan land-qr">
+<h3>4. QR di emergenza <span class="badge-free">Gratis</span></h3>
+<p class="land-desc">Crea e stampa il tuo biglietto con QR di emergenza (nome, contatti familiari, allergie, medicine). Funziona anche senza internet e senza abbonamento.</p>
+<a class="btn btn-soft" href="/?qr=1">Crea il QR di emergenza</a>
+</article>
+</div>
+<p class="plans-intro">Sei un figlio? <a href="/?piani=1&amp;area=figli">Paga tu il piano per il tuo familiare</a>, dopo aver collegato i vostri account.</p>
+</section>
 
     <section class="legal-box">
       <p style="margin:0 0 10px"><strong>Avviso importante di sicurezza:</strong> Altravì – Mai più soli <strong>non sostituisce il 112</strong>, il medico di famiglia, il farmacista o i servizi di soccorso. In caso di malore, pericolo o emergenza chiama sempre subito il <strong>112</strong>.</p>

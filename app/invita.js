@@ -33,7 +33,7 @@
       var data = await res.json().catch(function () { return {}; });
       if (res.status === 402) {
         if (window.AltraviaPiani && window.AltraviaPiani.openUpgrade) {
-          window.AltraviaPiani.openUpgrade('Invita un amico è incluso dai piani Base, Plus e Max.');
+          window.AltraviaPiani.openUpgrade('Invita un amico è incluso nei piani Anziano e Famiglia.');
         }
         return;
       }

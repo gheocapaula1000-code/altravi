@@ -241,3 +241,55 @@
   padding: 2px 6px;
   opacity: 0.7;
 }
+
+/* Altravì – Mai più soli: tre piani in ordine e QR di emergenza */
+#dlg-plan { width: min(96vw, 620px); }
+#dlg-plan .plan-cards { gap: 14px; margin: 16px 0; }
+#dlg-plan .mps-plan {
+  padding: 18px;
+  border: 1.5px solid var(--border, rgba(128,128,128,.3));
+  border-radius: 18px;
+  gap: 12px;
+  color: var(--ink, inherit);
+  background: var(--surface, transparent);
+}
+#dlg-plan .mps-plan.recommended {
+  border: 2px solid #7c3aed;
+  background: linear-gradient(180deg, rgba(124,58,237,.10), rgba(124,58,237,.03));
+  box-shadow: 0 5px 18px rgba(124,58,237,.14);
+}
+#dlg-plan .mps-plan.active { border-color: #15803d; }
+#dlg-plan .mps-plan-badge {
+  align-self: flex-start;
+  background: #6d28d9;
+  color: #fff;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: .86rem;
+  font-weight: 800;
+  letter-spacing: .02em;
+}
+#dlg-plan .mps-plan-head { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+#dlg-plan .mps-plan h3, #dlg-plan .mps-plan-confirmation h3 { margin:0; font-size:1.35rem; line-height:1.2; color:var(--ink,inherit); }
+#dlg-plan .mps-plan-desc { margin:5px 0 0; font-size:1rem; line-height:1.4; opacity:.85; }
+#dlg-plan .mps-plan-current { flex-shrink:0; border-radius:999px; background:#dcfce7; color:#166534; padding:4px 9px; font-size:.8rem; font-weight:700; }
+#dlg-plan .mps-plan-price { display:flex; align-items:baseline; flex-wrap:wrap; gap:5px 7px; border-bottom:1px solid var(--border,rgba(128,128,128,.25)); padding-bottom:12px; }
+#dlg-plan .mps-plan-price strong { font-size:1.85rem; line-height:1.1; }
+#dlg-plan .mps-plan-price span { font-size:1rem; }
+#dlg-plan .mps-plan-price small { margin-left:auto; font-size:.92rem; opacity:.8; }
+#dlg-plan .mps-plan ul { margin:0; padding-left:22px; display:grid; gap:7px; font-size:1.02rem; line-height:1.4; }
+#dlg-plan .mps-plan .plan-buy, #dlg-plan .mps-plan-confirmation .plan-buy { width:100%; min-height:48px; font-size:1.02rem; font-weight:700; margin-top:2px; }
+#dlg-plan .mps-plan-secondary { background:transparent; color:inherit; border:1.5px solid #8b5cf6; border-radius:999px; cursor:pointer; font-family:inherit; }
+#dlg-plan .mps-plan-qr { border-color:rgba(22,163,74,.6); background:rgba(22,163,74,.07); }
+#dlg-plan .mps-plan-qr .mps-plan-price strong { color:inherit; font-size:1.4rem; }
+#dlg-plan .mps-plan-qr .mps-plan-secondary { border-color:#16a34a; }
+#dlg-plan .plan-periodo { margin:8px 0 0; }
+#dlg-plan .plan-periodo button { min-height:46px; font-size:.98rem; }
+#dlg-plan .plan-periodo button[aria-pressed="true"] { border-color:#7c3aed; background:rgba(124,58,237,.15); }
+#dlg-plan .mps-pay-for { margin:4px 0 6px; font-size:1rem; font-weight:700; }
+#dlg-plan .mps-pay-for-select { width:100%; min-height:46px; padding:8px 12px; margin-bottom:12px; border-radius:12px; border:1px solid var(--border,rgba(128,128,128,.4)); background:var(--surface,#fff); color:var(--ink,#111); font:inherit; font-size:1rem; }
+#dlg-plan .mps-plan-confirmation { border:1.5px solid #7c3aed; border-radius:18px; padding:18px; margin:0 0 16px; text-align:left; }
+#dlg-plan .mps-plan-confirmation[hidden] { display:none; }
+#dlg-plan .mps-plan-confirmation .plan-check { display:flex; align-items:flex-start; font-size:1rem; font-weight:400; margin:8px 0; }
+#dlg-plan .mps-plan-confirmation .plan-check input { width:21px; height:21px; }
+#dlg-plan .mps-plan-note { font-size:.9rem; opacity:.8; margin:12px 0 0; }

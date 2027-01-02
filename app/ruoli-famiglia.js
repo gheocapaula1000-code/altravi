@@ -208,7 +208,7 @@
       var box = $('fl-code-box');
       if (r.ok && r.data && r.data.inviteCode) {
         var code = r.data.inviteCode;
-        var url = r.data.inviteUrl || ('https://altravi.com/riservato/?invito=' + code);
+        var url = r.data.inviteUrl || ('https://altravi.com/?invito=' + code);
         var waMsg = 'Ciao! Collegati al mio Altravì – Mai più soli per ricevere gli avvisi automatici. Usa questo codice: ' + code + ' oppure apri: ' + url;
         box.hidden = false;
         box.innerHTML = [
@@ -300,6 +300,11 @@
       hero.className = 'mps-voice-hero';
       hero.innerHTML = '<span class="mps-vh-ico" aria-hidden="true">🎤</span><span class="mps-vh-txt"><strong>Parla con Altravì</strong><small>Tocca qui e fai due chiacchiere a voce</small></span>';
       hero.addEventListener('click', function () {
+        var planNow = window.AltraviaPiani && window.AltraviaPiani.status();
+        if (planNow && planNow.paying && !planNow.has_full_features) {
+          window.AltraviaPiani.openUpgrade('La compagnia a voce ogni giorno con Livia e Andrea è inclusa nei piani Anziano e Famiglia.');
+          return;
+        }
         if (window.AltraviMps && window.AltraviMps.openTool) window.AltraviMps.openTool('compagnia', 'Parla o scrivi ad Altravì: come va oggi?');
         var bv = $('btn-voice');
         if (bv && bv.getAttribute('aria-pressed') !== 'true') bv.click();
@@ -386,20 +391,18 @@
     });
   }
 
-  async function payForSenior(seniorUserId, planId) {
-    if (!confirm('Vuoi aprire il pagamento sicuro Stripe per attivare il piano «' + planId.toUpperCase() + '» per il tuo familiare? Nessun rinnovo a sorpresa: puoi disdire quando vuoi.')) return;
-    var r = await api('/checkout', 'POST', {
-      plan: planId,
-      interval: 'month',
-      forUserId: seniorUserId,
-      consentImmediate: true,
-      consentNoRefund: true,
-      consentTerms: true,
-    });
-    if (r.ok && r.data && r.data.checkoutUrl) {
-      window.open(r.data.checkoutUrl, '_blank', 'noopener');
-    } else {
-      alert((r.data && r.data.error && r.data.error.message) || 'Pagamento online non disponibile in questo momento. Scrivici su WhatsApp con «Chatta con noi!».');
+  function payForSenior(seniorUserId, planId) {
+    var entry = ((state.data && state.data.linkedSeniors) || []).find(function (e) { return e.link && e.link.senior_user_id === seniorUserId; }) || {};
+    var l = entry.link || {};
+    var name = (entry.status && entry.status.display_name) || l.senior_name || l.senior_email || 'il tuo familiare';
+    if (window.AltraviaPiani) {
+      window.AltraviaPiani.open({
+        forUserId: seniorUserId,
+        forName: name,
+        forPlan: entry.plan && entry.plan.paying ? entry.plan.plan : 'nessuno',
+        plan: planId || undefined,
+        choose: !!planId
+      });
     }
   }
 
@@ -456,24 +459,37 @@
         : '<p class="mps-lead">Nessun avviso recente: tutto tranquillo.</p>';
 
       var planName = (entry.plan && entry.plan.planName) || 'Nessun piano';
-      return [
-        '<div class="mps-box mps-senior-card" data-link-id="' + esc(l.id) + '" data-senior-id="' + esc(l.senior_user_id) + '">',
-        '  <div class="mps-senior-top"><h3>👤 ' + esc(who) + '</h3>' + sbBadge + '</div>',
-        '  <p class="mps-lead">Piano attuale: <strong>' + esc(planName) + '</strong> · Avvisi email a: <strong>' + esc(l.alert_email || l.relative_email) + '</strong></p>',
+      var fullFamily = !!entry.fullFamily;
+      var payButtons =
+        '  <div class="mps-btn-row" style="margin-top:8px">' +
+        '    <button type="button" class="mps-btn mps-btn-primary" data-pay-plan="" data-pay-for="' + esc(l.senior_user_id) + '">Paga tu un piano per ' + esc(who) + '</button>' +
+        (entry.payerCanManage ? '<button type="button" class="mps-btn mps-btn-soft" data-manage-for="' + esc(l.senior_user_id) + '">Gestisci o disdici l’abbonamento</button>' : '') +
+        '  </div>';
+      var header =
+        '<div class="mps-box mps-senior-card" data-link-id="' + esc(l.id) + '" data-senior-id="' + esc(l.senior_user_id) + '">' +
+        '<div class="mps-senior-top"><h3>👤 ' + esc(who) + '</h3>' + (fullFamily ? sbBadge : '') + '</div>' +
+        '<p class="mps-lead">Piano attuale: <strong>' + esc(planName) + '</strong> · Avvisi email a: <strong>' + esc(l.alert_email || l.relative_email) + '</strong></p>';
+      var prefs = [
         '  <div class="mps-pref-row">',
         '    <label><input type="checkbox" data-pref="alert_sos" ' + (l.alert_sos ? 'checked' : '') + '> Avviso SOS immediato</label>',
         '    <label><input type="checkbox" data-pref="alert_stobene" ' + (l.alert_stobene ? 'checked' : '') + '> Avviso «Sto bene» mancato</label>',
         '    <label><input type="checkbox" data-pref="alert_medicine" ' + (l.alert_medicine ? 'checked' : '') + '> Avviso medicine non prese</label>',
-        '  </div>',
+        '  </div>'
+      ].join('');
+      if (!fullFamily) {
+        return header + prefs +
+          '<p class="mps-lead">Ricevi gli avvisi automatici se il piano del tuo familiare è attivo. La bacheca famiglia e tutta l’area «Per i figli» sono incluse nel piano Famiglia, per un massimo di due figli.</p>' +
+          payButtons + '</div>';
+      }
+      return [
+        header, prefs, payButtons,
         '  <div class="mps-btn-row" style="margin-top:8px">',
         '    <button type="button" class="mps-btn mps-btn-soft" data-check-now="' + esc(l.senior_user_id) + '">Controlla avvisi adesso</button>',
-        '    <button type="button" class="mps-btn mps-btn-primary" data-pay-plan="base" data-pay-for="' + esc(l.senior_user_id) + '">Paga piano Base per ' + esc(who) + ' (19,90 €/mese)</button>',
-        '    <button type="button" class="mps-btn mps-btn-soft" data-pay-plan="essenziale" data-pay-for="' + esc(l.senior_user_id) + '">Essenziale (9,90 €)</button>',
         '  </div>',
         '  <h4 style="margin:14px 0 6px">💊 Medicine di oggi</h4>' + medsHtml,
         '  <h4 style="margin:14px 0 6px">🔔 Ultimi avvisi automatici</h4>' + alertsHtml,
         '</div>'
-      ].join('\n');
+      ].join(String.fromCharCode(10));
     }).join('');
 
     box.querySelectorAll('.mps-senior-card').forEach(function (card) {
@@ -492,6 +508,15 @@
         chk.disabled = false;
         alert(res.ok ? ('Controllo completato. Nuovi avvisi inviati: ' + ((res.data && res.data.sent) || 0)) : 'Errore nel controllo.');
         loadFamilyDashboard();
+      });
+      card.querySelectorAll('[data-manage-for]').forEach(function (mb) {
+        mb.addEventListener('click', async function () {
+          mb.disabled = true;
+          var res = await api('/portal', 'POST', { forUserId: mb.getAttribute('data-manage-for') });
+          mb.disabled = false;
+          if (res.ok && res.data && res.data.portalUrl) location.href = res.data.portalUrl;
+          else alert((res.data && res.data.error && res.data.error.message) || 'Non riesco ad aprire la gestione adesso.');
+        });
       });
       card.querySelectorAll('[data-pay-for]').forEach(function (pb) {
         pb.addEventListener('click', function () {

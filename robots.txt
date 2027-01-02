@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /riservato/
-
-Sitemap: https://altravi.com/sitemap.xml
+Disallow: /app/

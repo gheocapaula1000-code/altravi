@@ -484,7 +484,7 @@
       if (jp && jp.ok && !jp.has_full_features) {
         closeCall();
         if (window.AltraviaPiani && window.AltraviaPiani.openUpgrade) {
-          window.AltraviaPiani.openUpgrade('La videochiamata è inclusa dai piani Base, Plus e Max.');
+          window.AltraviaPiani.openUpgrade('La videochiamata è inclusa nei piani Anziano e Famiglia.');
         }
         return;
       }

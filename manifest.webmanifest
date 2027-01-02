@@ -1,7 +1,7 @@
 {
-  "name": "Altravì",
+  "name": "Altravì – Mai più soli",
   "short_name": "Altravì",
-  "description": "Altravì fa tutto quello che fanno le altre intelligenze artificiali, e in più ha una parte specifica per l'Italia: tasse, partite IVA, burocrazia, lettere dall'INPS o dall'Agenzia delle Entrate, bandi, contributi, ricongiungimenti familiari, bollette, reclami.",
+  "description": "Compagnia a voce ogni giorno, «Sto bene», medicine, SOS, controllo truffe, lettere spiegate, QR di emergenza gratis e collegamento famiglia.",
   "start_url": "/",
   "scope": "/",
   "id": "/",
@@ -30,30 +30,10 @@
       "purpose": "any"
     },
     {
-      "src": "/app/icons/icon-maskable-512.png?v=0.1.37",
+      "src": "/app/icons/AltraV_AI_icona-512.png?v=0.1.37",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    }
-  ],
-  "shortcuts": [
-    {
-      "name": "Parla con Altravì",
-      "short_name": "Parla",
-      "description": "Apri Altravì e inizia subito a parlare",
-      "url": "/?voce=1",
-      "icons": [
-        {
-          "src": "/app/icons/parla-96.png",
-          "sizes": "96x96",
-          "type": "image/png"
-        },
-        {
-          "src": "/app/icons/parla-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
     }
   ]
 }

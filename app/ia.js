@@ -841,7 +841,7 @@
     if (r.ok) { saveSession(null); setActiveDoc(null); closeDlg(dlgMine); addError(r.data.message || 'Ho cancellato tutti i tuoi dati.'); }
     else document.getElementById('mine-msg').textContent = (r.data.error && r.data.error.message) || 'Non riesco a cancellare adesso.';
   });
-  document.getElementById('btn-logout').addEventListener('click', function () { saveSession(null); setActiveDoc(null); closeDlg(dlgMine); });
+  document.getElementById('btn-logout').addEventListener('click', function () { saveSession(null); setActiveDoc(null); closeDlg(dlgMine); location.replace('/'); });
 
   window.AltraviaAsk = ask;
   form.addEventListener('submit', function (e) {

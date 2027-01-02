@@ -122,6 +122,10 @@
   }
 
   function openAltraviTool(toolId, focusPlaceholder) {
+    var currentPlan = window.AltraviaPiani && window.AltraviaPiani.status();
+    if (toolId === 'compagnia' && currentPlan && currentPlan.paying && !currentPlan.has_full_features) {
+      return window.AltraviaPiani.openUpgrade('La compagnia a voce ogni giorno con Livia e Andrea è inclusa nei piani Anziano e Famiglia.');
+    }
     if (window.AltraviTools && typeof window.AltraviTools.activate === 'function') {
       window.AltraviTools.activate(toolId);
     } else {
@@ -346,13 +350,7 @@
         checks[todayIso()] = { time: nowHM(), at: new Date().toISOString() };
         save(K.CHECKINS, checks);
         renderStoBene();
-        try {
-          fetch(CHECKIN_API, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ deviceId: getDeviceId(), userName: getCare().personName || '', reminderTime: localStorage.getItem(K.REMINDER) || '09:00' })
-          }).catch(function () {});
-        } catch (_) {}
+        // La conferma «Sto bene» viene salvata dal collegamento famiglia protetto.
       });
     }
     var saveTime = $('mps-sb-save-time');
@@ -714,7 +712,13 @@
     $('mps-card-truffa').addEventListener('click', function () { openAltraviTool('truffa', 'Incolla qui il messaggio o il link sospetto, oppure allega una foto…'); });
     $('mps-card-lettere').addEventListener('click', function () { openAltraviTool('lettera', 'Fotografa la lettera o la bolletta, oppure incolla il testo qui…'); });
     $('mps-card-compagnia').addEventListener('click', function () { openAltraviTool('compagnia', 'Parla o scrivi ad Altravì: come va oggi?'); });
-    $('mps-card-notizie').addEventListener('click', function () { var nb = $('btn-tool-notizie') || $('lato-notizie'); if (nb) nb.click(); else openDlg('dlg-notizie'); });
+    $('mps-card-notizie').addEventListener('click', function () {
+      var currentPlan = window.AltraviaPiani && window.AltraviaPiani.status();
+      if (currentPlan && currentPlan.paying && !currentPlan.has_full_features) {
+        window.AltraviaPiani.openUpgrade('Le notizie a voce sono incluse nei piani Anziano e Famiglia.');
+        return;
+      }
+      var nb = $('btn-tool-notizie') || $('lato-notizie'); if (nb) nb.click(); else openDlg('dlg-notizie'); });
     refreshHomeBadges();
   }
 
