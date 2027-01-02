@@ -839,3 +839,26 @@ input[type="file"] {
   line-height: 1.4;
 }
 .mps-check-row input { margin-top: 4px; flex: 0 0 auto; }
+
+/* Menu laterale: titolo e spiegazione uno sotto l'altro, con spazio */
+.mps-side-group { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 12px; }
+.mps-side-title { font-size: 0.92rem; font-weight: 800; color: #ddd6fe; margin: 6px 2px 2px; }
+.mps-side-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(167, 139, 250, 0.28);
+  background: rgba(30, 27, 75, 0.72);
+  color: #f8fafc;
+  font: inherit;
+  cursor: pointer;
+}
+.mps-side-ico { flex: 0 0 auto; font-size: 1.25rem; line-height: 1; }
+.mps-side-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mps-side-txt strong { font-size: 1.02rem; line-height: 1.25; color: #ffffff; }
+.mps-side-txt small { font-size: 0.86rem; line-height: 1.3; color: #cbd5e1; font-weight: 500; }
+.mps-side-btn.is-sos { border-color: rgba(248, 113, 113, 0.45); }

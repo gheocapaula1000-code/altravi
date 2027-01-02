@@ -231,7 +231,7 @@
       '      <div class="mps-field"><label for="mps-qr-phone2">Secondo telefono</label><input type="tel" id="mps-qr-phone2" placeholder="Facoltativo" /></div>',
       '    </div>',
       '    <div class="mps-two">',
-      '      <div class="mps-field"><label for="mps-qr-ice">Nome familiare (ICE)</label><input type="text" id="mps-qr-ice" placeholder="Es. Luca Rossi" /></div>',
+      '      <div class="mps-field"><label for="mps-qr-ice">Nome del familiare</label><input type="text" id="mps-qr-ice" placeholder="Es. Luca Rossi" /></div>',
       '      <div class="mps-field"><label for="mps-qr-rel">Parentela</label><input type="text" id="mps-qr-rel" placeholder="Es. Figlio" /></div>',
       '    </div>',
       '    <div class="mps-field"><label for="mps-qr-all">Allergie (facoltativo)</label><input type="text" id="mps-qr-all" placeholder="Es. Penicillina" /></div>',

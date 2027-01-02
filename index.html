@@ -215,7 +215,7 @@
   async function openApp() {
     if (opening) return;
     opening = true;
-    var r = await fetch('/app/mai-piu-soli.html?v=0.1.92', { cache: 'no-store' });
+    var r = await fetch('/app/mai-piu-soli.html?v=0.1.93', { cache: 'no-store' });
     if (!r.ok) { opening = false; throw new Error('app'); }
     var html = await r.text();
     await renderApp(html);
