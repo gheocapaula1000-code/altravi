@@ -3,6 +3,16 @@
   var activeTool = null;
 
   var TOOL_INFO = {
+    compagnia: {
+      label: '💬 Fai due chiacchiere',
+      hint: 'Parla o scrivi ad Altravì: ti ascolta, ti risponde a voce e si ricorda quello che le racconti.',
+      placeholder: 'Parla o scrivi ad Altravì: come va oggi?'
+    },
+    medicine: {
+      label: '💊 Le mie medicine',
+      hint: 'Chiedi spiegazioni semplici su un foglietto illustrativo o sugli orari delle medicine. Per dosi e salute chiedi sempre al medico o al farmacista.',
+      placeholder: 'Scrivi il nome della medicina o fotografa il foglietto…'
+    },
     riassumi: {
       label: '📝 Riassumi',
       hint: 'Incolla un link, oppure allega un PDF o un messaggio vocale di WhatsApp con il «+». Ti scrivo un riassunto breve con i punti principali.',
@@ -19,7 +29,7 @@
       placeholder: 'Es. Quanto pago di tasse e INPS nel forfettario su 35.000 €? Oppure allega un F24…'
     },
     lettera: {
-      label: '📄 Leggi la mia lettera',
+      label: '📄 Lettere spiegate',
       hint: 'Allega la foto o il PDF della lettera/bolletta, oppure incolla il testo qui sotto.',
       placeholder: 'Incolla il testo della lettera o aggiungi una foto/PDF con la graffetta…'
     },
@@ -676,4 +686,5 @@
     setTool: setActiveTool,
     openDeadlines: openDeadlines
   };
+  window.AltraviTools = { activate: function (id) { setActiveTool(id); } };
 })();
