@@ -381,7 +381,7 @@
       var askBox = document.createElement('div');
       askBox.className = 'rem-push-ask';
       var p = document.createElement('p');
-      p.textContent = 'Vuoi che ti avvisi anche quando l\u2019app è chiusa? Attiva le notifiche: è gratis e puoi spegnerle quando vuoi.';
+      p.textContent = 'Vuoi che ti avvisi anche quando l\u2019app è chiusa? Attiva le notifiche: sono incluse e puoi spegnerle quando vuoi.';
       askBox.appendChild(p);
       var aRow = document.createElement('div');
       aRow.className = 'rem-actions';
@@ -430,7 +430,7 @@
     } else if (!opts.loggedIn) {
       var tipLogin = document.createElement('p');
       tipLogin.className = 'rem-tip';
-      tipLogin.textContent = 'Salvato su questo dispositivo. Entra gratis con la tua email per ricevere l\u2019avviso anche ad app chiusa.';
+      tipLogin.textContent = 'Salvato su questo dispositivo. Accedi con la tua email per ricevere l\u2019avviso anche ad app chiusa.';
       wrap.appendChild(tipLogin);
     }
 

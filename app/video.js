@@ -45,7 +45,7 @@
 
   function closeDlg() { try { dlg.close(); } catch (_) { dlg.removeAttribute('open'); } }
 
-  // Gratis: i video sono nei piani a pagamento. Si mostra una riga gentile e il tasto per vedere i piani.
+  // Senza abbonamento: i video sono nei piani a pagamento. Si mostra una riga gentile e il tasto per vedere i piani.
   function showPaidNote(el, daFoto) {
     if (!el) return;
     el.textContent = '';

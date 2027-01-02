@@ -1,5 +1,5 @@
-/* Altravì — Service Worker principale (root /), v0.1.82 */
-var VERSION = '0.1.82';
+/* Altravì — Service Worker principale (root /), v0.1.83 */
+var VERSION = '0.1.83';
 var CACHE = 'altravi-root-v' + VERSION;
 var SHELL = [
   "/",

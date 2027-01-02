@@ -439,7 +439,7 @@
         });
         var data = await res.json();
         if (res.status === 401) {
-          if (ritMsg) ritMsg.textContent = (data && data.error && data.error.message) || 'Per ritoccare una foto entra gratis con la tua email.';
+          if (ritMsg) ritMsg.textContent = (data && data.error && data.error.message) || 'Per ritoccare una foto accedi con la tua email.';
           return;
         }
         if (res.status === 402 && window.AltraviaPiani) {
