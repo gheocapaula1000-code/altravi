@@ -1,9 +1,9 @@
-/* Altravì — Service Worker principale (root /), v0.1.93 */
-var VERSION = '0.1.93';
+/* Altravì — Service Worker principale (root /), v0.1.94 */
+var VERSION = '0.1.94';
 var CACHE = 'altravi-root-v' + VERSION;
 var SHELL = [
   "/",
-  "/manifest.webmanifest",
+  "/manifest.webmanifest?v=0.1.94",
   "/app/apertura-vocale.js?v=0.1.66",
   "/app/apertura-vocale.css?v=0.1.66",
   "/app/icons/parla-96.png",
@@ -37,10 +37,10 @@ var SHELL = [
   "/app/fotocamera-voce.js?v=0.1.66",
   "/app/fotocamera-voce.css?v=0.1.66",
   "/app/storico.js?v=0.1.66",
-  "/app/icons/AltraV_AI_icona-180.png?v=0.1.66",
-  "/app/icons/AltraV_AI_icona-192.png?v=0.1.66",
-  "/app/icons/AltraV_AI_icona-512.png?v=0.1.66",
-  "/app/icons/icon-maskable-512.png?v=0.1.66",
+  "/app/icons/altravi-a-180.png?v=0.1.94",
+  "/app/icons/altravi-a-192.png?v=0.1.94",
+  "/app/icons/altravi-a-512.png?v=0.1.94",
+  "/app/icons/altravi-a-maskable-512.png?v=0.1.94",
   "/app/icons/avatar-sfera-96.webp?v=0.1.66",
   "/app/icons/avatar-sfera-192.webp?v=0.1.66",
   "/app/icons/avatar-sfera-320.webp?v=0.1.66"
@@ -50,7 +50,7 @@ self.addEventListener('install', function (e) {
   self.skipWaiting();
   e.waitUntil(
     caches.open(CACHE).then(function (c) {
-      return Promise.all(SHELL.map(function (u) { return c.add(u).catch(function () {}); }));
+      return Promise.all(SHELL.map(function (u) { return c.add(new Request(u, { cache: 'reload' })).catch(function () {}); }));
     })
   );
 });
@@ -120,8 +120,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title, {
       body: data.body,
-      icon: '/icon-192.png',
-      badge: '/icon-192.png',
+      icon: '/app/icons/altravi-a-192.png?v=0.1.94',
+      badge: '/app/icons/altravi-a-192.png?v=0.1.94',
       tag: 'altravi-rem-' + (data.id || Date.now()),
       renotify: true,
       requireInteraction: !!data.isAlarm,

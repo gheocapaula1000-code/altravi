@@ -428,8 +428,8 @@
 .azioni .condividi-altravi .condividi-marchio {
   width: 18px;
   height: 18px;
-  border-radius: 50%;
-  background: url('/app/icons/avatar-sfera-96.webp') center / cover no-repeat;
+  border-radius: 24%;
+  background: url('/app/icons/altravi-a-32.png?v=0.1.94') center / cover no-repeat;
   flex: none;
 }
 
