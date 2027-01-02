@@ -500,3 +500,44 @@ dialog.mps-sheet::backdrop {
   background: rgba(255, 255, 255, 0.06);
 html[data-facile="1"] #mps-home-figli-btn { display: none !important; }
 html[data-facile="1"] #mps-home .mps-grid { grid-template-columns: 1fr !important; }
+
+/* Durante una conversazione la pagina usa una griglia accanto all'avatar: i nuovi pulsanti occupano tutta la larghezza. */
+body.in-conversazione #intro:has(#mps-home) > :is(.mps-facile-bar, #mps-home, #quick-actions) {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  justify-self: center;
+}
+body.in-conversazione #intro:has(#mps-home) > h1,
+body.in-conversazione #intro:has(#mps-home) > .slogan {
+  grid-column: 2;
+}
+body.in-conversazione #intro:has(#mps-home) > .welcome-avatar {
+  grid-column: 1;
+}
+#mps-home .mps-wa-row {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#mps-home .mps-wa-row > * {
+  margin: 0 !important;
+  white-space: normal;
+  text-align: center;
+  justify-content: center;
+}
+@media (max-width: 480px) {
+  #mps-home .mps-wa-row > * {
+    flex: 1 1 100%;
+    box-sizing: border-box;
+    border-radius: 16px;
+  }
+}
+#intro:has(#mps-home) > #quick-actions {
+  width: 100%;
+  box-sizing: border-box;
+}
+.mps-card-top {
+  flex-wrap: wrap;
+  gap: 4px;
+}
