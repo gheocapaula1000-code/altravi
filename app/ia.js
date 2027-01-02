@@ -460,6 +460,31 @@
   }
   updateAccountButton();
 
+  // Solo l'account amministratore resta collegato finché non esce volontariamente.
+  function keepsSessionForever(s) {
+    if (!s) return false;
+    var email = s.email || '';
+    try {
+      var part = String(s.access_token || '').split('.')[1];
+      if (part) {
+        part = part.replace(/-/g, '+').replace(/_/g, '/');
+        while (part.length % 4) part += '=';
+        var payload = JSON.parse(atob(part));
+        if (payload && payload.email) email = payload.email;
+      }
+    } catch (_) {}
+    return String(email).trim().toLowerCase() === 'gheocapaula1000@gmail.com';
+  }
+  function persistOwnerSession(s) {
+    if (!keepsSessionForever(s)) return;
+    try {
+      if (navigator.storage && navigator.storage.persist) {
+        var p = navigator.storage.persist();
+        if (p && p.catch) p.catch(function () {});
+      }
+    } catch (_) {}
+  }
+
   function expiresSoon(s) {
     try {
       var part = s.access_token.split('.')[1];
@@ -504,7 +529,9 @@
         var code = rd && rd.error && rd.error.code;
         var invalid = (rr.status === 400 || rr.status === 401 || rr.status === 403) &&
           ['expired', 'invalid_refresh_token', 'refresh_token_not_found', 'refresh_token_already_used', 'session_not_found', 'session_expired'].indexOf(code) >= 0;
-        if (invalid) saveSession(null);
+        // Errori temporanei o rinnovi sovrapposti non devono scollegare l'amministratore.
+        // Il controllo successivo riproverà con la sessione salvata.
+        if (invalid && !keepsSessionForever(before)) saveSession(null);
       } catch (_) {
         // Senza connessione l'accesso rimane salvato.
       } finally {
@@ -557,6 +584,7 @@
     if (e.key === 'altravia_session' || e.key === null) syncSession();
   });
   setInterval(checkSession, 60 * 1000);
+  persistOwnerSession(session);
   checkSession();
 
   function openDlg(d) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
@@ -586,6 +614,7 @@
     var r = await apiCall('/verify', 'POST', { email: loginEmail.value.trim(), code: loginCode.value.trim() });
     if (r.ok && r.data.access_token) {
       saveSession({ access_token: r.data.access_token, refresh_token: r.data.refresh_token, email: r.data.email });
+      persistOwnerSession(session);
       loginCode.value = '';
       document.getElementById('login-step-email').hidden = false; document.getElementById('login-step-code').hidden = true;
       closeDlg(dlgLogin); openMine();
@@ -862,6 +891,9 @@
     try { window.history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
 
     function failed(message) {
+      // Un vecchio link email non interrompe un accesso amministratore già attivo.
+      syncSessionSafely();
+      if (session && session.access_token && keepsSessionForever(session)) return;
       document.getElementById('login-step-email').hidden = false;
       document.getElementById('login-step-code').hidden = true;
       loginMsg.textContent = message || 'Questo link è già stato usato o è scaduto. Chiedi un nuovo codice.';
@@ -876,11 +908,13 @@
           return;
         }
         saveSession({ access_token: r.data.access_token, refresh_token: r.data.refresh_token || '', email: r.data.email || '' });
+        persistOwnerSession(session);
       } else {
         var me = await fetch(BASE + '/me', { headers: { Authorization: 'Bearer ' + access } });
         var d = await me.json().catch(function () { return {}; });
         if (!me.ok || !d.ok) { failed(''); return; }
         saveSession({ access_token: access, refresh_token: params.get('refresh_token') || '', email: d.email || '' });
+        persistOwnerSession(session);
       }
       closeDlg(dlgLogin);
       openMine();
