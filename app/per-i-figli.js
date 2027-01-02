@@ -260,6 +260,14 @@
     var who = getWho();
     var whoTxt = whoLabel(who);
 
+    if (activeSection === 'voce') {
+      if (window.AltraviVoceCasa && window.AltraviVoceCasa.renderChildrenPanel) {
+        window.AltraviVoceCasa.renderChildrenPanel(body);
+      } else {
+        body.innerHTML = '<div class="mps-box"><p>Caricamento «La voce di casa»…</p></div>';
+      }
+      return;
+    }
     if (activeSection === 'panoramica') {
       var checkins = load('altravia_mps_checkins', {});
       var sb = checkins[todayIso()];
