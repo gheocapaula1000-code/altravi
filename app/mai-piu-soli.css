@@ -803,3 +803,39 @@ input[type="file"] {
 .f2-file-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .f2-file-btn { cursor: pointer; }
 .f2-file-name { color: #e2e8f0; font-size: 0.98rem; }
+
+/* Campi del collegamento famiglia: etichetta sopra, campo largo quanto la scheda */
+.mps-label {
+  display: block;
+  margin: 12px 0 6px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+.mps-in,
+#dlg-family-link input[type="text"],
+#dlg-family-link input[type="email"],
+#figli-join-box input {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(167, 139, 250, 0.35);
+  background: rgba(9, 10, 28, 0.85);
+  color: #ffffff;
+  font: inherit;
+  font-size: 1rem;
+}
+.mps-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 14px 0 8px;
+  font-size: 0.98rem;
+  line-height: 1.4;
+}
+.mps-check-row input { margin-top: 4px; flex: 0 0 auto; }
