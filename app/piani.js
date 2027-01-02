@@ -4,7 +4,7 @@
   var DEFAULT_PLANS = [
     {
       id: 'essenziale', name: 'Essenziale', priceEur: 9.9, yearlyEur: 99,
-      description: 'Domande scritte, voce Livia e Andrea, dettato, immagini, ritocco foto, riassunti, Studia con me, notizie, interprete, promemoria e memoria.'
+      description: 'Domande scritte, voce Livia e Roberto, dettato, immagini, ritocco foto, riassunti, Studia con me, notizie, interprete, promemoria e memoria.'
     },
     {
       id: 'base', name: 'Base', priceEur: 19.9, yearlyEur: 199,
