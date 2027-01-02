@@ -1,169 +1,340 @@
 <!doctype html>
 <html lang="it">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="robots" content="noindex, nofollow" />
-<title>Altravì – Mai più soli · In arrivo</title>
-<meta name="description" content="Stiamo preparando qualcosa di nuovo. Torniamo presto." />
-<link rel="canonical" href="https://altravi.com/" />
-<link rel="manifest" href="/manifest.webmanifest?v=0.1.97" />
-<link rel="apple-touch-icon" href="/app/icons/altravi-a-180.png?v=0.1.97" sizes="180x180" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-title" content="Altravì" />
-<meta name="theme-color" content="#0c0a24" />
-<script>
-  window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault();
-    window.__altraviIaEarlyInstall = e;
-  });
-</script>
-<meta name="googlebot" content="noindex, nofollow, noimageindex" />
-<link rel="icon" href="/favicon.ico?v=0.1.97" />
-<style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; min-height: 100%; }
-  body {
-    min-height: 100vh;
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    padding: 32px 20px 40px;
-    padding-top: max(32px, calc(env(safe-area-inset-top) + 20px));
-    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-    color: #f4f1ff;
-    background-color: #070814;
-    background-image:
-      radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,255,255,.9), transparent),
-      radial-gradient(1px 1px at 28% 72%, rgba(255,255,255,.7), transparent),
-      radial-gradient(1.5px 1.5px at 46% 32%, rgba(255,255,255,.85), transparent),
-      radial-gradient(1px 1px at 63% 14%, rgba(255,255,255,.65), transparent),
-      radial-gradient(1.5px 1.5px at 78% 58%, rgba(255,255,255,.8), transparent),
-      radial-gradient(1px 1px at 88% 26%, rgba(255,255,255,.7), transparent),
-      radial-gradient(1px 1px at 18% 88%, rgba(255,255,255,.55), transparent),
-      radial-gradient(1.5px 1.5px at 54% 84%, rgba(255,255,255,.75), transparent),
-      radial-gradient(1px 1px at 72% 90%, rgba(255,255,255,.6), transparent),
-      radial-gradient(1px 1px at 36% 48%, rgba(255,255,255,.5), transparent),
-      radial-gradient(900px 520px at 50% -10%, rgba(88, 70, 180, .38), transparent 70%),
-      radial-gradient(700px 420px at 80% 110%, rgba(30, 80, 140, .28), transparent 70%),
-      linear-gradient(180deg, #0b0d22 0%, #070814 55%, #05060f 100%);
-    background-attachment: fixed;
-  }
-  main {
-    margin-top: auto;
-    margin-bottom: auto;
-    width: min(560px, 100%);
-    text-align: center;
-    padding: 42px 28px 34px;
-    border: 1px solid rgba(196, 181, 253, .22);
-    border-radius: 28px;
-    background: linear-gradient(165deg, rgba(22, 20, 52, .72), rgba(10, 14, 36, .78));
-    box-shadow: 0 24px 80px rgba(0, 0, 0, .38);
-    backdrop-filter: blur(10px);
-  }
-  .kicker {
-    margin: 0 0 14px;
-    letter-spacing: .22em;
-    text-transform: uppercase;
-    font-size: 13px;
-    color: #c4b5fd;
-  }
-  h1 {
-    margin: 0;
-    font-size: clamp(48px, 12vw, 76px);
-    font-weight: 650;
-    letter-spacing: .01em;
-    line-height: 1;
-    background: linear-gradient(90deg, #f5e9ff 0%, #c4b5fd 48%, #7dd3fc 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  p.line {
-    margin: 22px 0 0;
-    font-size: clamp(18px, 4.4vw, 22px);
-    line-height: 1.45;
-    color: #e7e4f7;
-  }
-  a.wa {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    margin-top: 30px;
-    min-height: 52px;
-    padding: 0 26px;
-    border-radius: 999px;
-    text-decoration: none;
-    font-size: 18px;
-    font-weight: 650;
-    color: #062016;
-    background: #25d366;
-    box-shadow: 0 10px 28px rgba(37, 211, 102, .28);
-  }
-  a.wa:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-  .solo { margin: 10px 0 0; font-size: 14px; color: #b7b3d4; }
-  nav {
-    margin-top: 28px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 16px;
-    justify-content: center;
-    font-size: 15px;
-  }
-  nav a { color: #d4cff5; text-decoration: none; border-bottom: 1px solid rgba(212, 207, 245, .35); }
-  nav a:hover { color: #fff; }
-</style>
-<style>
-  h1 { font-size: clamp(32px, 8.5vw, 58px); line-height: 1.08; padding-bottom: 4px; }
-  .login-toggle { display:block; margin:24px auto 0; background:none; border:0; color:#c4b5fd; font:inherit; font-size:15px; text-decoration:underline; cursor:pointer; padding:8px; }
-  .login { margin-top:18px; text-align:left; }
-  .login[hidden], [hidden] { display:none !important; }
-  .login label { display:block; margin:10px 0 6px; font-size:16px; }
-  .login input { width:100%; min-height:48px; border-radius:12px; border:1px solid rgba(196,181,253,.35); background:#11132c; color:#fff; padding:10px 12px; font:inherit; font-size:16px; }
-  .login button { width:100%; min-height:48px; margin-top:12px; border:0; border-radius:999px; background:#6d28d9; color:#fff; font:inherit; font-weight:700; cursor:pointer; }
-  .login button:disabled { opacity:.6; }
-  #login-again { background:none !important; color:#c4b5fd !important; }
-  .message { min-height:22px; margin:12px 0 0; color:#fde68a; font-size:15px; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://altravi.com/" />
+  <title>Altravì – Mai più soli · Compagnia, sicurezza e la tua voce per mamma e papà</title>
+  <meta name="description" content="Altravì – Mai più soli aiuta le persone anziane che vivono sole con compagnia a voce, Sto bene, SOS, medicine, La voce di casa e protezione dalle truffe." />
+  <link rel="icon" href="/app/icons/altravi-a-32.png?v=0.1.98" type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="/app/icons/altravi-a-180.png?v=0.1.98" sizes="180x180" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Altravì – Mai più soli" />
+  <meta property="og:locale" content="it_IT" />
+  <meta property="og:url" content="https://altravi.com/" />
+  <meta property="og:title" content="Altravì – Mai più soli · Compagnia, sicurezza e la tua voce per mamma e papà" />
+  <meta property="og:description" content="Altravì – Mai più soli aiuta le persone anziane che vivono sole con compagnia a voce, Sto bene, SOS, medicine, La voce di casa e protezione dalle truffe." />
+  <meta property="og:image" content="https://altravi.com/home/og-altravi-ai.png?v=0.1.98" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Altravì – Mai più soli. Compagnia a voce, ogni giorno." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Altravì – Mai più soli · Compagnia, sicurezza e la tua voce per mamma e papà" />
+  <meta name="twitter:description" content="Altravì – Mai più soli aiuta le persone anziane che vivono sole con compagnia a voce, Sto bene, SOS, medicine, La voce di casa e protezione dalle truffe." />
+  <meta name="twitter:image" content="https://altravi.com/home/og-altravi-ai.png?v=0.1.98" />
+  <link rel="manifest" href="/manifest.webmanifest?v=0.1.98" />
+  <meta name="theme-color" content="#0c0a24" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Altravì" />
+  <script>
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      window.__altraviIaEarlyInstall = e;
+    });
+  </script>
+  <style>
+    :root { --bg:#070814; --card:#10142c; --ink:#f4f1ff; --muted:#cbd5e1; --border:rgba(196,181,253,.22); --accent:#7c3aed; --green:#25d366; --warn:#fde68a; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Segoe UI",system-ui,-apple-system,sans-serif; background:radial-gradient(900px 500px at 50% -10%, rgba(109,40,217,.35), transparent 70%), var(--bg); color:var(--ink); line-height:1.55; }
+    .wrap { max-width:960px; margin:0 auto; padding:24px 18px 60px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:18px; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+    .brand { display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--ink); }
+    .brand img { width:48px; height:48px; border-radius:12px; background:#fff; }
+    .brand strong { font-size:1.25rem; display:block; line-height:1.1; }
+    .brand small { color:#c4b5fd; font-size:.85rem; }
+    .hero { text-align:center; padding:42px 0 30px; }
+    .pill { display:inline-block; background:rgba(124,58,237,.22); border:1px solid rgba(196,181,253,.4); color:#e9d5ff; padding:6px 14px; border-radius:999px; font-size:.9rem; font-weight:600; margin-bottom:14px; }
+    h1 { margin:0 0 14px; font-size:clamp(2rem, 6vw, 3.1rem); line-height:1.12; background:linear-gradient(90deg,#fff,#c4b5fd,#7dd3fc); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .sub { max-width:680px; margin:0 auto 26px; font-size:1.15rem; color:var(--muted); }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:50px; padding:0 24px; border-radius:999px; font-weight:700; text-decoration:none; font-size:1rem; }
+    .btn-primary { background:linear-gradient(135deg,#7c3aed,#4f46e5); color:#fff; box-shadow:0 10px 28px rgba(124,58,237,.35); }
+    .btn-wa { background:var(--green); color:#062016; box-shadow:0 10px 24px rgba(37,211,102,.25); }
+    .wow-box { background:linear-gradient(145deg, rgba(46,24,96,.85), rgba(14,22,48,.9)); border:2px solid #a78bfa; border-radius:24px; padding:26px 22px; margin:26px 0 36px; }
+    .wow-box h2 { margin:0 0 8px; font-size:1.65rem; color:#fff; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:16px; margin:26px 0 36px; }
+    .card { background:var(--card); border:1.5px solid var(--border); border-radius:20px; padding:20px; }
+    .card h3 { margin:0 0 8px; font-size:1.18rem; color:#e9d5ff; }
+    .card p { margin:0; color:var(--muted); font-size:.98rem; }
+    .plans { margin:40px 0; }
+    .plans h2 { text-align:center; font-size:2rem; margin:0 0 8px; }
+    .plans-sub { text-align:center; color:var(--muted); margin:0 0 24px; }
+    .plans-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:18px; }
+    .plan { background:var(--card); border:1.5px solid var(--border); border-radius:22px; padding:22px; display:flex; flex-direction:column; }
+    .plan.rec { border:2px solid #a78bfa; background:linear-gradient(155deg,#24194d,#10142c); }
+    .badge { align-self:flex-start; background:#6d28d9; color:#fff; padding:4px 12px; border-radius:999px; font-size:.82rem; font-weight:700; margin-bottom:10px; }
+    .price { font-size:2rem; font-weight:800; margin:6px 0 2px; }
+    .year { color:var(--muted); font-size:.95rem; margin-bottom:14px; }
+    .plan ul { padding-left:20px; margin:0 0 18px; color:var(--muted); flex:1; }
+    .plan li { margin-bottom:8px; }
+    .qr-free { margin-top:18px; text-align:center; background:rgba(16,185,129,.12); border:1.5px solid rgba(52,211,153,.4); border-radius:18px; padding:18px; }
+    .trust { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin:30px 0; }
+    .trust div { background:rgba(255,255,255,.04); border:1px solid var(--border); border-radius:14px; padding:14px; font-size:.94rem; color:var(--muted); }
+    .trust strong { color:#fff; display:block; margin-bottom:4px; }
+    .faq { margin:36px 0; }
+    .faq h2 { font-size:1.75rem; margin:0 0 16px; }
+    details { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px 18px; margin-bottom:10px; }
+    summary { font-weight:700; cursor:pointer; color:#f8fafc; }
+    details p { margin:10px 0 0; color:var(--muted); }
+    .legal-112 { background:rgba(251,191,36,.1); border:1.5px solid rgba(251,191,36,.45); border-radius:16px; padding:16px 18px; margin:28px 0; color:#fef3c7; font-size:.96rem; }
+    footer { border-top:1px solid var(--border); padding-top:20px; margin-top:30px; color:#94a3b8; font-size:.9rem; display:flex; flex-direction:column; gap:8px; }
+    footer a { color:#c4b5fd; }
+    .head-actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .btn-login { background:transparent; color:#e9d5ff; border:1.5px solid rgba(196,181,253,.55); cursor:pointer; font-family:inherit; }
+    .btn-outline { background:transparent; color:#e9d5ff; border:1.5px solid rgba(196,181,253,.55); }
+    button.btn { font-family:inherit; cursor:pointer; border:0; }
+    .login-box { max-width:560px; margin:10px auto 30px; text-align:center; background:var(--card); border:1.5px solid var(--border); border-radius:22px; padding:24px 20px; }
+    .login-box h2 { margin:0 0 8px; font-size:1.6rem; }
+    .login-sub { margin:0 0 14px; color:var(--muted); }
+    .login-toggle { display:inline-flex; align-items:center; justify-content:center; min-height:52px; padding:0 26px; border-radius:999px; border:0; background:linear-gradient(135deg,#7c3aed,#4f46e5); color:#fff; font:inherit; font-size:1.05rem; font-weight:700; cursor:pointer; }
+    .login { margin-top:16px; text-align:left; }
+    .login[hidden], [hidden] { display:none !important; }
+    .login label { display:block; margin:10px 0 6px; font-size:16px; }
+    .login input { width:100%; min-height:50px; border-radius:12px; border:1px solid rgba(196,181,253,.35); background:#11132c; color:#fff; padding:10px 12px; font:inherit; font-size:17px; }
+    .login button { width:100%; min-height:50px; margin-top:12px; border:0; border-radius:999px; background:#6d28d9; color:#fff; font:inherit; font-size:1.05rem; font-weight:700; cursor:pointer; }
+    .login button:disabled { opacity:.6; }
+    #login-again { background:none !important; color:#c4b5fd !important; text-decoration:underline; font-weight:400 !important; min-height:40px; margin-top:6px; }
+    .message { min-height:22px; margin:12px 0 0; color:#fde68a; font-size:15px; }
+    .login-note { margin:12px 0 0; font-size:.92rem; color:var(--muted); }
+    #mps-home:empty { display:none; }
+/* Banner installazione sulla home */
+.mps-install {
+  margin: 14px 0 8px;
+  padding: 18px 16px 14px;
+  border-radius: 20px;
+  border: 1.5px solid rgba(196, 181, 253, 0.45);
+  background: linear-gradient(160deg, rgba(49, 46, 129, 0.72), rgba(15, 23, 42, 0.92));
+  color: #f8fafc;
+  text-align: left;
+}
+.mps-install[hidden] { display: none !important; }
+.mps-install-title {
+  margin: 0 0 6px;
+  font-size: 1.45rem;
+  line-height: 1.2;
+  color: #ffffff;
+}
+.mps-install-text {
+  margin: 0 0 12px;
+  font-size: 1.08rem;
+  line-height: 1.45;
+  color: #e2e8f0;
+}
+.mps-install-steps {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.mps-install-steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.08rem;
+  line-height: 1.4;
+  color: #f8fafc;
+}
+.mps-install-ico {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ddd6fe;
+}
+.mps-install-go {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  margin: 4px 0 8px;
+  border: 0;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #059669, #10b981);
+  color: #ffffff;
+  font: inherit;
+  font-size: 1.2rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.mps-install-later {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 4px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.f2-file-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.f2-file-btn { cursor: pointer; }
+.f2-file-name { color: #e2e8f0; font-size: 0.98rem; }
 
-<style>.soon{display:block;font-size:.55em;margin-top:14px;letter-spacing:.08em;color:#c4b5fd;-webkit-text-fill-color:#c4b5fd}</style>
-<link rel="icon" href="/app/icons/altravi-a-32.png?v=0.1.97" type="image/png" sizes="32x32" />
-<link rel="icon" href="/app/icons/altravi-a-16.png?v=0.1.97" type="image/png" sizes="16x16" />
-<meta property="og:image" content="https://altravi.com/home/og-altravi-ai.png?v=0.1.97" />
-<meta name="twitter:image" content="https://altravi.com/home/og-altravi-ai.png?v=0.1.97" />
-<style>.coming-brand{display:block;width:88px;height:88px;margin:0 auto 22px;border-radius:21px;box-shadow:0 8px 28px rgba(0,0,0,.25)}</style>
+  </style>
 </head>
 <body>
-  <main>
-    <img class="coming-brand" src="/app/icons/altravi-a-192.png?v=0.1.97" width="88" height="88" alt="" />
-    <h1>Altravì – Mai più soli<span class="soon">In arrivo</span></h1>
-    <p class="line">Stiamo preparando qualcosa di nuovo.<br />Torniamo presto.</p>
-    <a class="wa" href="https://wa.me/393520966114?text=Ciao%2C%20ti%20scrivo%20da%20Altrav%C3%AC" target="_blank" rel="noopener">Chatta con noi!</a>
-    <p class="solo">Solo WhatsApp</p>
-    <button type="button" class="login-toggle" id="login-toggle" aria-expanded="false" aria-controls="login">Accedi</button>
+<div class="wrap">
+  <header>
+    <a class="brand" href="#top">
+      <img src="/app/icons/altravi-a-192.png?v=0.1.98" alt="Altravì" />
+      <div><strong>Altravì – Mai più soli</strong><small>Compagnia, sicurezza e serenità per tutta la famiglia</small></div>
+    </a>
+    <div class="head-actions"><button type="button" class="btn btn-login" data-accedi="1">Accedi</button>
+    <a class="btn btn-wa" href="https://wa.me/393520966114?text=Ciao%2C%20vorrei%20informazioni%20su%20Altrav%C3%AC%20%E2%80%93%20Mai%20pi%C3%B9%20soli" target="_blank" rel="noopener">Chatta con noi!</a></div>
+  </header>
+
+  <section class="hero" id="top">
+    <span class="pill">Pensata per chi vive solo e per i figli che vogliono stare tranquilli</span>
+    <h1>Mamma e papà non sono mai soli. E tu sei sereno ogni giorno.</h1>
+    <p class="sub">Un’app semplicissima con tasti grandi: compagnia a voce, conferma «Sto bene», promemoria medicine, avvisi automatici SOS, protezione dalle truffe e <strong>la tua vera voce</strong> per parlare con loro.</p>
+    <div class="cta-row">
+      <button type="button" class="btn btn-primary" data-accedi="1">Inizia ora</button>
+      <a class="btn btn-outline" href="#piani">Scopri i piani</a>
+      <a class="btn btn-wa" href="https://wa.me/393520966114?text=Ciao%2C%20ti%20scrivo%20da%20Altrav%C3%AC" target="_blank" rel="noopener">Chatta con noi! (Solo WhatsApp)</a>
+    </div>
+  </section>
+
+
+  <section class="login-box" id="accedi" aria-labelledby="accedi-title">
+    <h2 id="accedi-title">Entra o registrati</h2>
+    <p class="login-sub">Scrivi la tua email: ti mandiamo un codice, senza password. Se è la prima volta, il tuo account si crea da solo.</p>
+    <button type="button" class="login-toggle" id="login-toggle" aria-expanded="false" aria-controls="login">Accedi con la tua email</button>
     <form class="login" id="login" hidden>
-      <div id="email-step"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required /></div>
+      <div id="email-step"><label for="email">La tua email</label><input id="email" type="email" autocomplete="email" inputmode="email" required /></div>
       <div id="code-step" hidden><label for="code">Codice ricevuto via email</label><input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="24" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" /></div>
       <button type="submit" id="login-go">Continua</button>
-      <button type="button" id="login-again" hidden style="background:none;border:0;color:#c4b5fd;text-decoration:underline;font-weight:400;min-height:40px;margin-top:6px">Mandami un nuovo codice</button>
+      <button type="button" id="login-again" hidden>Mandami un nuovo codice</button>
     </form>
     <p class="message" id="message" role="status" aria-live="polite"></p>
-    <nav aria-label="Informazioni legali">
-      <a href="/privacy/">Privacy</a>
-      <a href="/termini/">Termini</a>
-      <a href="/cookie/">Cookie</a>
-      <a href="/contatti/">Contatti</a>
-    </nav>
-  </main>
+    <p class="login-note">Per usare Altravì serve un piano a pagamento. Il QR di emergenza è gratis per tutti.</p>
+  </section>
+
+  <div id="mps-home"></div>
+
+  <section class="wow-box">
+    <h2>🎙️ Esclusiva: «La voce di casa»</h2>
+    <p style="margin:0;font-size:1.06rem;color:#e2e8f0">Registra 1 minuto della tua voce con il tuo consenso: mamma o papà sentiranno <em>«Mamma, hai preso la pastiglia delle 9?»</em>, il buongiorno, le notizie e i tuoi messaggi personali <strong>con la tua vera voce</strong>. Riservata solo alla tua famiglia, mai usabile verso terzi, disattivabile o eliminabile in un clic.</p>
+  </section>
+
+  <section class="grid" aria-label="Funzioni principali">
+    <div class="card"><h3>💚 «Sto bene oggi» e avvisi ai figli</h3><p>Un solo tocco al mattino. Se l’orario passa senza conferma, i figli collegati ricevono subito un avviso automatico via email.</p></div>
+    <div class="card"><h3>🆘 SOS Aiuto in un tocco</h3><p>Un pulsante grande per avvisare subito i familiari via email e WhatsApp, con accesso rapido al 112 e al QR di emergenza.</p></div>
+    <div class="card"><h3>💊 Medicine senza dimenticanze</h3><p>Orari chiari, spunta giornaliera, scorte rimaste e promemoria vocali anche con «La voce di casa».</p></div>
+    <div class="card"><h3>🗣️ Compagnia a voce (Livia e Andrea)</h3><p>Parla e risponde con voce calda e naturale, senza dover scrivere: compagnia, ricordi, notizie del giorno e domande quotidiane.</p></div>
+    <div class="card"><h3>🛡️ È una truffa? + Lettere spiegate</h3><p>Basta una foto a una bolletta, una lettera INPS o un SMS sospetto per sapere subito in parole semplici cosa fare e se è una truffa.</p></div>
+    <div class="card"><h3>👨‍👩‍👧 Area «Per i figli» completa</h3><p>Bacheca famiglia, codice invito, gestione piano per il genitore, guide SPID/CIE, deleghe in PDF pronte da stampare, pratiche e Legge 104.</p></div>
+  </section>
+
+  <section class="plans" id="piani">
+    <h2>Tre piani chiari, senza vincoli</h2>
+    <p class="plans-sub">Scegli mensile o annuale (2 mesi risparmiati). Disdici quando vuoi in 1 clic.</p>
+    <div class="plans-grid">
+      <article class="plan">
+        <h3>Essenziale</h3>
+        <div class="price">9,90 € <small style="font-size:.95rem;font-weight:500">/mese</small></div>
+        <div class="year">oppure <strong>99 €/anno</strong></div>
+        <ul>
+          <li>«Sto bene oggi» e SOS con avvisi automatici email</li>
+          <li>Promemoria medicine e scorte</li>
+          <li>Controllo «È una truffa?» e «Lettere spiegate»</li>
+          <li>1 familiare collegato</li>
+        </ul>
+        <a class="btn btn-primary" href="/?accedi=1&amp;piano=essenziale#accedi" data-accedi="1" data-piano="essenziale">Scegli Essenziale</a>
+      </article>
+
+      <article class="plan rec">
+        <span class="badge">Consigliato</span>
+        <h3>Anziano</h3>
+        <div class="price">19,90 € <small style="font-size:.95rem;font-weight:500">/mese</small></div>
+        <div class="year">oppure <strong>199 €/anno</strong></div>
+        <ul>
+          <li>Tutto ciò che è in Essenziale</li>
+          <li>Compagnia a voce ogni giorno con Livia e Andrea</li>
+          <li>«La voce di casa» con la voce del figlio</li>
+          <li>Notizie, ricordi e foto spiegate</li>
+          <li>1 familiare collegato</li>
+        </ul>
+        <a class="btn btn-primary" href="/?accedi=1&amp;piano=base#accedi" data-accedi="1" data-piano="base">Scegli Anziano</a>
+      </article>
+
+      <article class="plan">
+        <h3>Famiglia</h3>
+        <div class="price">24,90 € <small style="font-size:.95rem;font-weight:500">/mese</small></div>
+        <div class="year">oppure <strong>249 €/anno</strong></div>
+        <ul>
+          <li>Tutto ciò che è in Anziano</li>
+          <li>Fino a 4 familiari collegati con avvisi automatici</li>
+          <li>Area completa «Per i figli»: bacheca, SPID/CIE, deleghe PDF e pratiche 104</li>
+          <li>Un figlio può attivare e pagare il piano per mamma o papà</li>
+        </ul>
+        <a class="btn btn-primary" href="/?accedi=1&amp;piano=famiglia#accedi" data-accedi="1" data-piano="famiglia">Scegli Famiglia</a>
+      </article>
+    </div>
+
+    <div class="qr-free">
+      <strong>🆓 QR di emergenza gratis per tutti</strong>
+      <p style="margin:6px 0 0;color:#d1fae5">Crea e stampa gratuitamente la tessera QR con i contatti del familiare, allergie e farmaci importanti. Funziona anche senza abbonamento.</p>
+    </div>
+  </section>
+
+  <section class="trust" aria-label="Garanzie">
+    <div><strong>Disdici quando vuoi</strong>Nessun vincolo né penali: disdici in 1 clic dal portale Stripe.</div>
+    <div><strong>Ricevuta automatica</strong>Conferma di attivazione e ricevuta fiscale inviate subito via email.</div>
+    <div><strong>Privacy e consenso</strong>I dati restano privati; «La voce di casa» è solo per la tua famiglia ed eliminabile subito.</div>
+    <div><strong>Assistenza umana</strong>Scrivici su WhatsApp quando hai bisogno: rispondiamo noi, non un call center.</div>
+  </section>
+
+  <section class="faq" id="faq">
+    <h2>Domande frequenti</h2>
+    <details><summary>Serve installare qualcosa dallo store?</summary><p>No: si apre da altravi.com su iPhone e Android e si aggiunge alla schermata Home con un tocco, come una normale app.</p></details>
+    <details><summary>Come funziona «La voce di casa» e che garanzie ha sulla privacy?</summary><p>Il figlio registra circa 1 minuto di voce leggendo un breve testo e dà consenso esplicito. La voce viene usata esclusivamente per i promemoria e i messaggi al proprio familiare, mai verso terzi, e può essere spenta o eliminata definitivamente (anche da ElevenLabs) in qualsiasi momento.</p></details>
+    <details><summary>Posso pagare l’abbonamento per mamma o papà dal mio telefono?</summary><p>Sì: dopo aver collegato il familiare con il codice invito, puoi attivare e gestire il piano direttamente dalla tua area.</p></details>
+    <details><summary>Posso disdire quando voglio?</summary><p>Sì, in qualsiasi momento e senza penali, direttamente dalla sezione «Il tuo piano» dentro l’app.</p></details>
+    <details><summary>Se mio padre preme SOS, parte la chiamata al 112?</summary><p>Altravì mostra subito il pulsante per chiamare il 112 dal telefono e manda un avviso automatico ai familiari, ma non sostituisce il 112 né il medico.</p></details>
+  </section>
+
+  <div class="legal-112">
+    <strong>Avviso importante:</strong> Altravì – Mai più soli è uno strumento di compagnia e supporto quotidiano. <strong>Non sostituisce il 112, il pronto soccorso né il medico.</strong> In caso di emergenza sanitaria o pericolo immediato chiama sempre subito il 112.
+  </div>
+
+  <footer>
+    <div><strong>Pi.Gi Service di Gheoca Paula</strong> · Via Guido Reni 8, 35133 Padova (PD) · P.IVA 05770260288 · info@pigiservice.com</div>
+    <div>Assistenza: <a href="https://wa.me/393520966114?text=Ciao%2C%20ti%20scrivo%20da%20Altrav%C3%AC" target="_blank" rel="noopener">Chatta con noi!</a> (Solo WhatsApp)</div>
+    <div><a href="/privacy/">Privacy</a> · <a href="/termini/">Termini</a> · <a href="/cookie/">Cookie</a> · <a href="/contatti/">Contatti</a></div>
+  </footer>
+</div>
   <script>
 (function () {
   'use strict';
   var BASE = 'https://jpunnzgixcghuydstdlt.supabase.co/functions/v1/altravi-ia';
   var KEY = 'altravia_session';
+  var PIANO_KEY = 'altravia_piano_scelto';
+  function rememberPlan(p) {
+    try { if (p) sessionStorage.setItem(PIANO_KEY, p); } catch (_) {}
+  }
+  function planQuery() {
+    var p = '';
+    try { p = sessionStorage.getItem(PIANO_KEY) || ''; } catch (_) {}
+    var params = new URLSearchParams(location.search);
+    if (!p && params.get('piano')) p = params.get('piano');
+    if (p && !params.get('piano') && ['essenziale','base','famiglia'].indexOf(p) >= 0) {
+      params.set('piano', p);
+      try { history.replaceState(null, '', location.pathname + '?' + params.toString() + location.hash); } catch (_) {}
+    }
+    try { sessionStorage.removeItem(PIANO_KEY); } catch (_) {}
+  }
   function $(id) { return document.getElementById(id); }
   if (location.protocol === 'http:' && (location.hostname === 'altravi.com' || location.hostname === 'www.altravi.com')) {
     location.replace('https://altravi.com' + location.pathname + location.search + location.hash);
@@ -234,7 +405,7 @@
         return next;
       }
       if (r.status === 403 || r.status === 401) {
-        if (r.status === 403) message('Altravì – Mai più soli non è ancora disponibile per questo account.');
+        if (r.status === 403) message('Non riesco a entrare con questo account. Riprova.');
         save(null);
       }
       return null;
@@ -320,12 +491,13 @@
       if (again) r = await request('/access', 'GET', null, again.access_token);
     }
     if (r.ok && r.data.allowed === true) {
+      planQuery();
       await openApp();
       return true;
     }
     if (r.status === 401 || r.status === 403) {
       save(null);
-      message('Altravì – Mai più soli non è ancora disponibile per questo account.');
+      message('Non riesco a entrare con questo account. Riprova.');
     } else {
       message('Non riesco a controllare l’accesso adesso. Riprova tra poco.');
     }
@@ -353,11 +525,33 @@
       if (me.ok && me.data.allowed === true) {
         save({ access_token: access, refresh_token: params.get('refresh_token') || '', email: me.data.email || '' });
       } else {
-        message('Altravì – Mai più soli non è ancora disponibile per questo account.');
+        message('Non riesco a entrare con questo account. Riprova.');
       }
     }
   }
 
+  function openLogin() {
+    var f = $('login');
+    f.hidden = false;
+    $('login-toggle').setAttribute('aria-expanded', 'true');
+    var box = document.getElementById('accedi');
+    if (box && box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(function () { try { $(step === 'code' ? 'code' : 'email').focus({ preventScroll: true }); } catch (_) {} }, 350);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-accedi]'), function (el) {
+    el.addEventListener('click', function (e) {
+      e.preventDefault();
+      rememberPlan(el.getAttribute('data-piano') || '');
+      openLogin();
+    });
+  });
+  (function () {
+    var params = new URLSearchParams(location.search);
+    if (params.get('piano')) rememberPlan(params.get('piano'));
+    if (params.get('accedi') === '1' || location.hash === '#accedi' || params.get('piani') === '1' || params.has('piano')) {
+      setTimeout(function () { if (!read()) openLogin(); }, 50);
+    }
+  })();
   $('login-toggle').addEventListener('click', function () {
     var f = $('login');
     f.hidden = !f.hidden;
@@ -379,7 +573,7 @@
         try { r = await request('/login', 'POST', { email: email, source: 'ia' }); }
         finally { sending = false; }
         if (!r.ok) {
-          message(r.status === 403 ? 'Altravì – Mai più soli non è ancora disponibile per questo account.' :
+          message(false ? '' :
             ((r.data.error && r.data.error.message) || 'Non riesco a mandare il codice adesso.'));
           return;
         }
@@ -397,7 +591,7 @@
         try { v = await request('/verify', 'POST', { email: email, code: code }); }
         finally { checking = false; }
         if (!v.ok || !v.data.access_token) {
-          message(v.status === 403 ? 'Altravì – Mai più soli non è ancora disponibile per questo account.' :
+          message(false ? '' :
             ((v.data.error && v.data.error.message) || 'Il codice non è giusto o è scaduto.'));
           return;
         }
@@ -454,5 +648,6 @@
   });
 })();
 </script>
+<script src="/app/installa.js?v=0.1.98" defer></script>
 </body>
 </html>
