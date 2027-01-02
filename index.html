@@ -213,6 +213,14 @@
   async function renderApp(html) {
     var parsed = new DOMParser().parseFromString(html, 'text/html');
     var scripts = Array.prototype.slice.call(parsed.querySelectorAll('script'));
+    scripts.forEach(function (sc) {
+      if (!sc.hasAttribute('src')) return;
+      var pre = parsed.createElement('link');
+      pre.rel = 'preload';
+      pre.setAttribute('as', 'script');
+      pre.href = sc.getAttribute('src');
+      parsed.head.appendChild(pre);
+    });
     var markers = scripts.map(function (sc) {
       var marker = parsed.createComment('script');
       sc.parentNode.replaceChild(marker, sc);
