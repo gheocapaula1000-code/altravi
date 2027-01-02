@@ -168,6 +168,7 @@
       '</div>',
       '<div id="figli-nav" style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:12px">',
       '  <button type="button" class="mps-mode-btn active" data-fsec="panoramica">👨‍👩‍👧 Famiglia e avvisi</button>',
+      '  <button type="button" class="mps-mode-btn" data-fsec="voce">🎙️ La voce di casa</button>',
       '  <button type="button" class="mps-mode-btn" data-fsec="spid">🪪 Guida SPID e CIE</button>',
       '  <button type="button" class="mps-mode-btn" data-fsec="pdf">📄 Deleghe e PDF</button>',
       '  <button type="button" class="mps-mode-btn" data-fsec="pratiche">📁 Le mie pratiche</button>',

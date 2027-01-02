@@ -2,147 +2,173 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="robots" content="noindex,nofollow" />
-  <title>Altravì – Mai più soli (Anteprima riservata)</title>
-  <meta name="description" content="Altravì – Mai più soli: compagnia a voce, sicurezza quotidiana, medicine, lettere spiegate, controllo truffe e avvisi automatici per i familiari." />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Altravì – Mai più soli · Compagnia, sicurezza e la tua voce per mamma e papà</title>
+  <meta name="description" content="Altravì – Mai più soli aiuta le persone anziane che vivono sole con compagnia a voce, Sto bene, SOS, medicine, La voce di casa e protezione dalle truffe." />
+  <link rel="icon" href="/app/icons/altravi-a-32.png?v=0.1.96" type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="/app/icons/altravi-a-180.png?v=0.1.96" sizes="180x180" />
+  <meta property="og:image" content="https://altravi.com/home/og-altravi-ai.png?v=0.1.96" />
   <style>
-    :root { --bg:#070918; --card:#121530; --ink:#f8fafc; --muted:#cbd5e1; --acc:#7c3aed; --teal:#0d9488; --green:#15803d; --warn:#fde68a; --border:rgba(196,181,253,.22); }
+    :root { --bg:#070814; --card:#10142c; --ink:#f4f1ff; --muted:#cbd5e1; --border:rgba(196,181,253,.22); --accent:#7c3aed; --green:#25d366; --warn:#fde68a; }
     * { box-sizing:border-box; }
-    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:radial-gradient(900px 500px at 50% -10%, rgba(124,58,237,.28), transparent 70%), var(--bg); color:var(--ink); line-height:1.55; }
-    .wrap { max-width:960px; margin:0 auto; padding:20px 18px 56px; }
-    .draft-bar { background:rgba(245,158,11,.18); border:1px solid rgba(251,191,36,.45); color:#fef3c7; border-radius:14px; padding:10px 14px; font-size:.9rem; text-align:center; margin-bottom:20px; }
-    header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:28px; }
-    .brand { display:flex; align-items:center; gap:10px; font-size:1.3rem; font-weight:800; color:#fff; text-decoration:none; }
-    .brand img { width:40px; height:40px; border-radius:24%; }
-    .hero { text-align:center; padding:24px 12px 28px; }
-    .hero h1 { font-size:clamp(2rem,5vw,3.1rem); line-height:1.15; margin:0 0 14px; }
-    .hero p { font-size:1.15rem; color:var(--muted); max-width:680px; margin:0 auto 24px; }
-    .cta-row { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; }
-    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:50px; padding:12px 24px; border-radius:999px; font-weight:800; font-size:1.02rem; text-decoration:none; border:1.5px solid transparent; }
-    .btn-primary { background:linear-gradient(135deg,#6d28d9,#0e7490); color:#fff; }
-    .btn-wa { background:var(--green); color:#fff; border-color:rgba(134,239,172,.5); }
-    .btn-soft { background:rgba(255,255,255,.08); color:#fff; border-color:var(--border); }
-    .grid-2 { display:grid; grid-template-columns:1fr; gap:16px; margin:28px 0; }
-    @media (min-width:720px) { .grid-2 { grid-template-columns:1fr 1fr; } }
-    .card { background:var(--card); border:1.5px solid var(--border); border-radius:22px; padding:22px; }
-    .card h2 { margin:0 0 10px; font-size:1.35rem; }
-    .card ul { margin:0; padding-left:20px; color:var(--muted); }
-    .card li { margin-bottom:8px; font-size:1.02rem; }
-    .badge-free { display:inline-block; background:#065f46; color:#a7f3d0; padding:3px 10px; border-radius:999px; font-size:.82rem; font-weight:800; margin-left:6px; }
-    .qr-box { background:linear-gradient(145deg,rgba(6,78,59,.55),rgba(18,21,48,.92)); border:1.5px solid rgba(110,231,183,.45); border-radius:22px; padding:22px; margin:24px 0; }
-    .legal-box { background:rgba(15,23,42,.8); border:1.5px solid rgba(251,191,36,.35); border-radius:18px; padding:18px; margin:24px 0; font-size:.95rem; color:#e2e8f0; }
-    .legal-box strong { color:var(--warn); }
-    footer { border-top:1px solid var(--border); margin-top:36px; padding-top:20px; font-size:.9rem; color:#94a3b8; display:flex; flex-direction:column; gap:10px; }
+    body { margin:0; font-family:"Segoe UI",system-ui,-apple-system,sans-serif; background:radial-gradient(900px 500px at 50% -10%, rgba(109,40,217,.35), transparent 70%), var(--bg); color:var(--ink); line-height:1.55; }
+    .wrap { max-width:960px; margin:0 auto; padding:24px 18px 60px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:18px; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+    .brand { display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--ink); }
+    .brand img { width:48px; height:48px; border-radius:12px; background:#fff; }
+    .brand strong { font-size:1.25rem; display:block; line-height:1.1; }
+    .brand small { color:#c4b5fd; font-size:.85rem; }
+    .hero { text-align:center; padding:42px 0 30px; }
+    .pill { display:inline-block; background:rgba(124,58,237,.22); border:1px solid rgba(196,181,253,.4); color:#e9d5ff; padding:6px 14px; border-radius:999px; font-size:.9rem; font-weight:600; margin-bottom:14px; }
+    h1 { margin:0 0 14px; font-size:clamp(2rem, 6vw, 3.1rem); line-height:1.12; background:linear-gradient(90deg,#fff,#c4b5fd,#7dd3fc); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .sub { max-width:680px; margin:0 auto 26px; font-size:1.15rem; color:var(--muted); }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:50px; padding:0 24px; border-radius:999px; font-weight:700; text-decoration:none; font-size:1rem; }
+    .btn-primary { background:linear-gradient(135deg,#7c3aed,#4f46e5); color:#fff; box-shadow:0 10px 28px rgba(124,58,237,.35); }
+    .btn-wa { background:var(--green); color:#062016; box-shadow:0 10px 24px rgba(37,211,102,.25); }
+    .wow-box { background:linear-gradient(145deg, rgba(46,24,96,.85), rgba(14,22,48,.9)); border:2px solid #a78bfa; border-radius:24px; padding:26px 22px; margin:26px 0 36px; }
+    .wow-box h2 { margin:0 0 8px; font-size:1.65rem; color:#fff; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:16px; margin:26px 0 36px; }
+    .card { background:var(--card); border:1.5px solid var(--border); border-radius:20px; padding:20px; }
+    .card h3 { margin:0 0 8px; font-size:1.18rem; color:#e9d5ff; }
+    .card p { margin:0; color:var(--muted); font-size:.98rem; }
+    .plans { margin:40px 0; }
+    .plans h2 { text-align:center; font-size:2rem; margin:0 0 8px; }
+    .plans-sub { text-align:center; color:var(--muted); margin:0 0 24px; }
+    .plans-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:18px; }
+    .plan { background:var(--card); border:1.5px solid var(--border); border-radius:22px; padding:22px; display:flex; flex-direction:column; }
+    .plan.rec { border:2px solid #a78bfa; background:linear-gradient(155deg,#24194d,#10142c); }
+    .badge { align-self:flex-start; background:#6d28d9; color:#fff; padding:4px 12px; border-radius:999px; font-size:.82rem; font-weight:700; margin-bottom:10px; }
+    .price { font-size:2rem; font-weight:800; margin:6px 0 2px; }
+    .year { color:var(--muted); font-size:.95rem; margin-bottom:14px; }
+    .plan ul { padding-left:20px; margin:0 0 18px; color:var(--muted); flex:1; }
+    .plan li { margin-bottom:8px; }
+    .qr-free { margin-top:18px; text-align:center; background:rgba(16,185,129,.12); border:1.5px solid rgba(52,211,153,.4); border-radius:18px; padding:18px; }
+    .trust { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin:30px 0; }
+    .trust div { background:rgba(255,255,255,.04); border:1px solid var(--border); border-radius:14px; padding:14px; font-size:.94rem; color:var(--muted); }
+    .trust strong { color:#fff; display:block; margin-bottom:4px; }
+    .faq { margin:36px 0; }
+    .faq h2 { font-size:1.75rem; margin:0 0 16px; }
+    details { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px 18px; margin-bottom:10px; }
+    summary { font-weight:700; cursor:pointer; color:#f8fafc; }
+    details p { margin:10px 0 0; color:var(--muted); }
+    .legal-112 { background:rgba(251,191,36,.1); border:1.5px solid rgba(251,191,36,.45); border-radius:16px; padding:16px 18px; margin:28px 0; color:#fef3c7; font-size:.96rem; }
+    footer { border-top:1px solid var(--border); padding-top:20px; margin-top:30px; color:#94a3b8; font-size:.9rem; display:flex; flex-direction:column; gap:8px; }
     footer a { color:#c4b5fd; }
-
-    .plans-section { max-width:640px; margin:36px auto; scroll-margin-top:20px; }
-    .plans-section > h2 { text-align:center; font-size:2rem; margin:0 0 8px; }
-    .plans-intro { text-align:center; color:var(--muted); margin:0 0 20px; font-size:1.05rem; }
-    .plans-intro a { color:#c4b5fd; }
-    .plans-list { display:grid; gap:16px; }
-    .plans-list + .plans-intro { margin-top:20px; }
-    .land-plan { background:var(--card); border:1.5px solid var(--border); border-radius:22px; padding:22px; }
-    .land-plan h3 { margin:0 0 5px; font-size:1.5rem; }
-    .land-desc { margin:0 0 14px; color:var(--muted); }
-    .land-recommended { border:2px solid #a78bfa; background:linear-gradient(145deg,#24194d,#121530); }
-    .land-badge { display:inline-block; background:#6d28d9; color:#fff; padding:3px 11px; border-radius:999px; font-size:.85rem; font-weight:800; margin-bottom:10px; }
-    .land-prices { display:flex; flex-wrap:wrap; gap:8px 24px; align-items:baseline; padding-bottom:14px; margin-bottom:14px; border-bottom:1px solid var(--border); }
-    .land-prices strong { font-size:1.8rem; }
-    .land-prices .land-year { color:var(--muted); }
-    .land-prices .land-year strong { font-size:1.25rem; color:var(--ink); }
-    .land-plan ul { margin:0 0 18px; padding-left:22px; color:var(--muted); }
-    .land-plan li { margin-bottom:7px; font-size:1.03rem; }
-    .land-actions { display:flex; flex-wrap:wrap; gap:10px; }
-    .land-actions .btn { flex:1 1 180px; padding:10px 14px; font-size:.98rem; text-align:center; }
-    .land-qr { border-color:rgba(110,231,183,.45); background:linear-gradient(145deg,rgba(6,78,59,.55),rgba(18,21,48,.92)); }
   </style>
-  <link rel="icon" href="/favicon.ico?v=0.1.95" sizes="any" />
-<link rel="icon" href="/app/icons/altravi-a-32.png?v=0.1.95" type="image/png" sizes="32x32" />
-<link rel="icon" href="/app/icons/altravi-a-16.png?v=0.1.95" type="image/png" sizes="16x16" />
-<link rel="apple-touch-icon" href="/app/icons/altravi-a-180.png?v=0.1.95" sizes="180x180" />
 </head>
 <body>
-  <div class="wrap">
-    <div class="draft-bar">Anteprima riservata</div>
-    <header>
-      <a class="brand" href="/"><img src="/app/icons/altravi-a-192.png?v=0.1.95" alt="" />Altravì – Mai più soli</a>
-      <a class="btn btn-wa" href="https://wa.me/393520966114?text=Ciao!%20Vorrei%20informazioni%20su%20Altrav%C3%AC%20%E2%80%93%20Mai%20pi%C3%B9%20soli." target="_blank" rel="noopener">💬 Chatta con noi!</a>
-    </header>
+<div class="wrap">
+  <header>
+    <a class="brand" href="#top">
+      <img src="/app/icons/altravi-a-192.png?v=0.1.96" alt="Altravì" />
+      <div><strong>Altravì – Mai più soli</strong><small>Compagnia, sicurezza e serenità per tutta la famiglia</small></div>
+    </a>
+    <a class="btn btn-wa" href="https://wa.me/393520966114?text=Ciao%2C%20vorrei%20informazioni%20su%20Altrav%C3%AC%20%E2%80%93%20Mai%20pi%C3%B9%20soli" target="_blank" rel="noopener">Chatta con noi!</a>
+  </header>
 
-    <section class="hero">
-      <h1>Una voce amica ogni giorno.<br/>Tranquillità vera per chi ti vuole bene.</h1>
-      <p>Altravì – Mai più soli è pensata per chi vive da solo e per i suoi figli: due aree semplici e separate, una con testi grandi e voce chiara per la persona anziana, l’altra per i familiari con avvisi automatici e pratiche di ogni giorno.</p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="/">Apri Altravì</a>
-        <a class="btn btn-soft" href="#piani">Vedi i piani</a>
-        <a class="btn btn-wa" href="https://wa.me/393520966114?text=Ciao!%20Vorrei%20informazioni%20su%20Altrav%C3%AC%20%E2%80%93%20Mai%20pi%C3%B9%20soli." target="_blank" rel="noopener">💬 Chatta con noi! (WhatsApp)</a>
-      </div>
-    </section>
+  <section class="hero" id="top">
+    <span class="pill">Pensata per chi vive solo e per i figli che vogliono stare tranquilli</span>
+    <h1>Mamma e papà non sono mai soli. E tu sei sereno ogni giorno.</h1>
+    <p class="sub">Un’app semplicissima con tasti grandi: compagnia a voce, conferma «Sto bene», promemoria medicine, avvisi automatici SOS, protezione dalle truffe e <strong>la tua vera voce</strong> per parlare con loro.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="#piani">Scopri i piani</a>
+      <a class="btn btn-wa" href="https://wa.me/393520966114?text=Ciao%2C%20ti%20scrivo%20da%20Altrav%C3%AC" target="_blank" rel="noopener">Chatta con noi! (Solo WhatsApp)</a>
+    </div>
+  </section>
 
-    <section class="grid-2">
-      <div class="card">
-        <h2>👴👵 Per la persona anziana</h2>
+  <section class="wow-box">
+    <h2>🎙️ Esclusiva: «La voce di casa»</h2>
+    <p style="margin:0;font-size:1.06rem;color:#e2e8f0">Registra 1 minuto della tua voce con il tuo consenso: mamma o papà sentiranno <em>«Mamma, hai preso la pastiglia delle 9?»</em>, il buongiorno, le notizie e i tuoi messaggi personali <strong>con la tua vera voce</strong>. Riservata solo alla tua famiglia, mai usabile verso terzi, disattivabile o eliminabile in un clic.</p>
+  </section>
+
+  <section class="grid" aria-label="Funzioni principali">
+    <div class="card"><h3>💚 «Sto bene oggi» e avvisi ai figli</h3><p>Un solo tocco al mattino. Se l’orario passa senza conferma, i figli collegati ricevono subito un avviso automatico via email.</p></div>
+    <div class="card"><h3>🆘 SOS Aiuto in un tocco</h3><p>Un pulsante grande per avvisare subito i familiari via email e WhatsApp, con accesso rapido al 112 e al QR di emergenza.</p></div>
+    <div class="card"><h3>💊 Medicine senza dimenticanze</h3><p>Orari chiari, spunta giornaliera, scorte rimaste e promemoria vocali anche con «La voce di casa».</p></div>
+    <div class="card"><h3>🗣️ Compagnia a voce (Livia e Andrea)</h3><p>Parla e risponde con voce calda e naturale, senza dover scrivere: compagnia, ricordi, notizie del giorno e domande quotidiane.</p></div>
+    <div class="card"><h3>🛡️ È una truffa? + Lettere spiegate</h3><p>Basta una foto a una bolletta, una lettera INPS o un SMS sospetto per sapere subito in parole semplici cosa fare e se è una truffa.</p></div>
+    <div class="card"><h3>👨‍👩‍👧 Area «Per i figli» completa</h3><p>Bacheca famiglia, codice invito, gestione piano per il genitore, guide SPID/CIE, deleghe in PDF pronte da stampare, pratiche e Legge 104.</p></div>
+  </section>
+
+  <section class="plans" id="piani">
+    <h2>Tre piani chiari, senza vincoli</h2>
+    <p class="plans-sub">Scegli mensile o annuale (2 mesi risparmiati). Disdici quando vuoi in 1 clic.</p>
+    <div class="plans-grid">
+      <article class="plan">
+        <h3>Essenziale</h3>
+        <div class="price">9,90 € <small style="font-size:.95rem;font-weight:500">/mese</small></div>
+        <div class="year">oppure <strong>99 €/anno</strong></div>
         <ul>
-          <li><strong>Parla e ascolta a voce:</strong> compagnia calda con Livia o Andrea, notizie del giorno spiegate facile e memoria solo di quello che racconti tu.</li>
-          <li><strong>«Sto bene oggi»:</strong> un solo tocco al giorno per rassicurare i figli.</li>
-          <li><strong>Le mie medicine:</strong> orari, promemoria, scorte rimaste e foglietti spiegati in parole semplici.</li>
-          <li><strong>«È una truffa?» e «Lettere spiegate»:</strong> controlli subito SMS sospetti, bollette e avvisi del Comune o dell’INPS.</li>
-          <li><strong>SOS Aiuto:</strong> tasto rapido per il 112 e avviso automatico ai familiari collegati.</li>
+          <li>«Sto bene oggi» e SOS con avvisi automatici email</li>
+          <li>Promemoria medicine e scorte</li>
+          <li>Controllo «È una truffa?» e «Lettere spiegate»</li>
+          <li>1 familiare collegato</li>
         </ul>
-      </div>
-      <div class="card">
-        <h2>👨‍👩‍👧‍👦 Per i figli e i familiari</h2>
+        <a class="btn btn-primary" href="https://altravi.com/">Scegli Essenziale</a>
+      </article>
+
+      <article class="plan rec">
+        <span class="badge">Consigliato</span>
+        <h3>Anziano</h3>
+        <div class="price">19,90 € <small style="font-size:.95rem;font-weight:500">/mese</small></div>
+        <div class="year">oppure <strong>199 €/anno</strong></div>
         <ul>
-          <li><strong>Collegamento con codice invito:</strong> ti colleghi in un minuto all’account di mamma o papà (revocabile in ogni momento).</li>
-          <li><strong>Avvisi automatici via email:</strong> ricevi un avviso se «Sto bene» non arriva entro l’orario, se viene premuto SOS o se manca una medicina.</li>
-          <li><strong>Paghi tu il piano per mamma o papà:</strong> gestione semplice dal tuo telefono, senza complicazioni per loro.</li>
-          <li><strong>Pratiche e burocrazia in un solo posto:</strong> guida SPID/CIE, autocertificazioni e deleghe in PDF, scadenze casa e tasse, bonus invalidità e Legge 104, confronto bollette luce/gas/internet.</li>
+          <li>Tutto ciò che è in Essenziale</li>
+          <li>Compagnia a voce ogni giorno con Livia e Andrea</li>
+          <li>«La voce di casa» con la voce del figlio</li>
+          <li>Notizie, ricordi e foto spiegate</li>
+          <li>1 familiare collegato</li>
         </ul>
-      </div>
-    </section>
+        <a class="btn btn-primary" href="https://altravi.com/">Scegli Anziano</a>
+      </article>
 
-<section class="plans-section" id="piani" aria-labelledby="piani-title">
-<h2 id="piani-title">Scegli il tuo piano</h2>
-<p class="plans-intro">Puoi pagare ogni mese oppure una volta all’anno. Anche un figlio può pagare per mamma o papà.</p>
-<div class="plans-list">
-<article class="land-plan">
-<h3>1. Essenziale</h3><p class="land-desc">Per le necessità di ogni giorno.</p>
-<div class="land-prices"><div><strong>9,90 €</strong> al mese</div><div class="land-year"><strong>99 €</strong> all’anno</div></div>
-<ul><li>«Sto bene» ogni giorno</li><li>SOS con avvisi automatici ai familiari</li><li>Promemoria per le medicine</li><li>«È una truffa?» e «Lettere spiegate»</li><li>Un po’ di conversazione a voce</li></ul>
-<div class="land-actions"><a class="btn btn-soft" href="/?piano=essenziale&amp;periodo=month">Scegli Essenziale · mese</a><a class="btn btn-soft" href="/?piano=essenziale&amp;periodo=year">Scegli l’anno</a></div>
-</article>
-<article class="land-plan land-recommended">
-<span class="land-badge">Consigliato</span>
-<h3>2. Anziano</h3><p class="land-desc">Tutto per la persona anziana.</p>
-<div class="land-prices"><div><strong>19,90 €</strong> al mese</div><div class="land-year"><strong>199 €</strong> all’anno</div></div>
-<ul><li>Tutto quello che c’è in Essenziale</li><li>Compagnia a voce ogni giorno con Livia o Andrea</li><li>Notizie, musica, foto e tutte le altre funzioni per te</li><li>I figli si collegano per ricevere gli avvisi</li></ul>
-<div class="land-actions"><a class="btn btn-primary" href="/?piano=base&amp;periodo=month">Scegli Anziano · mese</a><a class="btn btn-soft" href="/?piano=base&amp;periodo=year">Scegli l’anno</a></div>
-</article>
-<article class="land-plan">
-<h3>3. Famiglia</h3><p class="land-desc">Per la persona anziana e fino a due figli.</p>
-<div class="land-prices"><div><strong>24,90 €</strong> al mese</div><div class="land-year"><strong>249 €</strong> all’anno</div></div>
-<ul><li>Tutto quello che c’è in Anziano</li><li>Fino a due figli collegati</li><li>Per i figli: aiuto con documenti, pratiche e salute</li><li>Bacheca famiglia per vedere come sta il tuo caro</li><li>Lo stesso utilizzo settimanale condiviso in famiglia</li></ul>
-<div class="land-actions"><a class="btn btn-soft" href="/?piano=famiglia&amp;periodo=month">Scegli Famiglia · mese</a><a class="btn btn-soft" href="/?piano=famiglia&amp;periodo=year">Scegli l’anno</a></div>
-</article>
-<article class="land-plan land-qr">
-<h3>4. QR di emergenza <span class="badge-free">Gratis</span></h3>
-<p class="land-desc">Crea e stampa il tuo biglietto con QR di emergenza (nome, contatti familiari, allergie, medicine). Funziona anche senza internet e senza abbonamento.</p>
-<a class="btn btn-soft" href="/?qr=1">Crea il QR di emergenza</a>
-</article>
-</div>
-<p class="plans-intro">Sei un figlio? <a href="/?piani=1&amp;area=figli">Paga tu il piano per il tuo familiare</a>, dopo aver collegato i vostri account.</p>
-</section>
+      <article class="plan">
+        <h3>Famiglia</h3>
+        <div class="price">24,90 € <small style="font-size:.95rem;font-weight:500">/mese</small></div>
+        <div class="year">oppure <strong>249 €/anno</strong></div>
+        <ul>
+          <li>Tutto ciò che è in Anziano</li>
+          <li>Fino a 4 familiari collegati con avvisi automatici</li>
+          <li>Area completa «Per i figli»: bacheca, SPID/CIE, deleghe PDF e pratiche 104</li>
+          <li>Un figlio può attivare e pagare il piano per mamma o papà</li>
+        </ul>
+        <a class="btn btn-primary" href="https://altravi.com/">Scegli Famiglia</a>
+      </article>
+    </div>
 
-    <section class="legal-box">
-      <p style="margin:0 0 10px"><strong>Avviso importante di sicurezza:</strong> Altravì – Mai più soli <strong>non sostituisce il 112</strong>, il medico di famiglia, il farmacista o i servizi di soccorso. In caso di malore, pericolo o emergenza chiama sempre subito il <strong>112</strong>.</p>
-      <p style="margin:0"><strong>Trasparenza sull’intelligenza artificiale:</strong> Altravì è un’intelligenza artificiale e può commettere errori. Non fa diagnosi, non cambia terapie e non sostituisce un parere medico o legale: per decisioni importanti verifica sempre con un familiare, un professionista o l’ente ufficiale.</p>
-    </section>
+    <div class="qr-free">
+      <strong>🆓 QR di emergenza gratis per tutti</strong>
+      <p style="margin:6px 0 0;color:#d1fae5">Crea e stampa gratuitamente la tessera QR con i contatti del familiare, allergie e farmaci importanti. Funziona anche senza abbonamento.</p>
+    </div>
+  </section>
 
-    <footer>
-      <div>Pi.Gi Service di Gheoca Paula · Padova · Regime forfettario · Supporto solo via WhatsApp: <a href="https://wa.me/393520966114" target="_blank" rel="noopener">Chatta con noi!</a></div>
-      <div><a href="/riservato/anteprima/privacy.html">Informativa Privacy (bozza con consenso separato dati salute)</a> · <a href="/termini">Termini di servizio</a></div>
-    </footer>
+  <section class="trust" aria-label="Garanzie">
+    <div><strong>Disdici quando vuoi</strong>Nessun vincolo né penali: disdici in 1 clic dal portale Stripe.</div>
+    <div><strong>Ricevuta automatica</strong>Conferma di attivazione e ricevuta fiscale inviate subito via email.</div>
+    <div><strong>Privacy e consenso</strong>I dati restano privati; «La voce di casa» è solo per la tua famiglia ed eliminabile subito.</div>
+    <div><strong>Assistenza umana</strong>Scrivici su WhatsApp quando hai bisogno: rispondiamo noi, non un call center.</div>
+  </section>
+
+  <section class="faq" id="faq">
+    <h2>Domande frequenti</h2>
+    <details><summary>Serve installare qualcosa dallo store?</summary><p>No: si apre da altravi.com su iPhone e Android e si aggiunge alla schermata Home con un tocco, come una normale app.</p></details>
+    <details><summary>Come funziona «La voce di casa» e che garanzie ha sulla privacy?</summary><p>Il figlio registra circa 1 minuto di voce leggendo un breve testo e dà consenso esplicito. La voce viene usata esclusivamente per i promemoria e i messaggi al proprio familiare, mai verso terzi, e può essere spenta o eliminata definitivamente (anche da ElevenLabs) in qualsiasi momento.</p></details>
+    <details><summary>Posso pagare l’abbonamento per mamma o papà dal mio telefono?</summary><p>Sì: dopo aver collegato il familiare con il codice invito, puoi attivare e gestire il piano direttamente dalla tua area.</p></details>
+    <details><summary>Posso disdire quando voglio?</summary><p>Sì, in qualsiasi momento e senza penali, direttamente dalla sezione «Il tuo piano» dentro l’app.</p></details>
+    <details><summary>Se mio padre preme SOS, parte la chiamata al 112?</summary><p>Altravì mostra subito il pulsante per chiamare il 112 dal telefono e manda un avviso automatico ai familiari, ma non sostituisce il 112 né il medico.</p></details>
+  </section>
+
+  <div class="legal-112">
+    <strong>Avviso importante:</strong> Altravì – Mai più soli è uno strumento di compagnia e supporto quotidiano. <strong>Non sostituisce il 112, il pronto soccorso né il medico.</strong> In caso di emergenza sanitaria o pericolo immediato chiama sempre subito il 112.
   </div>
+
+  <footer>
+    <div><strong>Pi.Gi Service di Gheoca Paula</strong> · Via Guido Reni 8, 35133 Padova (PD) · P.IVA 05770260288 · info@pigiservice.com</div>
+    <div>Assistenza: <a href="https://wa.me/393520966114?text=Ciao%2C%20ti%20scrivo%20da%20Altrav%C3%AC" target="_blank" rel="noopener">Chatta con noi!</a> (Solo WhatsApp)</div>
+    <div><a href="/riservato/anteprima/privacy.html">Privacy</a> · <a href="/termini/">Termini</a> · <a href="/cookie/">Cookie</a> · <a href="/contatti/">Contatti</a></div>
+  </footer>
+</div>
 </body>
 </html>

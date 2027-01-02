@@ -58,7 +58,7 @@
 
   var logoPromise = null;
   function logo() {
-    if (!logoPromise) logoPromise = caricaImmagine('/app/icons/altravi-a-192.png?v=0.1.95').catch(function () { return null; });
+    if (!logoPromise) logoPromise = caricaImmagine('/app/icons/altravi-a-192.png?v=0.1.96').catch(function () { return null; });
     return logoPromise;
   }
 

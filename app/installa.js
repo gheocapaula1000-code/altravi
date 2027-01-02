@@ -71,7 +71,7 @@
     var ios = isIOS();
     card.hidden = false;
     card.innerHTML =
-      '<div class="mps-install-head"><img class="mps-install-logo" src="/app/icons/altravi-a-192.png?v=0.1.95" width="64" height="64" alt="" /><h2 class="mps-install-title">Installa Altravì</h2></div>' +
+      '<div class="mps-install-head"><img class="mps-install-logo" src="/app/icons/altravi-a-192.png?v=0.1.96" width="64" height="64" alt="" /><h2 class="mps-install-title">Installa Altravì</h2></div>' +
       '<p class="mps-install-text">Mettila sulla schermata del telefono: la apri con un tocco, come le altre app.</p>' +
       (ios ? stepsIOS() : androidBody()) +
       '<button type="button" class="mps-install-later" id="mps-install-later">Non ora</button>';

@@ -7,8 +7,8 @@
 <title>Altravì – Mai più soli · In arrivo</title>
 <meta name="description" content="Stiamo preparando qualcosa di nuovo. Torniamo presto." />
 <link rel="canonical" href="https://altravi.com/" />
-<link rel="manifest" href="/manifest.webmanifest?v=0.1.95" />
-<link rel="apple-touch-icon" href="/app/icons/altravi-a-180.png?v=0.1.95" sizes="180x180" />
+<link rel="manifest" href="/manifest.webmanifest?v=0.1.96" />
+<link rel="apple-touch-icon" href="/app/icons/altravi-a-180.png?v=0.1.96" sizes="180x180" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Altravì" />
@@ -20,7 +20,7 @@
   });
 </script>
 <meta name="googlebot" content="noindex, nofollow, noimageindex" />
-<link rel="icon" href="/favicon.ico?v=0.1.95" />
+<link rel="icon" href="/favicon.ico?v=0.1.96" />
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -131,15 +131,15 @@
 </style>
 
 <style>.soon{display:block;font-size:.55em;margin-top:14px;letter-spacing:.08em;color:#c4b5fd;-webkit-text-fill-color:#c4b5fd}</style>
-<link rel="icon" href="/app/icons/altravi-a-32.png?v=0.1.95" type="image/png" sizes="32x32" />
-<link rel="icon" href="/app/icons/altravi-a-16.png?v=0.1.95" type="image/png" sizes="16x16" />
-<meta property="og:image" content="https://altravi.com/home/og-altravi-ai.png?v=0.1.95" />
-<meta name="twitter:image" content="https://altravi.com/home/og-altravi-ai.png?v=0.1.95" />
+<link rel="icon" href="/app/icons/altravi-a-32.png?v=0.1.96" type="image/png" sizes="32x32" />
+<link rel="icon" href="/app/icons/altravi-a-16.png?v=0.1.96" type="image/png" sizes="16x16" />
+<meta property="og:image" content="https://altravi.com/home/og-altravi-ai.png?v=0.1.96" />
+<meta name="twitter:image" content="https://altravi.com/home/og-altravi-ai.png?v=0.1.96" />
 <style>.coming-brand{display:block;width:88px;height:88px;margin:0 auto 22px;border-radius:21px;box-shadow:0 8px 28px rgba(0,0,0,.25)}</style>
 </head>
 <body>
   <main>
-    <img class="coming-brand" src="/app/icons/altravi-a-192.png?v=0.1.95" width="88" height="88" alt="" />
+    <img class="coming-brand" src="/app/icons/altravi-a-192.png?v=0.1.96" width="88" height="88" alt="" />
     <h1>Altravì – Mai più soli<span class="soon">In arrivo</span></h1>
     <p class="line">Stiamo preparando qualcosa di nuovo.<br />Torniamo presto.</p>
     <a class="wa" href="https://wa.me/393520966114?text=Ciao%2C%20ti%20scrivo%20da%20Altrav%C3%AC" target="_blank" rel="noopener">Chatta con noi!</a>
@@ -255,7 +255,7 @@
   async function openApp() {
     if (opening) return;
     opening = true;
-    var r = await fetch('/app/mai-piu-soli.html?v=0.1.95', { cache: 'no-store' });
+    var r = await fetch('/app/mai-piu-soli.html?v=0.1.96', { cache: 'no-store' });
     if (!r.ok) { opening = false; throw new Error('app'); }
     var html = await r.text();
     await renderApp(html);
