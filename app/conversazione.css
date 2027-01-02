@@ -187,3 +187,11 @@ html.talk-open .voice-blocked{z-index:95}
 .talk-avatar[data-phase="speaking"] .talk-interrupt-stop{display:flex;position:absolute;left:50%;bottom:0;transform:translateX(-50%);align-items:center;justify-content:center;gap:6px;min-width:32px;padding:6px 12px;border-radius:999px;background:rgba(20,12,40,.78);color:#fff;border:1px solid rgba(255,255,255,.65);font:600 14px/1.2 inherit;font-family:inherit;white-space:nowrap;z-index:6;pointer-events:none}
 .talk-view.talk-cam-on .talk-avatar[data-phase="speaking"] .talk-interrupt-stop{bottom:-8px;padding:3px 7px}
 .talk-view.talk-cam-on .talk-interrupt-text{display:none}
+
+/* 0.1.84: «Chiudi» sempre visibile e tasto «Ferma la voce» mentre Altravì parla o pensa. */
+.talk-exit-top{width:auto;min-width:46px;height:46px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;font-size:16px;font-weight:700;position:relative;z-index:6}
+.talk-head{z-index:6}
+.talk-actions{z-index:6}
+.talk-stop{margin-top:10px;padding:12px 22px;border-radius:999px;border:1px solid rgba(255,176,189,.6);background:rgba(180,60,90,.55);color:#fff;font:700 17px/1.2 inherit;cursor:pointer;min-height:48px;position:relative;z-index:6;pointer-events:auto;touch-action:manipulation}
+.talk-stop[hidden]{display:none!important}
+.talk-view.talk-cam-on .talk-stop{pointer-events:auto}

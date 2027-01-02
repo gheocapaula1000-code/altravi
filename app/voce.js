@@ -210,7 +210,8 @@
     s.queue = [];
     s.ctrl.abort();
     if (s.source) { try { s.source.onended = null; s.source.stop(); } catch (_) {} s.source = null; }
-    if (s.url) { try { if (htmlAudio) htmlAudio.pause(); } catch (_) {} URL.revokeObjectURL(s.url); s.url = null; }
+    if (htmlAudio) { try { htmlAudio.pause(); } catch (_) {} try { htmlAudio.removeAttribute('src'); htmlAudio.load(); } catch (_) {} }
+    if (s.url) { try { URL.revokeObjectURL(s.url); } catch (_) {} s.url = null; }
     if (s.finishPlay) { var f = s.finishPlay; s.finishPlay = null; f(); }
   }
   function stop() {
