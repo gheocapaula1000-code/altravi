@@ -1,9 +1,9 @@
-/* Altravì — Service Worker principale (root /), v0.1.94 */
-var VERSION = '0.1.94';
+/* Altravì — Service Worker principale (root /), v0.1.95 */
+var VERSION = '0.1.95';
 var CACHE = 'altravi-root-v' + VERSION;
 var SHELL = [
   "/",
-  "/manifest.webmanifest?v=0.1.94",
+  "/manifest.webmanifest?v=0.1.95",
   "/app/apertura-vocale.js?v=0.1.66",
   "/app/apertura-vocale.css?v=0.1.66",
   "/app/icons/parla-96.png",
@@ -37,10 +37,10 @@ var SHELL = [
   "/app/fotocamera-voce.js?v=0.1.66",
   "/app/fotocamera-voce.css?v=0.1.66",
   "/app/storico.js?v=0.1.66",
-  "/app/icons/altravi-a-180.png?v=0.1.94",
-  "/app/icons/altravi-a-192.png?v=0.1.94",
-  "/app/icons/altravi-a-512.png?v=0.1.94",
-  "/app/icons/altravi-a-maskable-512.png?v=0.1.94",
+  "/app/icons/altravi-a-180.png?v=0.1.95",
+  "/app/icons/altravi-a-192.png?v=0.1.95",
+  "/app/icons/altravi-a-512.png?v=0.1.95",
+  "/app/icons/altravi-a-maskable-512.png?v=0.1.95",
   "/app/icons/avatar-sfera-96.webp?v=0.1.66",
   "/app/icons/avatar-sfera-192.webp?v=0.1.66",
   "/app/icons/avatar-sfera-320.webp?v=0.1.66"
@@ -120,8 +120,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title, {
       body: data.body,
-      icon: '/app/icons/altravi-a-192.png?v=0.1.94',
-      badge: '/app/icons/altravi-a-192.png?v=0.1.94',
+      icon: '/app/icons/altravi-a-192.png?v=0.1.95',
+      badge: '/app/icons/altravi-a-192.png?v=0.1.95',
       tag: 'altravi-rem-' + (data.id || Date.now()),
       renotify: true,
       requireInteraction: !!data.isAlarm,

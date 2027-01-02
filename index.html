@@ -7,8 +7,8 @@
 <title>Altravì – Mai più soli · In arrivo</title>
 <meta name="description" content="Stiamo preparando qualcosa di nuovo. Torniamo presto." />
 <link rel="canonical" href="https://altravi.com/" />
-<link rel="manifest" href="/manifest.webmanifest?v=0.1.94" />
-<link rel="apple-touch-icon" href="/app/icons/altravi-a-180.png?v=0.1.94" sizes="180x180" />
+<link rel="manifest" href="/manifest.webmanifest?v=0.1.95" />
+<link rel="apple-touch-icon" href="/app/icons/altravi-a-180.png?v=0.1.95" sizes="180x180" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Altravì" />
@@ -20,7 +20,7 @@
   });
 </script>
 <meta name="googlebot" content="noindex, nofollow, noimageindex" />
-<link rel="icon" href="/favicon.ico?v=0.1.94" />
+<link rel="icon" href="/favicon.ico?v=0.1.95" />
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -29,9 +29,11 @@
     min-height: 100vh;
     min-height: 100dvh;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     padding: 32px 20px 40px;
+    padding-top: max(32px, calc(env(safe-area-inset-top) + 20px));
     font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
     color: #f4f1ff;
     background-color: #070814;
@@ -52,6 +54,8 @@
     background-attachment: fixed;
   }
   main {
+    margin-top: auto;
+    margin-bottom: auto;
     width: min(560px, 100%);
     text-align: center;
     padding: 42px 28px 34px;
@@ -122,19 +126,20 @@
   .login input { width:100%; min-height:48px; border-radius:12px; border:1px solid rgba(196,181,253,.35); background:#11132c; color:#fff; padding:10px 12px; font:inherit; font-size:16px; }
   .login button { width:100%; min-height:48px; margin-top:12px; border:0; border-radius:999px; background:#6d28d9; color:#fff; font:inherit; font-weight:700; cursor:pointer; }
   .login button:disabled { opacity:.6; }
+  #login-again { background:none !important; color:#c4b5fd !important; }
   .message { min-height:22px; margin:12px 0 0; color:#fde68a; font-size:15px; }
 </style>
 
 <style>.soon{display:block;font-size:.55em;margin-top:14px;letter-spacing:.08em;color:#c4b5fd;-webkit-text-fill-color:#c4b5fd}</style>
-<link rel="icon" href="/app/icons/altravi-a-32.png?v=0.1.94" type="image/png" sizes="32x32" />
-<link rel="icon" href="/app/icons/altravi-a-16.png?v=0.1.94" type="image/png" sizes="16x16" />
-<meta property="og:image" content="https://altravi.com/home/og-altravi-ai.png?v=0.1.94" />
-<meta name="twitter:image" content="https://altravi.com/home/og-altravi-ai.png?v=0.1.94" />
+<link rel="icon" href="/app/icons/altravi-a-32.png?v=0.1.95" type="image/png" sizes="32x32" />
+<link rel="icon" href="/app/icons/altravi-a-16.png?v=0.1.95" type="image/png" sizes="16x16" />
+<meta property="og:image" content="https://altravi.com/home/og-altravi-ai.png?v=0.1.95" />
+<meta name="twitter:image" content="https://altravi.com/home/og-altravi-ai.png?v=0.1.95" />
 <style>.coming-brand{display:block;width:88px;height:88px;margin:0 auto 22px;border-radius:21px;box-shadow:0 8px 28px rgba(0,0,0,.25)}</style>
 </head>
 <body>
   <main>
-    <img class="coming-brand" src="/app/icons/altravi-a-192.png?v=0.1.94" width="88" height="88" alt="" />
+    <img class="coming-brand" src="/app/icons/altravi-a-192.png?v=0.1.95" width="88" height="88" alt="" />
     <h1>Altravì – Mai più soli<span class="soon">In arrivo</span></h1>
     <p class="line">Stiamo preparando qualcosa di nuovo.<br />Torniamo presto.</p>
     <a class="wa" href="https://wa.me/393520966114?text=Ciao%2C%20ti%20scrivo%20da%20Altrav%C3%AC" target="_blank" rel="noopener">Chatta con noi!</a>
@@ -142,8 +147,9 @@
     <button type="button" class="login-toggle" id="login-toggle" aria-expanded="false" aria-controls="login">Accedi</button>
     <form class="login" id="login" hidden>
       <div id="email-step"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required /></div>
-      <div id="code-step" hidden><label for="code">Codice ricevuto via email</label><input id="code" inputmode="numeric" autocomplete="one-time-code" /></div>
+      <div id="code-step" hidden><label for="code">Codice ricevuto via email</label><input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="24" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" /></div>
       <button type="submit" id="login-go">Continua</button>
+      <button type="button" id="login-again" hidden style="background:none;border:0;color:#c4b5fd;text-decoration:underline;font-weight:400;min-height:40px;margin-top:6px">Mandami un nuovo codice</button>
     </form>
     <p class="message" id="message" role="status" aria-live="polite"></p>
     <nav aria-label="Informazioni legali">
@@ -170,6 +176,34 @@
   var step = 'email';
   var email = '';
   var opening = false;
+  var sending = false;
+  var checking = false;
+  var PENDING = 'altravia_code_pending';
+  function digitsOf(v) {
+    return String(v || '').replace(/[\uFF10-\uFF19]/g, function (ch) { return String(ch.charCodeAt(0) - 0xFF10); }).replace(/\D+/g, '');
+  }
+  function showCodeStep(msg) {
+    step = 'code';
+    $('email-step').hidden = true;
+    $('code-step').hidden = false;
+    $('login-again').hidden = false;
+    $('login').hidden = false;
+    $('login-toggle').setAttribute('aria-expanded', 'true');
+    if (msg) message(msg);
+  }
+  function rememberPending() {
+    try { sessionStorage.setItem(PENDING, JSON.stringify({ email: email, at: Date.now() })); } catch (_) {}
+  }
+  function restorePending() {
+    try {
+      var p = JSON.parse(sessionStorage.getItem(PENDING) || 'null');
+      if (!p || !p.email || Date.now() - p.at > 30 * 60000) return;
+      if (read()) return;
+      email = p.email;
+      $('email').value = p.email;
+      showCodeStep('Scrivi qui il codice dell’ultima email ricevuta. Vale 30 minuti.');
+    } catch (_) {}
+  }
   function read() {
     try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) { return null; }
   }
@@ -221,7 +255,7 @@
   async function openApp() {
     if (opening) return;
     opening = true;
-    var r = await fetch('/app/mai-piu-soli.html?v=0.1.94', { cache: 'no-store' });
+    var r = await fetch('/app/mai-piu-soli.html?v=0.1.95', { cache: 'no-store' });
     if (!r.ok) { opening = false; throw new Error('app'); }
     var html = await r.text();
     await renderApp(html);
@@ -339,27 +373,36 @@
         email = $('email').value.trim().toLowerCase();
         if (!email) { message('Scrivi la tua email.'); return; }
         message('Sto mandando il codice…');
-        var r = await request('/login', 'POST', { email: email, source: 'ia' });
+        if (sending) return;
+        sending = true;
+        var r;
+        try { r = await request('/login', 'POST', { email: email, source: 'ia' }); }
+        finally { sending = false; }
         if (!r.ok) {
           message(r.status === 403 ? 'Altravì – Mai più soli non è ancora disponibile per questo account.' :
             ((r.data.error && r.data.error.message) || 'Non riesco a mandare il codice adesso.'));
           return;
         }
-        step = 'code';
-        $('email-step').hidden = true;
-        $('code-step').hidden = false;
-        message('Ti abbiamo mandato un’email con un codice. Scrivilo qui sotto.');
+        rememberPending();
+        showCodeStep(r.data.reused ? (r.data.message || 'Ti abbiamo già mandato un codice. Usa quello dell’ultima email.') : 'Ti abbiamo mandato un’email con un codice. Scrivilo qui sotto. Vale 30 minuti.');
         $('code').focus();
       } else {
-        var code = $('code').value.trim();
+        var code = digitsOf($('code').value);
+        if (code.length === 7) code = '0' + code;
+        if (code.length < 6) { message('Scrivi il codice di 8 cifre ricevuto via email.'); return; }
+        if (checking) return;
+        checking = true;
         message('Controllo il codice…');
-        var v = await request('/verify', 'POST', { email: email, code: code });
+        var v;
+        try { v = await request('/verify', 'POST', { email: email, code: code }); }
+        finally { checking = false; }
         if (!v.ok || !v.data.access_token) {
           message(v.status === 403 ? 'Altravì – Mai più soli non è ancora disponibile per questo account.' :
             ((v.data.error && v.data.error.message) || 'Il codice non è giusto o è scaduto.'));
           return;
         }
         save({ access_token: v.data.access_token, refresh_token: v.data.refresh_token || '', email: v.data.email || email });
+        try { sessionStorage.removeItem(PENDING); } catch (_) {}
         message('');
         await check();
       }
@@ -367,6 +410,36 @@
       message('Non riesco a controllare l’accesso adesso. Riprova tra poco.');
     } finally {
       btn.disabled = false;
+    }
+  });
+
+  restorePending();
+  $('code').addEventListener('paste', function (e) {
+    var t = e.clipboardData && e.clipboardData.getData('text');
+    if (!t) return;
+    var d = digitsOf(t);
+    if (d.length >= 6) { e.preventDefault(); $('code').value = d; }
+  });
+  $('login-again').addEventListener('click', async function () {
+    if (sending || !email) return;
+    sending = true;
+    $('login-again').disabled = true;
+    message('Sto mandando un nuovo codice…');
+    try {
+      var r = await request('/login', 'POST', { email: email, source: 'ia', again: true });
+      if (r.ok) {
+        rememberPending();
+        $('code').value = '';
+        message(r.data.reused ? (r.data.message || 'Ti abbiamo già mandato un codice. Usa quello dell’ultima email.') : 'Ti abbiamo mandato un nuovo codice. Vanno bene anche i codici delle email ricevute negli ultimi 30 minuti.');
+        $('code').focus();
+      } else {
+        message((r.data.error && r.data.error.message) || 'Non riesco a mandare il codice adesso.');
+      }
+    } catch (_) {
+      message('Non riesco a mandare il codice adesso. Riprova tra poco.');
+    } finally {
+      sending = false;
+      $('login-again').disabled = false;
     }
   });
 

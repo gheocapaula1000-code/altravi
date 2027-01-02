@@ -680,7 +680,7 @@
   document.getElementById('btn-resend').addEventListener('click', sendCode);
   document.getElementById('btn-verify').addEventListener('click', async function () {
     loginMsg.textContent = 'Controllo il codice…';
-    var r = await apiCall('/verify', 'POST', { email: loginEmail.value.trim(), code: loginCode.value.trim() });
+    var r = await apiCall('/verify', 'POST', { email: loginEmail.value.trim(), code: String(loginCode.value || '').replace(/[^0-9]/g, '') });
     if (r.ok && r.data.access_token) {
       saveSession({ access_token: r.data.access_token, refresh_token: r.data.refresh_token, email: r.data.email });
       persistOwnerSession(session);

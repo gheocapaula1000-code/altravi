@@ -12,7 +12,7 @@
     nome: 'Assistente famiglia',          // nome completo, in cima alla pagina
     nomeBreve: 'Assistente famiglia',     // nome sotto l'icona sul telefono
     nomeParlato: 'Assistente famiglia',   // come viene detto nei messaggi WhatsApp
-    icona: '/app/icons/altravi-a-192.png?v=0.1.94',
+    icona: '/app/icons/altravi-a-192.png?v=0.1.95',
     provvisorio: true                    // true = nome di lavoro, in attesa della scelta
   };
   window.NOME_APP = NOME;

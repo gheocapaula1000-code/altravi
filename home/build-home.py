@@ -183,7 +183,7 @@ def jsonld():
                 items.append({"@type": "ListItem", "position": n, "name": f"{name} ({a['name']})", "url": murl})
     graph = [
       {"@type": "Organization", "@id": "https://altravi.com/#organizzazione", "name": "Altravì", "alternateName": "Gruppo Altravì", "url": "https://altravi.com/",
-       "logo": "https://altravi.com/app/icons/altravi-a-192.png?v=0.1.94",
+       "logo": "https://altravi.com/app/icons/altravi-a-192.png?v=0.1.95",
        "founder": {"@type": "Person", "name": "Paula Gheoca"},
        "email": "info@pigiservice.com"},
       {"@type": "WebSite", "@id": "https://altravi.com/#sito", "name": "Altravì", "url": "https://altravi.com/", "inLanguage": "it",
@@ -339,17 +339,17 @@ def build():
   <meta property="og:url" content="https://altravi.com/" />
   <meta property="og:title" content="{title}" />
   <meta property="og:description" content="{desc}" />
-  <meta property="og:image" content="https://altravi.com/home/og-altravi.png?v=0.1.94" />
+  <meta property="og:image" content="https://altravi.com/home/og-altravi.png?v=0.1.95" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Gruppo Altravì, la casa delle app semplici" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="{title}" />
   <meta name="twitter:description" content="{desc}" />
-  <meta name="twitter:image" content="https://altravi.com/home/og-altravi.png?v=0.1.94" />
+  <meta name="twitter:image" content="https://altravi.com/home/og-altravi.png?v=0.1.95" />
   <meta name="theme-color" content="#0f5c4d" />
-  <link rel="icon" href="/app/icons/altravi-a-192.png?v=0.1.94" type="image/png" />
-  <link rel="apple-touch-icon" href="/app/icons/altravi-a-192.png?v=0.1.94" />
+  <link rel="icon" href="/app/icons/altravi-a-192.png?v=0.1.95" type="image/png" />
+  <link rel="apple-touch-icon" href="/app/icons/altravi-a-192.png?v=0.1.95" />
   <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
   <style>{CSS}  </style>
   <script type="application/ld+json">{jsonld()}</script>
@@ -358,7 +358,7 @@ def build():
   <a class="skip" href="#contenuto">Vai al contenuto</a>
   <header class="top">
     <div class="wrap top-in">
-      <a class="brand" href="/" aria-label="Altravì, home"><img src="/app/icons/altravi-a-192.png?v=0.1.94" width="40" height="40" alt="" /> Altravì</a>
+      <a class="brand" href="/" aria-label="Altravì, home"><img src="/app/icons/altravi-a-192.png?v=0.1.95" width="40" height="40" alt="" /> Altravì</a>
       <nav class="main" aria-label="Menu principale">
         <a class="hide-xs" href="#app">Le app</a>
         <a class="hide-xs" href="#guide">Guide</a>
