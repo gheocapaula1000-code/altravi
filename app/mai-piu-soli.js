@@ -319,7 +319,10 @@
         var d = new Date(Date.now() - i * 86400000);
         var iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
         var ok = !!checks[iso];
-        html += '<div class="mps-day' + (ok ? ' ok' : '') + '">' + names[d.getDay()] + '<br>' + d.getDate() + '<br>' + (ok ? '✓' : '·') + '</div>';
+        var isToday = iso === todayIso();
+        var mark = ok ? '✓' : '—';
+        var label = names[d.getDay()] + ' ' + d.getDate() + (isToday ? ', oggi' : '') + (ok ? ', confermato' : ', non confermato');
+        html += '<div class="mps-day' + (ok ? ' ok' : '') + (isToday ? ' today' : '') + '" aria-label="' + label + '"><span class="mps-day-name">' + names[d.getDay()] + '</span><span class="mps-day-num">' + d.getDate() + '</span><span class="mps-day-mark' + (ok ? ' yes' : '') + '" aria-hidden="true">' + mark + '</span></div>';
       }
       daysEl.innerHTML = html;
     }
@@ -330,9 +333,13 @@
       var who = getCare().personName ? (' (' + getCare().personName + ')') : '';
       var msg = 'Ciao, tutto bene oggi!' + who + ' — mandato da Altravì';
       if (!list.length) {
-        box.innerHTML = '<p class="mps-lead" style="margin-bottom:8px">Non hai ancora salvato un familiare. Puoi aggiungerlo in «Cura famiglia» oppure mandare subito un messaggio su WhatsApp.</p><div class="mps-btn-row"><a class="mps-btn mps-btn-green" target="_blank" rel="noopener" href="' + waHref('', msg) + '">Manda «Sto bene» su WhatsApp</a><button type="button" class="mps-btn mps-btn-soft" id="mps-sb-add-fam">Aggiungi un familiare</button></div>';
+        box.innerHTML = '<p class="mps-lead" style="margin-bottom:8px">Non hai ancora collegato un figlio o un familiare. Apri «Collega i figli» e crea un codice invito. Quando sono collegati, ricevono gli avvisi automatici.</p><div class="mps-btn-row"><a class="mps-btn mps-btn-green" target="_blank" rel="noopener" href="' + waHref('', msg) + '">Manda «Sto bene» su WhatsApp</a><button type="button" class="mps-btn mps-btn-soft" id="mps-sb-add-fam">Aggiungi un familiare</button></div>';
         var addB = $('mps-sb-add-fam');
-        if (addB) addB.addEventListener('click', function () { closeDlg('dlg-sto-bene'); openDlg('dlg-famiglia'); });
+        if (addB) addB.addEventListener('click', function () {
+          closeDlg('dlg-sto-bene');
+          if (window.AltraviFamiglia && window.AltraviFamiglia.openSeniorLinkDialog) window.AltraviFamiglia.openSeniorLinkDialog();
+          else openDlg('dlg-family-link');
+        });
       } else {
         box.innerHTML = list.map(function (c) {
           return '<div class="mps-item"><div class="mps-item-main"><div class="mps-item-title">' + esc(c.name) + '</div><div class="mps-item-meta">' + esc(c.rel || 'Familiare') + ' · ' + esc(c.phone) + '</div></div><div class="mps-item-acts"><a class="mps-mini-btn ok" target="_blank" rel="noopener" href="' + waHref(c.phone, msg) + '">WhatsApp</a><a class="mps-mini-btn" href="' + smsHref(c.phone, msg) + '">SMS</a></div></div>';
@@ -385,9 +392,13 @@
       } else { go(''); }
     }
     if (!list.length) {
-      box.innerHTML = '<p class="mps-lead" style="margin-bottom:8px">Nessun familiare salvato ancora. Puoi mandare subito un avviso su WhatsApp o salvare i numeri in «Cura famiglia».</p><div class="mps-btn-row"><button type="button" class="mps-btn mps-btn-green" id="mps-sos-wa-any">Avvisa su WhatsApp</button><button type="button" class="mps-btn mps-btn-soft" id="mps-sos-add-fam">Aggiungi familiari</button></div>';
+      box.innerHTML = '<p class="mps-lead" style="margin-bottom:8px">Non hai ancora collegato un figlio o un familiare. Apri «Collega i figli» e crea un codice invito. Quando sono collegati, ricevono gli avvisi automatici. Puoi anche mandare subito un messaggio su WhatsApp.</p><div class="mps-btn-row"><button type="button" class="mps-btn mps-btn-green" id="mps-sos-wa-any">Avvisa su WhatsApp</button><button type="button" class="mps-btn mps-btn-soft" id="mps-sos-add-fam">Aggiungi un familiare</button></div>';
       $('mps-sos-wa-any').addEventListener('click', function () { sendTo('wa', ''); });
-      $('mps-sos-add-fam').addEventListener('click', function () { closeDlg('dlg-sos'); openDlg('dlg-famiglia'); });
+      $('mps-sos-add-fam').addEventListener('click', function () {
+        closeDlg('dlg-sos');
+        if (window.AltraviFamiglia && window.AltraviFamiglia.openSeniorLinkDialog) window.AltraviFamiglia.openSeniorLinkDialog();
+        else openDlg('dlg-family-link');
+      });
       return;
     }
     box.innerHTML = list.map(function (c, idx) {

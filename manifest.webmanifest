@@ -30,7 +30,7 @@
       "purpose": "any"
     },
     {
-      "src": "/app/icons/AltraV_AI_icona-512.png?v=0.1.37",
+      "src": "/app/icons/icon-maskable-512.png?v=0.1.91",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

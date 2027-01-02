@@ -336,6 +336,13 @@
         timer = setTimeout(loadArchive, 260);
       });
     }
+    var archFile = document.getElementById('f2-arch-file');
+    if (archFile) {
+      archFile.addEventListener('change', function () {
+        var name = document.getElementById('f2-arch-file-name');
+        if (name) name.textContent = (archFile.files && archFile.files[0]) ? archFile.files[0].name : 'Nessun file scelto';
+      });
+    }
     var saveBtn = document.getElementById('f2-arch-save');
     if (saveBtn) {
       saveBtn.addEventListener('click', async function () {
@@ -361,6 +368,7 @@
           if (document.getElementById('f2-arch-link')) document.getElementById('f2-arch-link').value = '';
           if (document.getElementById('f2-arch-text')) document.getElementById('f2-arch-text').value = '';
           if (fileInp) fileInp.value = '';
+          if (document.getElementById('f2-arch-file-name')) document.getElementById('f2-arch-file-name').textContent = 'Nessun file scelto';
           if (st) st.textContent = 'Salvato in «' + (r.data.item.category || 'Altro') + '».';
           loadArchive();
         } else if (st) {

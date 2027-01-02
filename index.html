@@ -8,6 +8,17 @@
 <meta name="description" content="Stiamo preparando qualcosa di nuovo. Torniamo presto." />
 <link rel="canonical" href="https://altravi.com/" />
 <link rel="manifest" href="/manifest.webmanifest" />
+<link rel="apple-touch-icon" href="/app/icons/AltraV_AI_icona-180.png" sizes="180x180" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Altravì" />
+<meta name="theme-color" content="#0c0a24" />
+<script>
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    window.__altraviIaEarlyInstall = e;
+  });
+</script>
 <meta name="googlebot" content="noindex, nofollow, noimageindex" />
 <link rel="icon" href="/favicon.ico" />
 <style>
@@ -204,7 +215,7 @@
   async function openApp() {
     if (opening) return;
     opening = true;
-    var r = await fetch('/app/mai-piu-soli.html?v=0.1.90', { cache: 'no-store' });
+    var r = await fetch('/app/mai-piu-soli.html?v=0.1.91', { cache: 'no-store' });
     if (!r.ok) { opening = false; throw new Error('app'); }
     var html = await r.text();
     await renderApp(html);
